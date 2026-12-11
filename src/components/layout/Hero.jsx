@@ -61,7 +61,7 @@ const Hero = ({ onOpenFarmingAI }) => {
                     {/* CTAs */}
                     <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <Link
-                            to="/profile"
+                            to="/post"
                             className="btn btn-primary btn-xl w-full sm:w-auto group"
                         >
                             <PlusCircle size={20} className="group-hover:rotate-90 transition-transform duration-300" />

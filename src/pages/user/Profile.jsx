@@ -2,10 +2,8 @@ import { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
-import { ListingCard, CreateListingModal, EditListingModal } from '../../features/product/components';
+import { ListingCard } from '../../features/product/components';
 import BuyingPostCard from '../../components/trader/BuyingPostCard';
-import CreatePostModal from '../../components/trader/CreatePostModal';
-import EditPostModal from '../../components/trader/EditPostModal';
 import EditProfileModal from '../../components/user/EditProfileModal';
 import { 
     User, MapPin, Phone, BadgeCheck, PlusCircle, Camera, Loader2, 
@@ -28,19 +26,12 @@ const Profile = () => {
     const [incomingOrders, setIncomingOrders] = useState([]);
     
     // UI State
-    const [isListingModalOpen, setIsListingModalOpen] = useState(false);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [selectedListing, setSelectedListing] = useState(null);
-    const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-    const [isEditPostModalOpen, setIsEditPostModalOpen] = useState(false);
-    const [selectedPost, setSelectedPost] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
 
     useEffect(() => {
         if (location.pathname === '/profile/posts' && location.state?.openCreate) {
-            setIsPostModalOpen(true);
-            navigate('/profile/posts', { replace: true, state: {} });
+            navigate('/post/buy', { replace: true });
         }
     }, [location, navigate]);
 
@@ -236,7 +227,7 @@ const Profile = () => {
                         <div className="flex justify-between items-center">
                             <h1 className="text-2xl font-bold text-text-primary">{t.myListings}</h1>
                             <button 
-                                onClick={() => setIsListingModalOpen(true)}
+                                onClick={() => navigate('/post')}
                                 className="btn btn-primary btn-sm gap-1.5"
                             >
                                 <PlusCircle size={16} /> {t.newListing || "Add New"}
@@ -262,7 +253,7 @@ const Profile = () => {
                                                 item={item} 
                                                 isOwner={true} 
                                                 userRole={user.role} 
-                                                onEdit={(l) => { setSelectedListing(l); setIsEditModalOpen(true); }} 
+                                                onEdit={(l) => navigate(`/post/${l._id}/edit`)} 
                                                 onDelete={handleDeleteListing} 
                                             />
                                         </div>
@@ -284,7 +275,7 @@ const Profile = () => {
                                                 item={item} 
                                                 isOwner={true} 
                                                 userRole={user.role} 
-                                                onEdit={(l) => { setSelectedListing(l); setIsEditModalOpen(true); }} 
+                                                onEdit={(l) => navigate(`/post/${l._id}/edit`)} 
                                                 onDelete={handleDeleteListing} 
                                             />
                                         </div>
@@ -308,7 +299,7 @@ const Profile = () => {
                         <div className="flex justify-between items-center">
                             <h1 className="text-2xl font-bold text-text-primary">{t.equipment || 'Farm Equipment'}</h1>
                             <button 
-                                onClick={() => { setSelectedListing(null); setIsListingModalOpen(true); }}
+                                onClick={() => navigate('/post')}
                                 className="btn btn-primary btn-sm gap-1.5"
                             >
                                 <PlusCircle size={16} /> Add Equipment
@@ -340,7 +331,7 @@ const Profile = () => {
                                             </div>
                                             <div className="flex gap-2">
                                                 <button 
-                                                    onClick={() => { setSelectedListing(item); setIsEditModalOpen(true); }}
+                                                    onClick={() => navigate(`/post/${item._id}/edit`)}
                                                     className="btn btn-ghost btn-sm border border-border gap-1"
                                                 >
                                                     <Edit size={14} /> {t.edit}
@@ -390,7 +381,7 @@ const Profile = () => {
                                 <p className="text-text-secondary text-sm font-medium mt-1">{t.manageRequirements}</p>
                             </div>
                             <button 
-                                onClick={() => setIsPostModalOpen(true)}
+                                onClick={() => navigate('/post/buy')}
                                 className="btn btn-secondary btn-sm gap-1.5"
                             >
                                 <PlusCircle size={16} />
@@ -416,7 +407,7 @@ const Profile = () => {
                                             <BuyingPostCard 
                                                 post={post} 
                                                 isOwner={true} 
-                                                onEdit={(p) => { setSelectedPost(p); setIsEditPostModalOpen(true); }} 
+                                                onEdit={(p) => navigate(`/post/buy/${p._id}/edit`)} 
                                                 onDelete={handleDeletePost} 
                                             />
                                         </div>
@@ -437,7 +428,7 @@ const Profile = () => {
                                             <BuyingPostCard 
                                                 post={post} 
                                                 isOwner={true} 
-                                                onEdit={(p) => { setSelectedPost(p); setIsEditPostModalOpen(true); }} 
+                                                onEdit={(p) => navigate(`/post/buy/${p._id}/edit`)} 
                                                 onDelete={handleDeletePost} 
                                             />
                                         </div>
@@ -553,28 +544,6 @@ const Profile = () => {
             </Routes>
 
             {/* Modals */}
-            <CreateListingModal 
-                isOpen={isListingModalOpen} 
-                onClose={() => setIsListingModalOpen(false)} 
-                onSuccess={fetchMyContent} 
-            />
-            <EditListingModal 
-                isOpen={isEditModalOpen} 
-                listing={selectedListing} 
-                onClose={() => setIsEditModalOpen(false)} 
-                onSuccess={fetchMyContent} 
-            />
-            <CreatePostModal 
-                isOpen={isPostModalOpen} 
-                onClose={() => setIsPostModalOpen(false)} 
-                onSuccess={fetchMyContent} 
-            />
-            <EditPostModal 
-                isOpen={isEditPostModalOpen} 
-                post={selectedPost} 
-                onClose={() => setIsEditPostModalOpen(false)} 
-                onSuccess={fetchMyContent} 
-            />
             <EditProfileModal 
                 isOpen={isEditProfileModalOpen} 
                 onClose={() => setIsEditProfileModalOpen(false)} 

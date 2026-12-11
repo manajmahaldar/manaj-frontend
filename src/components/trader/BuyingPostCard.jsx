@@ -1,12 +1,13 @@
-import { MapPin, Ruler, Box, IndianRupee, Edit2, Trash2, ChevronLeft, ChevronRight, BadgeCheck, AlertCircle } from 'lucide-react';
+import { MapPin, Ruler, Box, Edit2, Trash2, ChevronLeft, ChevronRight, BadgeCheck, AlertCircle } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity } from '../../utils/postOptions';
 import ContactButtons from '../common/ContactButtons';
 import OptimizedImage from '../common/OptimizedImage';
 
 const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
-    const { t, formatDigit, language } = useLanguage();
+    const { t, language } = useLanguage();
     const navigate = useNavigate();
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [isVisible, setIsVisible] = useState(false);
@@ -15,8 +16,8 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
     const photos = useMemo(() => {
         return post.photos && post.photos.length > 0
             ? post.photos
-            : ['https://images.unsplash.com/photo-1524334228333-0f6db392f8a1?w=800'];
-    }, [post.photos]);
+            : [placeholderFor(post.category)];
+    }, [post.photos, post.category]);
 
     const nextImage = useCallback((e) => {
         if (e) e.stopPropagation();
@@ -84,8 +85,8 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
                 )}
 
                 <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
-                    <span className="badge badge-primary uppercase shadow-xs">
-                        {t.categories?.[post.category] || post.category}
+                    <span className="badge badge-primary shadow-xs">
+                        {categoryLabel(t, post.category)}
                     </span>
                     {isOwner && post.status !== 'approved' && (
                         <span className={`badge uppercase shadow-xs ${
@@ -107,7 +108,7 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
             <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                 <div className="space-y-2">
                     <h3 className="font-bold text-base text-text-primary group-hover:text-primary transition-colors flex items-center gap-1">
-                        <span className="truncate">{post.fishName}</span>
+                        <span className="truncate">{postTitle(t, post)}</span>
                         {post.traderId?.verifiedStatus === true && (
                             <BadgeCheck size={16} className="text-secondary flex-shrink-0" title="Verified Trader" />
                         )}
@@ -117,18 +118,18 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
                     <div className="grid grid-cols-2 gap-2 bg-surface-1 p-2.5 rounded-lg text-xs">
 
                         {/* Fish: Size */}
-                        {(!post.category || post.category === 'fish') && (
+                        {(!post.category || post.category === 'fish') && post.size && (
                             <div className="flex items-center gap-1.5 min-w-0">
                                 <Ruler className="w-3.5 h-3.5 text-text-tertiary flex-shrink-0" />
                                 <div className="min-w-0">
                                     <p className="text-2xs text-text-tertiary font-semibold uppercase">{t.fishSize || 'Fish Size'}</p>
-                                    <p className="font-semibold text-text-primary truncate">{formatDigit(post.size) || '—'}</p>
+                                    <p className="font-semibold text-text-primary truncate">{post.size}</p>
                                 </div>
                             </div>
                         )}
 
                         {/* Feed: Feed Type */}
-                        {post.category === 'feed' && (
+                        {post.category === 'feed' && post.feedType && (
                             <div className="flex items-center gap-1.5 min-w-0">
                                 <Ruler className="w-3.5 h-3.5 text-text-tertiary flex-shrink-0" />
                                 <div className="min-w-0">
@@ -139,7 +140,7 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
                         )}
 
                         {/* Feed & Medicine: Packing/Size */}
-                        {(post.category === 'feed' || post.category === 'medicine') && (
+                        {(post.category === 'feed' || post.category === 'medicine') && (post.packingSize || post.size) && (
                             <div className="flex items-center gap-1.5 min-w-0">
                                 <Box className="w-3.5 h-3.5 text-text-tertiary flex-shrink-0" />
                                 <div className="min-w-0">
@@ -167,15 +168,14 @@ const BuyingPostCard = ({ post, isOwner, onEdit, onDelete }) => {
                             <Box className="w-3.5 h-3.5 text-text-tertiary flex-shrink-0" />
                             <div className="min-w-0">
                                 <p className="text-2xs text-text-tertiary font-semibold uppercase">{t.quantity || 'Quantity'}</p>
-                                <p className="font-semibold text-text-primary truncate">{formatDigit(post.requiredQuantity)}</p>
+                                <p className="font-semibold text-text-primary truncate">{formatQuantity(t, language, post.requiredQuantity, post.quantityUnit) || '—'}</p>
                             </div>
                         </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1 text-primary font-extrabold text-base">
-                            <IndianRupee className="w-4 h-4" />
-                            <span>{formatDigit(post.buyingPrice)}</span>
+                        <div className="text-secondary-dark font-extrabold text-base whitespace-nowrap">
+                            {formatPrice(t, language, post.buyingPrice, post.priceUnit)}
                         </div>
                         <div className="text-xs text-text-secondary font-medium flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0" />

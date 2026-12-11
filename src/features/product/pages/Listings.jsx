@@ -6,13 +6,12 @@ import BuyingPostCard from '../../../components/trader/BuyingPostCard';
 import { CardSkeleton, PostSkeleton } from '../../../components/common/Skeletons';
 import { Search, ArrowUpRight, ArrowDownRight, Mic } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { CATEGORIES } from '../../../utils/postOptions';
 import { AuthContext } from '../../../context/AuthContext';
 import SEO from '../../../components/common/SEO';
 import toast from 'react-hot-toast';
 import AIAssistantButton from '../../../components/ai/AIAssistantButton';
 import AIMarketplaceAgentModal from '../../../components/ai/AIMarketplaceAgentModal';
-import CreateListingModal from '../components/CreateListingModal';
-import CreatePostModal from '../../../components/trader/CreatePostModal';
 import SpeechInputModal from '../../../components/common/SpeechInputModal';
 
 const Listings = () => {
@@ -32,6 +31,7 @@ const Listings = () => {
     const [district, setDistrict] = useState(searchParams.get('district') || '');
     const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
     const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
+    const [sort, setSort] = useState(searchParams.get('sort') || '');
     const [page, setPage] = useState(parseInt(searchParams.get('page')) || 1);
 
     const [speechModalOpen, setSpeechModalOpen] = useState(false);
@@ -50,22 +50,28 @@ const Listings = () => {
             if (district) params.district = district;
             if (minPrice) params.minPrice = minPrice;
             if (maxPrice) params.maxPrice = maxPrice;
+            if (sort) params.sort = sort;
             if (page > 1) params.page = page;
             setSearchParams(params);
         }, 300);
 
         return () => clearTimeout(timer);
-    }, [viewType, category, district, search, minPrice, maxPrice, page]);
+    }, [viewType, category, district, search, minPrice, maxPrice, sort, page]);
+
+    // Only send filters that are set
+    const filterParams = () => Object.fromEntries(
+        Object.entries({ category, district, search, minPrice, maxPrice, sort, page }).filter(([, v]) => v !== '' && v !== null)
+    );
 
     const fetchData = async () => {
         setLoading(true);
         try {
             if (viewType === 'selling') {
-                const res = await api.get(`/listings?category=${category}&district=${district}&search=${search}&page=${page}&limit=12`);
+                const res = await api.get('/listings', { params: { ...filterParams(), limit: 12 } });
                 setListings(res.data.listings);
                 setPagination(res.data.pagination);
             } else {
-                const res = await api.get(`/posts?category=${category}&district=${district}&search=${search}&page=${page}&limit=12`);
+                const res = await api.get('/posts', { params: { ...filterParams(), limit: 12 } });
                 setBuyingPosts(res.data.posts);
                 setPagination(res.data.pagination);
             }
@@ -82,26 +88,19 @@ const Listings = () => {
         setDistrict('');
         setMinPrice('');
         setMaxPrice('');
+        setSort('');
         setPage(1);
     }, []);
 
     const navigate = useNavigate();
     const [isAIAgentOpen, setIsAIAgentOpen] = useState(false);
-    const [isListingModalOpen, setIsListingModalOpen] = useState(false);
-    const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-    const [aiInitialData, setAiInitialData] = useState(null);
 
     const handleLaunchFormFromAI = useCallback((data) => {
         if (!user) {
             navigate('/login');
             return;
         }
-        setAiInitialData(data);
-        if (data.actionType === 'buying') {
-            setIsPostModalOpen(true);
-        } else {
-            setIsListingModalOpen(true);
-        }
+        navigate(data.actionType === 'buying' ? '/post/buy' : '/post', { state: { initialData: data } });
     }, [user, navigate]);
 
     const handleViewTypeChange = (newType) => {
@@ -190,6 +189,53 @@ const Listings = () => {
                         </div>
                         <AIAssistantButton onClick={() => setIsAIAgentOpen(true)} variant="inline" />
                     </div>
+
+                    {/* Category chips */}
+                    <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
+                        {[{ id: '', label: t.filterAll || 'All' }, ...CATEGORIES.map((c) => ({ id: c.id, icon: c.icon, label: t[c.key] || c.label }))].map(({ id, icon: Icon, label }) => {
+                            const active = category === id;
+                            return (
+                                <button
+                                    key={id || 'all'}
+                                    type="button"
+                                    onClick={() => { setCategory(id); setPage(1); }}
+                                    aria-pressed={active}
+                                    className={`h-11 shrink-0 px-4 rounded-full border flex items-center gap-2 text-sm font-semibold transition-colors ${
+                                        active ? 'bg-secondary-dark border-secondary-dark text-white' : 'bg-white border-border text-text-primary hover:bg-surface-1'
+                                    }`}
+                                >
+                                    {Icon && <Icon size={18} strokeWidth={1.75} />}
+                                    {label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Price range and sort */}
+                    <div className="grid grid-cols-3 gap-2 max-w-md">
+                            <input
+                                type="text" inputMode="numeric" value={minPrice}
+                                onChange={(e) => { setMinPrice(e.target.value.replace(/\D/g, '')); setPage(1); }}
+                                placeholder={t.filterMin || 'Min ₹'} aria-label={t.minPrice || 'Min price'}
+                                className="form-input h-11 w-full py-0"
+                            />
+                            <input
+                                type="text" inputMode="numeric" value={maxPrice}
+                                onChange={(e) => { setMaxPrice(e.target.value.replace(/\D/g, '')); setPage(1); }}
+                                placeholder={t.filterMax || 'Max ₹'} aria-label={t.maxPrice || 'Max price'}
+                                className="form-input h-11 w-full py-0"
+                            />
+                        <select
+                            value={sort}
+                            onChange={(e) => { setSort(e.target.value); setPage(1); }}
+                            aria-label={t.sortBy || 'Sort'}
+                            className="form-input h-11 w-full py-0 pr-8"
+                        >
+                            <option value="">{t.sortNewest || 'Newest'}</option>
+                            <option value="price_asc">{t.sortPriceLow || 'Price: low to high'}</option>
+                            <option value="price_desc">{t.sortPriceHigh || 'Price: high to low'}</option>
+                        </select>
+                    </div>
                 </div>
 
                 {/* Listings Grid */}
@@ -255,19 +301,6 @@ const Listings = () => {
                 isOpen={isAIAgentOpen}
                 onClose={() => setIsAIAgentOpen(false)}
                 onLaunchForm={handleLaunchFormFromAI}
-            />
-
-            <CreateListingModal
-                isOpen={isListingModalOpen}
-                onClose={() => setIsListingModalOpen(false)}
-                onSuccess={() => fetchData()}
-                initialData={aiInitialData}
-            />
-            <CreatePostModal
-                isOpen={isPostModalOpen}
-                onClose={() => setIsPostModalOpen(false)}
-                onSuccess={() => fetchData()}
-                initialData={aiInitialData}
             />
 
             <SpeechInputModal 

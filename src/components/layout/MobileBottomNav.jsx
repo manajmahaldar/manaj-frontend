@@ -9,10 +9,13 @@ const MobileBottomNav = () => {
   const { t } = useLanguage();
   const { user } = useContext(AuthContext);
 
+  // The post form has its own sticky button
+  if (/^\/post(\/|$)/.test(location.pathname)) return null;
+
   const navItems = [
     { name: t.navHome || t.home || 'Home', path: '/', icon: Home },
     { name: t.navListings || 'Listings', path: '/listings', icon: ShoppingBag },
-    { name: t.navAdd || 'Add', path: '/profile/listings', icon: Plus, isProminent: true },
+    { name: t.navAdd || 'Add', path: '/post', icon: Plus, isProminent: true },
     { name: t.navBuyers || 'Buyers', path: '/posts', icon: ShoppingCart },
     { name: t.navProfile || 'Profile', path: '/profile/settings', icon: User },
   ];

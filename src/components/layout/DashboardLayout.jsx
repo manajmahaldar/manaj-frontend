@@ -5,22 +5,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getDashboardPath } from '../../utils/roleUtils';
-import CreateListingModal from '../../features/product/components/CreateListingModal';
-import CreatePostModal from '../trader/CreatePostModal';
 import AIMarketplaceAgentModal from '../ai/AIMarketplaceAgentModal';
 import FarmingAIAssistantModal from '../ai/FarmingAIAssistantModal';
 import AIAssistantButton from '../ai/AIAssistantButton';
-import toast from 'react-hot-toast';
 import logoImg from '../../assets/logo/logo.png';
 import { Bot } from 'lucide-react';
 
 const DashboardLayout = ({ children }) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [isListingModalOpen, setIsListingModalOpen] = useState(false);
-    const [isPostModalOpen, setIsPostModalOpen] = useState(false);
     const [isAIAgentOpen, setIsAIAgentOpen] = useState(false);
     const [isFarmingAIAgentOpen, setIsFarmingAIAgentOpen] = useState(false);
-    const [aiInitialData, setAiInitialData] = useState(null);
 
     const { user } = useContext(AuthContext);
     const { t } = useLanguage();
@@ -43,23 +37,12 @@ const DashboardLayout = ({ children }) => {
     const isProfileActive  = location.pathname === '/profile/settings';
 
     const handleCreateClick = useCallback(() => {
-        setAiInitialData(null);
-        setIsListingModalOpen(true);
-    }, []);
+        navigate('/post');
+    }, [navigate]);
 
     const handleLaunchFormFromAI = useCallback((data) => {
-        setAiInitialData(data);
-        if (data.actionType === 'buying') {
-            setIsPostModalOpen(true);
-        } else {
-            setIsListingModalOpen(true);
-        }
-    }, []);
-
-    const handleSuccess = useCallback(() => {
-        toast.success(t.listingSubmitSuccess || 'Listing submitted successfully!');
-        navigate(0);
-    }, [navigate, t.listingSubmitSuccess]);
+        navigate(data.actionType === 'buying' ? '/post/buy' : '/post', { state: { initialData: data } });
+    }, [navigate]);
 
     const NavItem = ({ label, path, icon, isActive }) => (
         <Link
@@ -191,19 +174,6 @@ const DashboardLayout = ({ children }) => {
             <FarmingAIAssistantModal
                 isOpen={isFarmingAIAgentOpen}
                 onClose={() => setIsFarmingAIAgentOpen(false)}
-            />
-
-            <CreateListingModal
-                isOpen={isListingModalOpen}
-                onClose={() => setIsListingModalOpen(false)}
-                onSuccess={handleSuccess}
-                initialData={aiInitialData}
-            />
-            <CreatePostModal
-                isOpen={isPostModalOpen}
-                onClose={() => setIsPostModalOpen(false)}
-                onSuccess={handleSuccess}
-                initialData={aiInitialData}
             />
         </div>
     );

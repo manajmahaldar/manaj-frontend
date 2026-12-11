@@ -10,6 +10,7 @@ import { DataDeletionPolicy, RefundPolicy, ShippingPolicy, CommunityGuidelines, 
 const Home             = lazy(() => import('../pages/public/Home'));
 const Login            = lazy(() => import('../features/auth/pages/Login'));
 const Onboarding       = lazy(() => import('../features/auth/pages/Onboarding'));
+const PostForm         = lazy(() => import('../features/product/pages/PostForm'));
 const ForgotPassword   = lazy(() => import('../features/auth/pages/ForgotPassword'));
 const ResetPassword    = lazy(() => import('../features/auth/pages/ResetPassword'));
 const PendingApproval  = lazy(() => import('../pages/user/PendingApproval'));
@@ -43,6 +44,10 @@ const AppRoutes = () => {
           <Route path="/login"               element={<Login />} />
           <Route path="/register"            element={<Navigate to="/login" replace />} />
           <Route path="/onboarding"          element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+          <Route path="/post"                element={<ProtectedRoute><PostForm key="sell" kind="sell" /></ProtectedRoute>} />
+          <Route path="/post/buy"            element={<ProtectedRoute><PostForm key="buy" kind="buy" /></ProtectedRoute>} />
+          <Route path="/post/:id/edit"       element={<ProtectedRoute><PostForm key="sell-edit" kind="sell" /></ProtectedRoute>} />
+          <Route path="/post/buy/:id/edit"   element={<ProtectedRoute><PostForm key="buy-edit" kind="buy" /></ProtectedRoute>} />
           <Route path="/pending-approval"    element={<PendingApproval />} />
           <Route path="/forgot-password"     element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />

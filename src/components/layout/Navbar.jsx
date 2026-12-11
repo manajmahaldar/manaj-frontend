@@ -7,8 +7,6 @@ import logoImg from '../../assets/logo/logo.png';
 import { getDashboardPath } from '../../utils/roleUtils';
 import api from '../../utils/api';
 import AIMarketplaceAgentModal from '../ai/AIMarketplaceAgentModal';
-import CreateListingModal from '../../features/product/components/CreateListingModal';
-import CreatePostModal from '../trader/CreatePostModal';
 
 const LANGS = [
     { code: 'bn', label: 'বাংলা',  sub: 'Bengali' },
@@ -25,9 +23,6 @@ const Navbar = () => {
     const [isMobileLangOpen, setIsMobileLangOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const [isAIAgentOpen, setIsAIAgentOpen] = useState(false);
-    const [isListingModalOpen, setIsListingModalOpen] = useState(false);
-    const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-    const [aiInitialData, setAiInitialData] = useState(null);
 
     const navigate = useNavigate();
 
@@ -40,12 +35,7 @@ const Navbar = () => {
             navigate('/login');
             return;
         }
-        setAiInitialData(data);
-        if (data.actionType === 'buying') {
-            setIsPostModalOpen(true);
-        } else {
-            setIsListingModalOpen(true);
-        }
+        navigate(data.actionType === 'buying' ? '/post/buy' : '/post', { state: { initialData: data } });
     }, [user, navigate]);
 
     const handleLogout = useCallback(() => {
@@ -262,19 +252,6 @@ const Navbar = () => {
                 isOpen={isAIAgentOpen}
                 onClose={() => setIsAIAgentOpen(false)}
                 onLaunchForm={handleLaunchFormFromAI}
-            />
-
-            <CreateListingModal
-                isOpen={isListingModalOpen}
-                onClose={() => setIsListingModalOpen(false)}
-                onSuccess={() => navigate(0)}
-                initialData={aiInitialData}
-            />
-            <CreatePostModal
-                isOpen={isPostModalOpen}
-                onClose={() => setIsPostModalOpen(false)}
-                onSuccess={() => navigate(0)}
-                initialData={aiInitialData}
             />
         </nav>
     );

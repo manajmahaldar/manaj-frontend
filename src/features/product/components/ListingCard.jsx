@@ -5,9 +5,10 @@ import { useLanguage } from '../../../context/LanguageContext';
 import ContactButtons from '../../../components/common/ContactButtons';
 import OrderModal from './OrderModal';
 import OptimizedImage from '../../../components/common/OptimizedImage';
+import { categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber } from '../../../utils/postOptions';
 
 const ListingCard = ({ item, isOwner, onEdit, onDelete, userRole }) => {
-    const { t, formatDigit, language } = useLanguage();
+    const { t, language } = useLanguage();
     const navigate = useNavigate();
     const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
     const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
@@ -21,10 +22,10 @@ const ListingCard = ({ item, isOwner, onEdit, onDelete, userRole }) => {
             item.photos.forEach(p => list.push({ type: 'image', url: p }));
         }
         if (list.length === 0) {
-            list.push({ type: 'image', url: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800' });
+            list.push({ type: 'image', url: placeholderFor(item.category), placeholder: true });
         }
         return list;
-    }, [item.video, item.photos]);
+    }, [item.video, item.photos, item.category]);
 
     const nextMedia = useCallback((e) => {
         if (e) e.stopPropagation();
@@ -127,11 +128,9 @@ const ListingCard = ({ item, isOwner, onEdit, onDelete, userRole }) => {
                 )}
 
                 <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 z-10">
-                    {item.category !== 'Equipment' && (
-                        <span className="badge badge-secondary shadow-xs uppercase">
-                            {t.categories?.[item.category] || item.category}
-                        </span>
-                    )}
+                    <span className="badge badge-secondary shadow-xs">
+                        {categoryLabel(t, item.category)}
+                    </span>
                     {isOwner && item.status !== 'approved' && (
                         <span className={`badge uppercase shadow-xs ${
                             item.status === 'pending' ? 'badge-warning' : 'badge-error'
@@ -142,9 +141,9 @@ const ListingCard = ({ item, isOwner, onEdit, onDelete, userRole }) => {
                 </div>
 
                 {/* Discount badge — top right of image */}
-                {item.mrp && parseFloat(item.mrp) > parseFloat(item.price) && (
+                {Number(item.mrp) > Number(item.price) && Number(item.price) > 0 && (
                     <div className="absolute top-2.5 right-2.5 z-10 bg-green-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm">
-                        {Math.round((1 - parseFloat(item.price) / parseFloat(item.mrp)) * 100)}% {t.off || 'OFF'}
+                        {Math.round((1 - Number(item.price) / Number(item.mrp)) * 100)}% {t.off || 'OFF'}
                     </div>
                 )}
             </div>
@@ -154,29 +153,22 @@ const ListingCard = ({ item, isOwner, onEdit, onDelete, userRole }) => {
                 <div>
                     <div className="flex justify-between items-start gap-2 mb-1">
                         <h3 className="font-bold text-base text-text-primary group-hover:text-primary transition-colors flex-1 min-w-0 line-clamp-1 flex items-center gap-1">
-                            <span className="truncate">{item.productName}</span>
+                            <span className="truncate">{postTitle(t, item)}</span>
                             {item.sellerId?.verifiedStatus === true && (
                                 <BadgeCheck size={16} className="text-secondary flex-shrink-0" title="Verified Seller" />
                             )}
                         </h3>
                         <div className="text-right flex-shrink-0">
-                            {/* Swiggy-style discount display */}
-                            {item.mrp && parseFloat(item.mrp) > parseFloat(item.price) ? (
-                                <>
-                                    <p className="text-xs text-text-tertiary line-through leading-tight">
-                                        {language === 'bn' ? 'টাকা' : '₹'}{formatDigit(item.mrp)}
-                                    </p>
-                                    <p className="text-primary font-extrabold text-base leading-tight">
-                                        {language === 'bn' ? 'টাকা' : '₹'}{formatDigit(item.price)}
-                                    </p>
-                                </>
-                            ) : (
-                                <p className="text-primary font-extrabold text-base leading-tight">
-                                    {language === 'bn' ? 'টাকা' : '₹'}{formatDigit(item.price)}
-                                </p>
+                            {Number(item.mrp) > Number(item.price) && Number(item.price) > 0 && (
+                                <p className="text-xs text-text-tertiary line-through leading-tight">₹{formatNumber(item.mrp, language)}</p>
                             )}
-                            {item.category !== 'Equipment' && (
-                                <p className="text-2xs text-text-tertiary font-semibold uppercase">{t.per} {t.units?.[item.unit] || item.unit}</p>
+                            <p className="text-secondary-dark font-extrabold text-base leading-tight whitespace-nowrap">
+                                {formatPrice(t, language, item.price, item.priceUnit)}
+                            </p>
+                            {formatQuantity(t, language, item.quantity, item.quantityUnit) && (
+                                <p className="text-xs text-text-tertiary font-medium mt-0.5 whitespace-nowrap">
+                                    {formatQuantity(t, language, item.quantity, item.quantityUnit)}
+                                </p>
                             )}
                         </div>
                     </div>

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { MapPin, Phone, Clock, ArrowLeft, ShieldCheck, Ruler, Box, IndianRupee, Building2, Map } from 'lucide-react';
+import { MapPin, Phone, Clock, ArrowLeft, ShieldCheck, Ruler, Box, IndianRupee, Building2, Map, Edit2 } from 'lucide-react';
 import api from '../../../utils/api';
 import { useLanguage } from '../../../context/LanguageContext';
+import { categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber } from '../../../utils/postOptions';
 import { AuthContext } from '../../../context/AuthContext';
 import SEO from '../../../components/common/SEO';
 import OptimizedImage from '../../../components/common/OptimizedImage';
@@ -15,7 +16,7 @@ const ProductDetails = () => {
     const { type, id } = useParams(); // type is either 'selling' or 'buying'
     const navigate = useNavigate();
     const location = useLocation();
-    const { t, formatDigit, language } = useLanguage();
+    const { t, language } = useLanguage();
     const { user } = useContext(AuthContext);
 
     // Seed with data passed from the product card — avoids blank image flash on first render
@@ -79,7 +80,7 @@ const ProductDetails = () => {
         </div>
     );
 
-    const isOwner = user?.id === (type === 'selling' ? product.sellerId?._id : product.traderId?._id);
+    const isOwner = Boolean(user) && String(user._id || user.id) === String(type === 'selling' ? product.sellerId?._id : product.traderId?._id);
     const owner = type === 'selling' ? product.sellerId : product.traderId;
 
     const media = [];
@@ -88,7 +89,7 @@ const ProductDetails = () => {
         product.photos.forEach(p => media.push({ type: 'image', url: p }));
     }
     if (media.length === 0) {
-        media.push({ type: 'image', url: 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=800' });
+        media.push({ type: 'image', url: placeholderFor(product.category) });
     }
 
     const formatPostDate = (dateString) => {
@@ -138,7 +139,7 @@ const ProductDetails = () => {
                                 <span className={`px-4 py-1.5 rounded-full text-sm font-black shadow-md ${
                                     type === 'selling' ? 'bg-primary text-white' : 'bg-blue-600 text-white'
                                 }`}>
-                                    {t.categories?.[product.category] || product.category}
+                                    {categoryLabel(t, product.category)}
                                 </span>
                             </div>
                         </div>
@@ -228,7 +229,7 @@ const ProductDetails = () => {
                         <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
                             <div className="flex justify-between items-start gap-4 mb-4">
                                 <h1 className="text-3xl sm:text-4xl font-black text-gray-900">
-                                    {type === 'selling' ? product.productName : product.fishName}
+                                    {postTitle(t, product)}
                                 </h1>
                                 {type === 'buying' && (
                                     <span className="bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap border border-blue-100">
@@ -237,28 +238,21 @@ const ProductDetails = () => {
                                 )}
                             </div>
 
-                            {/* Swiggy-style price block */}
+                            {/* Price */}
                             <div className="flex flex-wrap items-end gap-3 mb-6">
                                 <div className="flex flex-col">
-                                    {/* Strikethrough MRP if discount exists */}
-                                    {type === 'selling' && product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
+                                    {type === 'selling' && Number(product.mrp) > Number(product.price) && Number(product.price) > 0 && (
                                         <span className="text-lg text-gray-400 line-through font-semibold leading-tight">
-                                            {language === 'bn' ? 'টাকা' : '₹'} {formatDigit(product.mrp)}
+                                            ₹{formatNumber(product.mrp, language)}
                                         </span>
                                     )}
-                                    <span className="text-4xl font-black text-primary">
-                                        {language === 'bn' ? 'টাকা' : '₹'} {formatDigit(type === 'selling' ? product.price : product.buyingPrice)}
+                                    <span className="text-3xl font-black text-secondary-dark">
+                                        {formatPrice(t, language, type === 'selling' ? product.price : product.buyingPrice, product.priceUnit)}
                                     </span>
                                 </div>
-                                {type === 'selling' && (
-                                    <span className="text-lg text-gray-500 font-bold mb-1">
-                                        / {t.per} {t.units?.[product.unit] || product.unit}
-                                    </span>
-                                )}
-                                {/* Green discount badge */}
-                                {type === 'selling' && product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
+                                {type === 'selling' && Number(product.mrp) > Number(product.price) && Number(product.price) > 0 && (
                                     <span className="bg-green-500 text-white text-sm font-black px-3 py-1 rounded-full shadow-sm mb-1">
-                                        {Math.round((1 - parseFloat(product.price) / parseFloat(product.mrp)) * 100)}% {t.off || 'OFF'}
+                                        {Math.round((1 - Number(product.price) / Number(product.mrp)) * 100)}% {t.off || 'OFF'}
                                     </span>
                                 )}
                             </div>
@@ -276,14 +270,14 @@ const ProductDetails = () => {
                                 </div>
 
                                 {/* Quantity (selling) */}
-                                {type === 'selling' && product.quantity && (
+                                {type === 'selling' && formatQuantity(t, language, product.quantity, product.quantityUnit) && (
                                     <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                                         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                                             <Box size={20} />
                                         </div>
                                         <div>
-                                            <p className="text-xs text-gray-500 font-bold uppercase">{t.quantity || 'Available'}</p>
-                                            <p className="font-semibold text-gray-900">{formatDigit(product.quantity)} {t.units?.[product.unit] || product.unit}</p>
+                                            <p className="text-xs text-gray-500 font-bold uppercase">{t.available || 'Available'}</p>
+                                            <p className="font-semibold text-gray-900">{formatQuantity(t, language, product.quantity, product.quantityUnit)}</p>
                                         </div>
                                     </div>
                                 )}
@@ -291,22 +285,22 @@ const ProductDetails = () => {
                                 {/* Size & required qty (buying) */}
                                 {type === 'buying' && (
                                     <>
-                                        <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                                        {product.size && <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                                             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                                                 <Ruler size={20} />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500 font-bold uppercase">{product.category === 'fish' ? (t.size || 'Size') : (t.packingSize || 'Pack Size')}</p>
-                                                <p className="font-semibold text-gray-900">{formatDigit(product.size)}</p>
+                                                <p className="font-semibold text-gray-900">{product.size}</p>
                                             </div>
-                                        </div>
+                                        </div>}
                                         <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                                             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                                                 <Box size={20} />
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500 font-bold uppercase">{t.quantity || 'Required Qty'}</p>
-                                                <p className="font-semibold text-gray-900">{formatDigit(product.requiredQuantity)}</p>
+                                                <p className="font-semibold text-gray-900">{formatQuantity(t, language, product.requiredQuantity, product.quantityUnit) || '—'}</p>
                                             </div>
                                         </div>
                                     </>
@@ -368,9 +362,13 @@ const ProductDetails = () => {
                                         />
                                     )
                                 ) : (
-                                    <div className="bg-orange-50 text-orange-700 p-4 rounded-2xl text-center font-bold border border-orange-100">
-                                        {t.ownListingWarning || "This is your own listing"}
-                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate(type === 'selling' ? `/post/${product._id}/edit` : `/post/buy/${product._id}/edit`)}
+                                        className="w-full h-14 rounded-xl border-2 border-secondary-dark text-secondary-dark text-lg font-semibold flex items-center justify-center gap-2 hover:bg-secondary-muted transition-colors"
+                                    >
+                                        <Edit2 size={20} /> {t.postEditTitle || 'Edit post'}
+                                    </button>
                                 )}
                             </div>
                         </div>
