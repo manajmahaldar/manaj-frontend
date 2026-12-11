@@ -120,10 +120,6 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post }) => {
             toast.error(t.validationDistrict || 'Please select a district.');
             return false;
         }
-        if (!formData.policeStation) {
-            toast.error(t.validationPoliceStation || 'Please select a police station.');
-            return false;
-        }
         return true;
     };
 
@@ -427,7 +423,6 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post }) => {
                                 placeholder={t.enterPoliceStation || 'Enter Police Station'}
                                 value={formData.policeStation}
                                 onChange={(e) => setFormData({ ...formData, policeStation: e.target.value })}
-                                required
                                 disabled={!formData.localDistrict}
                             />
                         </div>

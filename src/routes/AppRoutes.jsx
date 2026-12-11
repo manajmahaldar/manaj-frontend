@@ -9,7 +9,7 @@ import { DataDeletionPolicy, RefundPolicy, ShippingPolicy, CommunityGuidelines, 
 // Lazy-load all pages
 const Home             = lazy(() => import('../pages/public/Home'));
 const Login            = lazy(() => import('../features/auth/pages/Login'));
-const Register         = lazy(() => import('../features/auth/pages/Register'));
+const Onboarding       = lazy(() => import('../features/auth/pages/Onboarding'));
 const ForgotPassword   = lazy(() => import('../features/auth/pages/ForgotPassword'));
 const ResetPassword    = lazy(() => import('../features/auth/pages/ResetPassword'));
 const PendingApproval  = lazy(() => import('../pages/user/PendingApproval'));
@@ -41,7 +41,8 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/"                    element={<Home />} />
           <Route path="/login"               element={<Login />} />
-          <Route path="/register"            element={<Register />} />
+          <Route path="/register"            element={<Navigate to="/login" replace />} />
+          <Route path="/onboarding"          element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
           <Route path="/pending-approval"    element={<PendingApproval />} />
           <Route path="/forgot-password"     element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />

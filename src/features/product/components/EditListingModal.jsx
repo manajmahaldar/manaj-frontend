@@ -335,7 +335,6 @@ const EditListingModal = ({ isOpen, onClose, onSuccess, listing }) => {
                                 placeholder={t.enterPoliceStation || 'Enter Police Station'}
                                 value={formData.policeStation}
                                 onChange={(e) => setFormData({...formData, policeStation: e.target.value})}
-                                required
                                 disabled={!formData.localDistrict}
                             />
                         </div>

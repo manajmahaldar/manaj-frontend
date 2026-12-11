@@ -184,8 +184,8 @@ const Navbar = () => {
 
                         {/* Auth CTA */}
                         {!user ? (
-                            <Link to="/register" className="btn btn-primary btn-sm">
-                                {t.register}
+                            <Link to="/login" className="btn btn-primary btn-sm">
+                                {t.login}
                             </Link>
                         ) : (
                             <Link
@@ -241,8 +241,8 @@ const Navbar = () => {
 
                         {/* Mobile auth CTA */}
                         {!user ? (
-                            <Link to="/register" className="btn btn-primary btn-sm">
-                                {t.register}
+                            <Link to="/login" className="btn btn-primary btn-sm">
+                                {t.login}
                             </Link>
                         ) : (
                             <Link

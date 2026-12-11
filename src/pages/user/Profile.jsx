@@ -497,7 +497,7 @@ const Profile = () => {
                                     <h2 className="text-2xl font-extrabold text-text-primary tracking-tight">{user.name}</h2>
                                     <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                                         <span className="badge badge-primary uppercase">
-                                            {user.role === 'farmer' ? t.farmer : user.role === 'seller' ? t.seller : user.role === 'hatchery' ? t.hatchery : t.trader}
+                                            {user.role === 'user' ? t.roleUser : user.role === 'farmer' ? t.farmer : user.role === 'seller' ? t.seller : user.role === 'hatchery' ? t.hatchery : t.trader}
                                         </span>
                                         {user.accountStatus === 'active' ? (
                                             <span className="badge badge-success uppercase flex items-center gap-1">

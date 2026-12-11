@@ -13,6 +13,8 @@ export const getDashboardPath = (role) => {
             return '/dashboard/trader';
         case 'hatchery':
             return '/dashboard/hatchery';
+        case 'user':
+            return '/profile';
         default:
             return '/profile';
     }
@@ -22,6 +24,11 @@ export const getDashboardPath = (role) => {
  * Role-based category permissions for listings
  */
 export const ROLE_PERMISSIONS = {
+    user: {
+        allowedCategories: ['Fish', 'Spawn', 'Fingerling', 'Feed', 'Medicine', 'Equipment'],
+        canCreatePosts: true,
+        dashboardTitle: 'My Posts'
+    },
     farmer: {
         allowedCategories: ['Fish', 'Spawn', 'Fingerling', 'Feed', 'Medicine', 'Equipment'],
         canCreatePosts: false,
@@ -47,4 +54,15 @@ export const ROLE_PERMISSIONS = {
         canCreatePosts: true,
         dashboardTitle: 'Admin Dashboard'
     }
+};
+
+/**
+ * Has the user finished onboarding (name, state, district)?
+ * Uses the server's flag when present, otherwise checks the fields.
+ */
+export const isProfileComplete = (user) => {
+    if (!user) return false;
+    if (user.role === 'admin') return true;
+    if (typeof user.profileComplete === 'boolean') return user.profileComplete;
+    return Boolean(user.name?.trim() && user.district && user.localDistrict);
 };
