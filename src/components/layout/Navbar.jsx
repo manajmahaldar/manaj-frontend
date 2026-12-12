@@ -7,8 +7,8 @@ import logoImg from '../../assets/logo/logo.png';
 import { MAIN_NAV } from './navItems';
 
 const LANGS = [
-    { code: 'bn', label: 'বাংলা' },
     { code: 'en', label: 'English' },
+    { code: 'bn', label: 'বাংলা' },
     { code: 'hi', label: 'हिंदी' },
     { code: 'or', label: 'ଓଡ଼ିଆ' },
 ];

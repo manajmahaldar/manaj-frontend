@@ -9,11 +9,11 @@ const SUPPORTED = ['bn', 'en', 'hi', 'or'];
 
 export const getInitialLanguage = () => {
     const saved = localStorage.getItem('language');
-    return SUPPORTED.includes(saved) ? saved : 'bn';
+    return SUPPORTED.includes(saved) ? saved : 'en';
 };
 
 export const loadLanguage = async (code) => {
-    const lang = SUPPORTED.includes(code) ? code : 'bn';
+    const lang = SUPPORTED.includes(code) ? code : 'en';
     if (!ALL_TRANSLATIONS[lang]) {
         ALL_TRANSLATIONS[lang] = await LOADERS[`../locales/${lang}.json`]();
     }

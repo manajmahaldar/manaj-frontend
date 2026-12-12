@@ -4,7 +4,8 @@ import InfoPage from '../../components/layout/InfoPage';
 import SEO from '../../components/common/SEO';
 
 const PHONE = '7432879256';
-const EMAIL = 'support@monaj.com';
+const PHONE_2 = '9593013549';
+const EMAIL = 'support@machbazar.com';
 
 const WhatsAppIcon = () => (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -18,6 +19,7 @@ const Contact = () => {
 
     const rows = [
         { href: `tel:+91${PHONE}`, icon: <Phone size={22} strokeWidth={1.75} />, label: t.callUs || 'Call us', value: formatDigit(`+91 ${PHONE}`), note: t.officeHours, tone: 'text-primary' },
+        { href: `tel:+91${PHONE_2}`, icon: <Phone size={22} strokeWidth={1.75} />, label: t.callUs || 'Call us', value: formatDigit(`+91 ${PHONE_2}`), tone: 'text-primary' },
         { href: `https://wa.me/91${PHONE}`, icon: <WhatsAppIcon />, label: 'WhatsApp', value: formatDigit(`+91 ${PHONE}`), tone: 'text-whatsapp', external: true },
         { href: `mailto:${EMAIL}`, icon: <Mail size={22} strokeWidth={1.75} />, label: t.emailUs || 'Email us', value: EMAIL, tone: 'text-primary' },
     ];
