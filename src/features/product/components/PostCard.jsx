@@ -6,7 +6,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import ContactButtons from '../../../components/common/ContactButtons';
 import useFavorites from '../../../hooks/useFavorites';
 import {
-    postTitle, formatPrice, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
+    postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
 } from '../../../utils/postOptions';
 
 /** Cover photo with a fixed box, so cards never jump while images load. */
@@ -66,6 +66,8 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
     const place = [item.district, item.state].filter(Boolean).map((p) => t.districts?.[p] || p)[0] || '';
     const href = postPath(item.kind, item._id);
     const isBuy = item.kind === 'buy';
+    const qty = formatQuantity(t, language, item.quantity, item.quantityUnit, item.category);
+    const minOrder = !isBuy && item.minOrder ? formatQuantity(t, language, item.minOrder, item.quantityUnit, item.category) : '';
 
     return (
         <article className="group h-full bg-white rounded-2xl border border-border/80 overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-[0_6px_24px_-8px_rgba(11,60,73,0.18)]">
@@ -82,9 +84,19 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
                 </div>
                 <div className="px-3 pt-2.5 pb-2 flex-1 flex flex-col min-w-0">
                     <p className="text-[15px] md:text-base font-bold text-text-primary leading-tight">
-                        {formatPrice(t, language, item.price, item.priceUnit)}
+                        {formatPrice(t, language, item.price, item.priceUnit, item.category)}
                     </p>
-                    <h3 className="mt-0.5 text-sm text-text-secondary leading-snug line-clamp-2">{title}</h3>
+                    <h3 className="mt-0.5 text-sm text-text-primary font-medium leading-snug line-clamp-2">{title}</h3>
+                    {qty && (
+                        <p className="mt-1 text-xs font-semibold text-primary truncate">
+                            {isBuy ? `${t.needs || 'Needs'} ${qty}` : `${qty} ${t.qtyAvailable || 'available'}`}
+                        </p>
+                    )}
+                    {(item.size || minOrder) && (
+                        <p className="mt-0.5 text-[11px] text-text-tertiary truncate">
+                            {[item.size, minOrder && `${t.minOrderShort || 'Min'} ${minOrder}`].filter(Boolean).join(' · ')}
+                        </p>
+                    )}
                     <p className="mt-auto pt-1.5 flex items-center gap-1 text-xs text-text-tertiary min-w-0">
                         <MapPin size={12} strokeWidth={2} className="shrink-0" />
                         <span className="truncate">{place}</span>

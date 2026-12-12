@@ -4,7 +4,7 @@ import { Search, PackageOpen, WifiOff, Trash2, ExternalLink, Flag } from 'lucide
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
-import { CATEGORIES, categoryLabel, cdnImage, placeholderFor, postPath, unitLabel } from '../../utils/postOptions';
+import { CATEGORIES, categoryLabel, cdnImage, placeholderFor, postPath, unitLabel, unitFor } from '../../utils/postOptions';
 import { Button, Chip, Card, Skeleton, EmptyState, fieldClass } from '../../components/ui';
 
 const nf = new Intl.NumberFormat('en-IN');
@@ -104,7 +104,7 @@ const AdminPosts = () => {
                                         {p.status !== 'approved' && <span className="px-1.5 py-0.5 rounded bg-accent-muted text-accent text-xs font-semibold shrink-0">{p.status}</span>}
                                     </p>
                                     <p className="text-sm text-text-secondary truncate">
-                                        ₹{nf.format(p.price || 0)}{p.priceUnit ? ` / ${unitLabel(t, p.priceUnit)}` : ''} · {categoryLabel(t, p.category)}
+                                        ₹{nf.format(p.price || 0)}{p.priceUnit ? ` / ${unitLabel(t, unitFor(p.category, p.priceUnit))}` : ''} · {categoryLabel(t, p.category)}
                                     </p>
                                     <p className="text-sm text-text-tertiary truncate">
                                         {[p.owner?.name, p.district || p.state, date(p.createdAt)].filter(Boolean).join(' · ')}

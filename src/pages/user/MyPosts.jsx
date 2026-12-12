@@ -62,7 +62,7 @@ const MyPosts = ({ tab = 'mine' }) => {
         <div className="space-y-5">
             <div className="flex items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-text-primary">{t.navMyPosts || 'My posts'}</h1>
-                <Button to="/post" size="sm"><Plus size={16} strokeWidth={2} /> {t.postForFree || 'Post for free'}</Button>
+                <Button to="/post/new" size="sm"><Plus size={16} strokeWidth={2} /> {t.postForFree || 'Post for free'}</Button>
             </div>
 
             <div className="grid grid-cols-2 p-1 rounded-xl bg-white border border-border max-w-sm" role="tablist">
@@ -95,7 +95,7 @@ const MyPosts = ({ tab = 'mine' }) => {
                         <div className={GRID}>{Array.from({ length: 4 }, (_, i) => <CardSkeleton key={i} />)}</div>
                     ) : posts.length === 0 ? (
                         <EmptyState icon={Package} title={t.noSalesPost || 'You have not posted anything yet.'}
-                            action={<Button to="/post">{t.postForFree || 'Post for free'}</Button>} />
+                            action={<Button to="/post/new">{t.postForFree || 'Post for free'}</Button>} />
                     ) : (
                         <div className={GRID}>
                             {posts.map((item) => (

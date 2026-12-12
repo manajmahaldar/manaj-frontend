@@ -66,7 +66,7 @@ const Navbar = () => {
                 </nav>
 
                 <div className="ml-auto flex items-center gap-2">
-                    <Link to="/post" className="hidden md:inline-flex h-10 px-4 rounded-lg bg-primary text-white text-sm font-semibold items-center gap-1.5 hover:bg-primary-dark transition-colors">
+                    <Link to="/post/new" className="hidden md:inline-flex h-10 px-4 rounded-lg bg-primary text-white text-sm font-semibold items-center gap-1.5 hover:bg-primary-dark transition-colors">
                         <Plus size={18} strokeWidth={2} /> {t.navPost || 'Post'}
                     </Link>
 

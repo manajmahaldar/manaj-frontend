@@ -13,12 +13,31 @@ export const CATEGORIES = [
     { id: 'equipment', icon: Wrench, label: 'Equipment', key: 'catEquipment' }
 ];
 
-export const UNITS = ['piece', 'kg', '1000pcs', 'packet', 'bag', 'litre', 'unit'];
+export const UNITS = ['piece', 'kg', 'quintal', 'ton', '1000pcs', 'packet', 'bottle', 'bag', 'litre', 'unit'];
+
+// Units that make sense for each category (bulk trade); the first is the default.
+// Equipment is never sold by weight. Same list as the backend (utils/listingFields.js).
+export const CATEGORY_UNITS = {
+    fish:      ['kg', 'quintal', 'ton', 'piece'],
+    seed:      ['1000pcs', 'piece', 'kg'],
+    feed:      ['bag', 'kg', 'ton'],
+    medicine:  ['packet', 'bottle', 'litre', 'kg'],
+    equipment: ['piece', 'unit']
+};
+
+/** The unit to use for a category: the given one if it fits, else the category default. */
+export const unitFor = (category, unit) => {
+    const allowed = CATEGORY_UNITS[normalizeCategory(category)] || CATEGORY_UNITS.fish;
+    return allowed.includes(unit) ? unit : allowed[0];
+};
 
 // Unit shown after a price ("₹10 / piece") and after a quantity ("200 pieces")
 const UNIT_LABELS = {
     piece:   ['piece', 'pieces'],
     kg:      ['kg', 'kg'],
+    quintal: ['quintal', 'quintal'],
+    ton:     ['ton', 'tons'],
+    bottle:  ['bottle', 'bottles'],
     '1000pcs': ['1000 pcs', 'pieces'],
     packet:  ['packet', 'packets'],
     bag:     ['bag', 'bags'],
@@ -26,7 +45,7 @@ const UNIT_LABELS = {
     unit:    ['unit', 'units']
 };
 
-export const DEFAULT_UNIT = { fish: 'kg', seed: '1000pcs', feed: 'bag', medicine: 'packet', equipment: 'unit' };
+export const DEFAULT_UNIT = Object.fromEntries(Object.entries(CATEGORY_UNITS).map(([c, u]) => [c, u[0]]));
 
 // Quick picks per category: slug is stored as subCategory, label is the English name
 export const QUICK_PICKS = {
@@ -100,16 +119,18 @@ export const formatNumber = (n, language) => {
 };
 
 /** "₹10 / piece" — or "Ask for price" when no price was given. */
-export const formatPrice = (t, language, price, unit) => {
+export const formatPrice = (t, language, price, unit, category) => {
     const value = Number(price);
     if (!Number.isFinite(value) || value <= 0) return t.askForPrice || 'Ask for price';
-    return `₹${formatNumber(value, language)} / ${unitText(t, unit, false)}`;
+    const u = category ? unitFor(category, unit) : unit;
+    return `₹${formatNumber(value, language)} / ${unitText(t, u, false)}`;
 };
 
 /** "10,000 pieces" — counts of 1000 pieces are shown as plain pieces. Empty when unknown. */
-export const formatQuantity = (t, language, quantity, unit) => {
+export const formatQuantity = (t, language, quantity, unit, category) => {
     const value = Number(quantity);
     if (!Number.isFinite(value) || value <= 0) return '';
+    if (category) unit = unitFor(category, unit);
     const amount = unit === '1000pcs' ? value * 1000 : value;
     return `${formatNumber(amount, language)} ${unitText(t, unit, amount !== 1)}`;
 };
@@ -161,6 +182,8 @@ export const toCardItem = (raw, kind) => {
         sellerName: (sell ? raw.sellerId : raw.traderId)?.name || '',
         status: raw.status,
         rejectionReason: raw.rejectionReason,
+        size: raw.size || '',
+        minOrder: raw.minOrder || null,
         views: raw.views || 0,
         contactTaps: raw.contactTaps || 0
     };

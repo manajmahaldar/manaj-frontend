@@ -128,9 +128,9 @@ const ProductDetails = () => {
     const ownerId = owner?._id || owner;
     const isOwner = Boolean(user) && String(user._id || user.id) === String(ownerId);
     const title = postTitle(t, product);
-    const qty = formatQuantity(t, language, isSell ? product.quantity : product.requiredQuantity, product.quantityUnit);
+    const qty = formatQuantity(t, language, isSell ? product.quantity : product.requiredQuantity, product.quantityUnit, product.category);
     const price = isSell ? product.price : product.buyingPrice;
-    const place = [product.localDistrict, product.district].filter(Boolean).map((p) => t.districts?.[p] || p).join(', ');
+    const place = [product.village, product.localDistrict, product.district].filter(Boolean).map((p) => t.districts?.[p] || p).join(', ');
     const memberSince = owner?.createdAt
         ? new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(owner.createdAt))
         : '';
@@ -138,7 +138,7 @@ const ProductDetails = () => {
 
     const share = async () => {
         const url = `${window.location.origin}${location.pathname}`;
-        const text = `${title} · ${formatPrice(t, language, price, product.priceUnit)}`;
+        const text = `${title} · ${formatPrice(t, language, price, product.priceUnit, product.category)}`;
         try {
             if (navigator.share) {
                 await navigator.share({ title, text, url });
@@ -151,7 +151,7 @@ const ProductDetails = () => {
 
     return (
         <div className="bg-white min-h-screen pb-28 md:pb-16">
-            <SEO title={title} description={`${title} · ${formatPrice(t, language, price, product.priceUnit)} · ${place}`} />
+            <SEO title={title} description={`${title} · ${formatPrice(t, language, price, product.priceUnit, product.category)} · ${place}`} />
 
             <div className="max-w-[1100px] mx-auto md:px-4 md:pt-8 md:grid md:grid-cols-2 md:gap-10 md:items-start">
                 {/* Top bar over the photos */}
@@ -193,7 +193,7 @@ const ProductDetails = () => {
                         </div>
                         <h1 className="text-2xl md:text-3xl font-bold text-text-primary">{title}</h1>
                         <div className="mt-2 flex items-baseline flex-wrap gap-x-3">
-                            <p className="text-3xl font-bold text-text-primary">{formatPrice(t, language, price, product.priceUnit)}</p>
+                            <p className="text-3xl font-bold text-text-primary">{formatPrice(t, language, price, product.priceUnit, product.category)}</p>
                             {hasDiscount && (
                                 <p className="text-base text-text-tertiary line-through">₹{formatNumber(product.mrp, language)}</p>
                             )}
@@ -205,9 +205,39 @@ const ProductDetails = () => {
                         )}
                     </div>
 
+                    {/* Bulk facts */}
+                    {(() => {
+                        const unit = product.quantityUnit;
+                        const when = isSell ? product.availableFrom : product.neededBy;
+                        const facts = [
+                            product.size && [t.postSize || 'Size / grade', product.size],
+                            isSell && product.minOrder > 0 && [t.postMinOrder || 'Minimum order', formatQuantity(t, language, product.minOrder, unit, product.category)],
+                            when && [isSell ? (t.postAvailableFrom || 'Available from') : (t.postNeededBy || 'Needed by'),
+                                new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(when))],
+                        ].filter(Boolean);
+                        if (!facts.length) return null;
+                        return (
+                            <dl className="grid grid-cols-2 gap-2">
+                                {facts.map(([k, v]) => (
+                                    <div key={k} className="rounded-xl bg-surface-1 px-3 py-2.5">
+                                        <dt className="text-xs text-text-tertiary">{k}</dt>
+                                        <dd className="text-base font-semibold text-text-primary">{v}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        );
+                    })()}
+
                     {/* Place + time */}
                     <div className="flex flex-col gap-2 text-base text-text-secondary">
-                        <p className="flex items-center gap-2"><MapPin size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {place}</p>
+                        <p className="flex items-center gap-2 flex-wrap"><MapPin size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {place}
+                            {product.location?.coordinates?.length === 2 && (
+                                <a href={`https://www.google.com/maps/search/?api=1&query=${product.location.coordinates[1]},${product.location.coordinates[0]}`}
+                                    target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+                                    {t.openMap || 'Open in Maps'}
+                                </a>
+                            )}
+                        </p>
                         <p className="flex items-center gap-2"><Clock size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {timeAgo(language, product.createdAt)}</p>
                     </div>
 

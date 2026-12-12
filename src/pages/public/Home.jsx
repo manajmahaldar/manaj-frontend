@@ -133,7 +133,7 @@ const Home = () => {
                     </div>
                     <PostFeed
                         filters={{ view: 'sell' }}
-                        emptyAction={<Button to="/post">{t.postForFree || 'Post for free'}</Button>}
+                        emptyAction={<Button to="/post/new">{t.postForFree || 'Post for free'}</Button>}
                     />
                 </section>
 
@@ -143,7 +143,7 @@ const Home = () => {
                         <p className="text-xl md:text-2xl font-bold">{t.sellNudgeTitle || 'Have fish, seed or feed to sell?'}</p>
                         <p className="mt-1 text-sm md:text-base text-white/75">{t.sellNudgeText || 'Take a photo, add a price, done. Buyers call you directly. It’s free.'}</p>
                     </div>
-                    <Link to="/post" className="self-start md:self-auto inline-flex items-center gap-2 h-11 px-5 rounded-full bg-white text-ocean font-semibold hover:bg-[#F3C969] transition-colors">
+                    <Link to="/post/new" className="self-start md:self-auto inline-flex items-center gap-2 h-11 px-5 rounded-full bg-white text-ocean font-semibold hover:bg-[#F3C969] transition-colors">
                         <Camera size={18} strokeWidth={2} /> {t.postForFree || 'Post for free'}
                     </Link>
                 </section>

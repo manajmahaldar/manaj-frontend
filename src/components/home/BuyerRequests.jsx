@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
-import { postTitle, formatPrice, placeholderFor, cdnImage, postPath } from '../../utils/postOptions';
+import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postPath } from '../../utils/postOptions';
 
 /**
  * "Buyers are looking for": a small row of the latest want-to-buy posts, so
@@ -41,8 +41,12 @@ const BuyerRequests = () => {
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[11px] font-semibold text-accent">{t.wantsToBuy || 'Wants to buy'}</span>
                                 <span className="block text-sm font-semibold text-text-primary truncate">{title}</span>
+                                {(() => {
+                                    const qty = formatQuantity(t, language, item.quantity, item.quantityUnit, item.category);
+                                    return qty && <span className="block text-xs font-semibold text-primary truncate">{t.needs || 'Needs'} {qty}</span>;
+                                })()}
                                 <span className="block text-xs text-text-secondary truncate">
-                                    {formatPrice(t, language, item.price, item.priceUnit)}
+                                    {formatPrice(t, language, item.price, item.priceUnit, item.category)}
                                 </span>
                                 {place && <span className="flex items-center gap-0.5 text-[11px] text-text-tertiary truncate"><MapPin size={10} />{place}</span>}
                             </span>

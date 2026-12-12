@@ -11,6 +11,7 @@ const Login            = lazy(() => import('../features/auth/pages/Login'));
 const Onboarding       = lazy(() => import('../features/auth/pages/Onboarding'));
 const PasswordLogin    = lazy(() => import('../features/auth/pages/PasswordLogin'));
 const PostForm         = lazy(() => import('../features/product/pages/PostForm'));
+const PostChooser      = lazy(() => import('../features/product/pages/PostChooser'));
 const ForgotPassword   = lazy(() => import('../features/auth/pages/ForgotPassword'));
 const ResetPassword    = lazy(() => import('../features/auth/pages/ResetPassword'));
 const PendingApproval  = lazy(() => import('../pages/user/PendingApproval'));
@@ -51,6 +52,7 @@ const AppRoutes = () => {
           <Route path="/login/password"      element={<PasswordLogin />} />
           <Route path="/register"            element={<Navigate to="/login" replace />} />
           <Route path="/onboarding"          element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+          <Route path="/post/new"            element={<ProtectedRoute><PostChooser /></ProtectedRoute>} />
           <Route path="/post"                element={<ProtectedRoute><PostForm key="sell" kind="sell" /></ProtectedRoute>} />
           <Route path="/post/buy"            element={<ProtectedRoute><PostForm key="buy" kind="buy" /></ProtectedRoute>} />
           <Route path="/post/:id/edit"       element={<ProtectedRoute><PostForm key="sell-edit" kind="sell" /></ProtectedRoute>} />

@@ -4,7 +4,7 @@ import { Home, Search, Plus, LayoutList, User } from 'lucide-react';
 export const MAIN_NAV = [
     { key: 'navHome',    fallback: 'Home',     path: '/',                 icon: Home,       match: (p) => p === '/' },
     { key: 'navSearch',  fallback: 'Search',   path: '/listings',         icon: Search,     match: (p) => p.startsWith('/listings') },
-    { key: 'navPost',    fallback: 'Post',     path: '/post',             icon: Plus,       match: (p) => p === '/post' || p === '/post/buy', prominent: true },
+    { key: 'navPost',    fallback: 'Post',     path: '/post/new',         icon: Plus,       match: (p) => p === '/post' || p === '/post/buy' || p === '/post/new', prominent: true },
     { key: 'navMyPosts', fallback: 'My posts', path: '/profile/listings', icon: LayoutList, match: (p) => p.startsWith('/profile/listings') || p.startsWith('/profile/posts') },
     { key: 'navProfile', fallback: 'Profile',  path: '/profile/settings', icon: User,       match: (p) => p.startsWith('/profile') && !/^\/profile\/(listings|posts)/.test(p) },
 ];

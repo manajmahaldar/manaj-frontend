@@ -1,163 +1,207 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sprout, Store, UserRound, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Fish, Sprout, UserRound, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
-const AUTO_MS = 5500;
-const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const AUTO_MS = 5000;
 
-/** Farmer → buyer, with the middleman crossed out, drawn in CSS. */
-const NoMiddleman = ({ t }) => (
-    <div className="nm relative w-full max-w-[300px] md:max-w-[380px] h-[96px] md:h-[120px]" aria-hidden="true">
-        {/* Dashed path that goes around the middleman */}
+// Bulk catch being unloaded, Chennai — photo by Naveena V on Unsplash (see /CREDITS.md)
+const BULK_PHOTO = 'https://images.unsplash.com/photo-1766998112401-9d1edf2180ff?auto=format&fit=crop&q=70';
+
+/**
+ * Farmer ⇄ farmer: stock goes over the top, money comes back below, straight
+ * between the two. The middleman in the middle fades out with a cross.
+ */
+const FarmerToFarmer = ({ t }) => (
+    <div className="relative w-full max-w-[300px] md:max-w-[400px] h-[96px] md:h-[124px]" aria-hidden="true">
         <svg viewBox="0 0 300 100" className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none">
-            <path d="M42 62 C 100 6, 200 6, 258 62" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="2" strokeDasharray="5 6" className="nm-path" />
+            <path d="M40 30 C 100 -10, 200 -10, 260 30" fill="none" stroke="rgba(243,201,105,.75)" strokeWidth="2" strokeDasharray="5 6" className="ff-path" />
+            <path d="M260 52 C 200 112, 100 112, 40 52" fill="none" stroke="rgba(255,255,255,.5)" strokeWidth="2" strokeDasharray="5 6" className="ff-path" />
         </svg>
-        {/* A parcel travels straight from farmer to buyer */}
-        <span className="nm-dot absolute w-3.5 h-3.5 rounded-full bg-[#F3C969] shadow-[0_0_12px_#F3C969]" />
+        <span className="ff-dot-a absolute z-10 w-6 h-6 rounded-full bg-[#F3C969] text-ocean-deep flex items-center justify-center shadow-[0_0_12px_rgba(243,201,105,.8)]">
+            <Fish size={13} strokeWidth={2.5} />
+        </span>
+        <span className="ff-dot-b absolute z-10 w-6 h-6 rounded-full bg-white text-ocean-deep text-xs font-bold flex items-center justify-center">₹</span>
+
         {[
-            { icon: Sprout, label: t.bnFarmer || 'Farmer', cls: 'left-0', ring: 'bg-white text-primary' },
-            { icon: Store, label: t.bnMiddleman || 'Middleman', cls: 'left-1/2 -translate-x-1/2', ring: 'bg-white/15 text-white/70 nm-mid' },
-            { icon: UserRound, label: t.bnBuyer || 'Buyer', cls: 'right-0', ring: 'bg-white text-primary' },
+            { icon: Fish, label: t.bnBigFarmer || 'Hatchery / big farmer', cls: 'left-0', ring: 'bg-white text-primary' },
+            { icon: UserRound, label: t.bnMiddleman || 'Middleman', cls: 'left-1/2 -translate-x-1/2', ring: 'bg-white/10 text-white/70 ff-mid' },
+            { icon: Sprout, label: t.bnPondFarmer || 'Pond farmer', cls: 'right-0', ring: 'bg-white text-primary' },
         ].map(({ icon: Icon, label, cls, ring }, i) => (
-            <div key={label} className={`absolute bottom-0 ${cls} flex flex-col items-center gap-1 w-[84px]`}>
-                <span className={`relative w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center ${ring}`}>
-                    <Icon size={22} strokeWidth={1.75} />
+            <div key={label} className={`absolute top-[41%] -translate-y-1/2 ${cls} flex flex-col items-center w-[84px] md:w-[104px]`}>
+                <span className={`relative w-10 h-10 md:w-14 md:h-14 rounded-full flex items-center justify-center ${ring}`}>
+                    <Icon size={20} strokeWidth={1.75} />
                     {i === 1 && (
-                        <span className="nm-x absolute inset-0 flex items-center justify-center">
-                            <span className="w-full h-full rounded-full border-2 border-[#FF6B5B] flex items-center justify-center bg-[#FF6B5B]/15">
-                                <X size={26} strokeWidth={2.5} className="text-[#FF6B5B]" />
-                            </span>
+                        <span className="ff-x absolute inset-0 rounded-full border-2 border-[#FF7A6B] bg-[#FF7A6B]/15 flex items-center justify-center">
+                            <X size={22} strokeWidth={2.5} className="text-[#FF7A6B]" />
                         </span>
                     )}
                 </span>
-                <span className={`text-[11px] md:text-xs font-semibold ${i === 1 ? 'text-white/60 line-through decoration-[#FF6B5B] decoration-2' : 'text-white'}`}>{label}</span>
+                <span className={`absolute top-full mt-1 w-full text-[10px] md:text-xs font-semibold text-center leading-tight ${i === 1 ? 'text-white/50 line-through' : 'text-white'}`}>{label}</span>
             </div>
         ))}
     </div>
 );
 
 /**
- * Home banner: three slides that rotate (swipe on phones). Real photos for
- * "straight from farmers" and "sell for free", and a small animation that
- * shows the middleman taken out.
+ * Home banner: slides move sideways every 5 seconds, can be swiped (touch or
+ * mouse drag), and have arrows on desktop. Pauses while the pointer is on it.
  */
 const HeroBanner = () => {
     const { t } = useLanguage();
     const slides = [
         {
             img: '/about-hero-1.png',
-            eyebrow: t.bnEyebrow1 || 'Direct from the pond',
-            title: t.bnTitle1 || 'Fresh fish, seed & feed straight from farmers',
+            eyebrow: t.bnEyebrow1b || 'Direct from farmers & hatcheries',
+            title: t.bnTitle1b || 'Buy & sell fish, seed and feed in bulk',
             cta: t.bnCta1 || 'Explore now',
             to: '/listings',
         },
         {
-            img: '/about-hero-2.png',
-            eyebrow: t.bnEyebrow2 || 'Sell in one minute',
-            title: t.bnTitle2 || 'Post for free. Buyers call you directly.',
-            cta: t.bnCta2 || 'Post for free',
+            img: `${BULK_PHOTO}&w=1600`,
+            srcSet: `${BULK_PHOTO}&w=800 800w, ${BULK_PHOTO}&w=1600 1600w`,
+            eyebrow: t.bnEyebrow2b || 'Have stock to sell?',
+            title: t.bnTitle2b || 'Post 2,000 kg or 10,000 pcs for free',
+            cta: t.bnCta2b || 'Sell now',
             to: '/post',
         },
         {
             art: true,
-            eyebrow: t.bnEyebrow3 || 'Buy & sell directly',
-            title: t.bnTitle3 || 'No middleman. Better price for both.',
-            cta: t.bnCta3 || 'Start buying',
-            to: '/listings',
+            eyebrow: t.bnEyebrow3b || 'Buy & sell directly',
+            title: t.bnTitle3b || 'Farmer to farmer. No middleman.',
+            cta: t.bnCta3b || 'Post a buy request',
+            to: '/post/buy',
         },
     ];
+    const count = slides.length;
 
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
-    const touch = useRef(null);
-    const go = useCallback((i) => setIndex((i + slides.length) % slides.length), [slides.length]);
+    const [drag, setDrag] = useState(0);          // px moved while swiping
+    const start = useRef(null);
+    const width = useRef(1);
+    const root = useRef(null);
+    const go = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
 
+    // Auto-rotate; stops while hovered/touched or while the tab is hidden.
+    // `index` restarts the timer after a manual change.
     useEffect(() => {
-        if (paused || reduceMotion()) return undefined;
-        const id = setTimeout(() => go(index + 1), AUTO_MS);
-        return () => clearTimeout(id);
-    }, [index, paused, go]);
+        if (paused) return undefined;
+        const id = setInterval(() => { if (!document.hidden) setIndex((i) => (i + 1) % count); }, AUTO_MS);
+        return () => clearInterval(id);
+    }, [paused, count, index]);
 
-    // Warm the next photo so the change is instant
-    useEffect(() => {
-        const next = slides[(index + 1) % slides.length];
-        if (next.img) { const im = new Image(); im.src = next.img; }
-    }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
+    const onPointerDown = (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button')) return;
+        start.current = { x: e.clientX, y: e.clientY, moved: false };
+        width.current = root.current?.offsetWidth || 1;
+        setPaused(true);
+    };
+    const onPointerMove = (e) => {
+        if (!start.current) return;
+        const dx = e.clientX - start.current.x;
+        const dy = e.clientY - start.current.y;
+        if (!start.current.moved && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { // page scroll, not a swipe
+            start.current = null; setDrag(0); setPaused(false); return;
+        }
+        if (Math.abs(dx) > 6) start.current.moved = true;
+        if (start.current.moved) setDrag(dx);
+    };
+    const onPointerUp = () => {
+        if (!start.current) return;
+        const threshold = Math.min(80, width.current * 0.18);
+        if (drag < -threshold) go(index + 1);
+        else if (drag > threshold) go(index - 1);
+        const wasDrag = start.current.moved;
+        start.current = null;
+        setDrag(0);
+        setPaused(false);
+        // A swipe must not also open the slide's link
+        if (wasDrag) root.current?.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+    };
 
     return (
         <section
+            ref={root}
             aria-roledescription="carousel"
             aria-label={t.bnLabel || 'Highlights'}
-            className="relative overflow-hidden rounded-2xl bg-ocean-deep text-white h-[196px] md:h-[300px] select-none"
+            className="group/banner relative overflow-hidden rounded-2xl bg-ocean-deep text-white h-[200px] md:h-[300px] select-none touch-pan-y"
             onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={(e) => { touch.current = e.touches[0].clientX; setPaused(true); }}
-            onTouchEnd={(e) => {
-                const dx = e.changedTouches[0].clientX - (touch.current ?? 0);
-                if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
-                touch.current = null;
-                setPaused(false);
-            }}
+            onMouseLeave={() => { onPointerUp(); setPaused(false); }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
         >
-            {slides.map((s, i) => (
-                <div
-                    key={s.title}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${i + 1} / ${slides.length}`}
-                    aria-hidden={i !== index}
-                    className={`absolute inset-0 transition-opacity duration-700 ease-out ${i === index ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
-                >
-                    {s.img ? (
-                        <>
-                            <img
-                                src={s.img}
-                                alt=""
-                                className={`absolute inset-y-0 right-0 h-full w-full md:w-[64%] object-cover ${i === index ? 'hero-zoom' : ''}`}
-                                fetchpriority={i === 0 ? 'high' : 'low'}
-                                loading={i === 0 ? 'eager' : 'lazy'}
-                                draggable="false"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/95 via-ocean-deep/65 to-ocean-deep/5 md:from-ocean-deep md:from-[36%] md:via-ocean-deep/35 md:via-[56%] md:to-transparent" />
-                        </>
-                    ) : (
-                        <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,#13606E_0%,#0B3C49_45%,#072A33_100%)]">
-                            <svg className="absolute bottom-0 left-0 w-full h-16 md:h-24 opacity-20" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="M0 60 C 200 10, 400 110, 600 60 S 1000 10, 1200 60 V120 H0Z" fill="#fff" />
-                            </svg>
-                            <div className="absolute right-4 md:right-12 top-1/2 -translate-y-1/2 hidden sm:block w-[46%] max-w-[380px]">
-                                {i === index && <NoMiddleman t={t} />}
+            <div
+                className={`flex h-full ${drag ? '' : 'transition-transform duration-500 ease-[cubic-bezier(.22,.8,.3,1)]'}`}
+                style={{ transform: `translateX(calc(${-index * 100}% + ${drag}px))` }}
+            >
+                {slides.map((s, i) => (
+                    <div
+                        key={s.title}
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label={`${i + 1} / ${count}`}
+                        aria-hidden={i !== index}
+                        className="relative shrink-0 w-full h-full overflow-hidden"
+                    >
+                        {s.img ? (
+                            <>
+                                <img
+                                    src={s.img}
+                                    srcSet={s.srcSet}
+                                    sizes="(min-width: 768px) 760px, 100vw"
+                                    alt=""
+                                    className={`absolute inset-y-0 right-0 h-full w-full md:w-[66%] object-cover ${i === index ? 'hero-zoom' : ''}`}
+                                    fetchpriority={i === 0 ? 'high' : 'low'}
+                                    loading={i === 0 ? 'eager' : 'lazy'}
+                                    draggable="false"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/95 via-ocean-deep/65 to-ocean-deep/5 md:from-ocean-deep md:from-[34%] md:via-ocean-deep/35 md:via-[56%] md:to-transparent" />
+                            </>
+                        ) : (
+                            <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,#13606E_0%,#0B3C49_45%,#072A33_100%)]">
+                                <svg className="absolute bottom-0 left-0 w-full h-16 md:h-24 opacity-15" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0 60 C 200 10, 400 110, 600 60 S 1000 10, 1200 60 V120 H0Z" fill="#fff" />
+                                </svg>
+                                <div className="absolute right-6 md:right-14 top-1/2 -translate-y-1/2 hidden sm:block w-[44%] max-w-[400px]">
+                                    {i === index && <FarmerToFarmer t={t} />}
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    <div className={`relative h-full flex flex-col justify-center px-5 md:px-10 ${s.art ? "max-w-[300px] sm:max-w-[52%]" : "max-w-[78%] sm:max-w-[52%]"} md:max-w-[46%]`}>
-                        <p className="text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em] text-[#F3C969]">{s.eyebrow}</p>
-                        <h2 className="mt-1.5 text-xl leading-tight md:text-[34px] md:leading-[1.15] font-bold">{s.title}</h2>
-                        {s.art && <div className="sm:hidden mt-2 -mb-1">{i === index && <NoMiddleman t={t} />}</div>}
-                        <Link
-                            to={s.to}
-                            tabIndex={i === index ? 0 : -1}
-                            className={`${s.art ? 'hidden sm:inline-flex' : 'inline-flex'} mt-3 md:mt-5 self-start items-center gap-1.5 h-9 md:h-11 px-4 md:px-5 rounded-full bg-white text-ocean text-sm md:text-base font-semibold hover:bg-[#F3C969] transition-colors`}
-                        >
-                            {s.cta} <ArrowRight size={16} strokeWidth={2} />
-                        </Link>
+                        <div className={`relative h-full flex flex-col justify-center px-5 md:px-10 ${s.art ? 'max-w-full sm:max-w-[50%]' : 'max-w-[80%] sm:max-w-[52%]'} md:max-w-[46%]`}>
+                            <p className="text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em] text-[#F3C969]">{s.eyebrow}</p>
+                            <h2 className="mt-1.5 text-xl leading-tight md:text-[34px] md:leading-[1.15] font-bold">{s.title}</h2>
+                            {s.art && <div className="sm:hidden mt-3 mx-auto w-full max-w-[290px]">{i === index && <FarmerToFarmer t={t} />}</div>}
+                            <Link
+                                to={s.to}
+                                tabIndex={i === index ? 0 : -1}
+                                draggable="false"
+                                className={`${s.art ? 'hidden sm:inline-flex' : 'inline-flex'} mt-3 md:mt-5 self-start items-center gap-1.5 h-9 md:h-11 px-4 md:px-5 rounded-full bg-white text-ocean text-sm md:text-base font-semibold hover:bg-[#F3C969] transition-colors`}
+                            >
+                                {s.cta} <ArrowRight size={16} strokeWidth={2} />
+                            </Link>
+                        </div>
                     </div>
-                </div>
+                ))}
+            </div>
+
+            {/* Arrows (desktop, on hover) */}
+            {[[-1, ChevronLeft, 'left-3', t.previous || 'Previous'], [1, ChevronRight, 'right-3', t.next || 'Next']].map(([dir, Icon, pos, label]) => (
+                <button key={dir} type="button" aria-label={label} onClick={() => go(index + dir)}
+                    className={`hidden md:flex absolute z-20 top-1/2 -translate-y-1/2 ${pos} w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm text-white items-center justify-center opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 hover:bg-white/30 transition-opacity`}>
+                    <Icon size={22} />
+                </button>
             ))}
 
             {/* Dots */}
             <div className="absolute z-20 bottom-3 right-5 md:right-auto md:left-10 flex gap-1.5">
                 {slides.map((s, i) => (
-                    <button
-                        key={s.title}
-                        type="button"
-                        aria-label={`${t.bnSlide || 'Slide'} ${i + 1}`}
-                        aria-current={i === index}
-                        onClick={() => go(i)}
-                        className="p-1 -m-1"
-                    >
+                    <button key={s.title} type="button" aria-label={`${t.bnSlide || 'Slide'} ${i + 1}`} aria-current={i === index}
+                        onClick={() => go(i)} className="p-1 -m-1">
                         <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45'}`} />
                     </button>
                 ))}

@@ -62,12 +62,12 @@ const Listings = () => {
 
     return (
         <div className="bg-surface-1 min-h-screen pb-24 md:pb-12">
-            <SEO title={filters.view === 'buy' ? (t.homeBuyerRequests || 'Buyer requests') : (t.tabAllItems || 'All items')} />
+            <SEO title={filters.view === 'buy' ? (t.homeBuyerRequests || 'Buyer requests') : (t.tabForSale || 'For sale')} />
 
             <div className="max-w-[1100px] mx-auto px-4 pt-4 md:pt-8 space-y-3">
                 {/* For sale / want to buy */}
                 <div className="grid grid-cols-2 p-1 rounded-lg bg-white border border-border max-w-sm" role="tablist">
-                    {[['sell', t.tabAllItems || 'All items'], ['buy', t.homeBuyerRequests || 'Buyer requests']].map(([v, label]) => (
+                    {[['sell', t.tabForSale || 'For sale'], ['buy', t.homeBuyerRequests || 'Buyer requests']].map(([v, label]) => (
                         <button key={v} type="button" role="tab" aria-selected={filters.view === v}
                             onClick={() => update({ view: v })}
                             className={`h-10 rounded-md text-sm font-semibold transition-colors ${filters.view === v ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}>

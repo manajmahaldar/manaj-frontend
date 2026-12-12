@@ -320,23 +320,37 @@ html:not([lang="en"]) .leading-tight { line-height: 1.35; }
 @keyframes hero-zoom { from { transform: scale(1.0); } to { transform: scale(1.08); } }
 .hero-zoom { animation: hero-zoom 7s ease-out forwards; }
 
-/* "No middleman" slide: the parcel arcs over the crossed-out middleman */
-@keyframes nm-dot {
-  0%   { left: 12%; top: 58%; opacity: 0; }
+/* "Farmer to farmer" slide: stock goes over the top, money comes back below,
+   both skipping the crossed-out middleman */
+@keyframes ff-a {
+  0%   { left: 13%; top: 30%; opacity: 0; }
   8%   { opacity: 1; }
-  25%  { left: 28%; top: 22%; }
-  50%  { left: 50%; top: 6%; }
-  75%  { left: 72%; top: 22%; }
+  25%  { left: 30%; top: 8%; }
+  50%  { left: 50%; top: 0%; }
+  75%  { left: 70%; top: 8%; }
   92%  { opacity: 1; }
-  100% { left: 86%; top: 58%; opacity: 0; }
+  100% { left: 87%; top: 30%; opacity: 0; }
 }
-.nm-dot { transform: translate(-50%, -50%); animation: nm-dot 2.4s ease-in-out .9s infinite; left: 12%; top: 58%; opacity: 0; }
-@keyframes nm-x { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-.nm-x { transform: scale(0); opacity: 0; animation: nm-x .45s cubic-bezier(.3,1.4,.5,1) .35s forwards; }
-@keyframes nm-path { to { stroke-dashoffset: -44; } }
-.nm-path { animation: nm-path 1.6s linear infinite; }
+@keyframes ff-b {
+  0%   { left: 87%; top: 52%; opacity: 0; }
+  8%   { opacity: 1; }
+  25%  { left: 70%; top: 86%; }
+  50%  { left: 50%; top: 98%; }
+  75%  { left: 30%; top: 86%; }
+  92%  { opacity: 1; }
+  100% { left: 13%; top: 52%; opacity: 0; }
+}
+.ff-dot-a { transform: translate(-50%, -50%); animation: ff-a 2.6s ease-in-out .8s infinite; left: 13%; top: 30%; opacity: 0; }
+.ff-dot-b { transform: translate(-50%, -50%); animation: ff-b 2.6s ease-in-out 2.1s infinite; left: 87%; top: 52%; opacity: 0; }
+@keyframes ff-x { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.ff-x { transform: scale(0); opacity: 0; animation: ff-x .45s cubic-bezier(.3,1.4,.5,1) .35s forwards; }
+@keyframes ff-mid { to { opacity: .45; } }
+.ff-mid { animation: ff-mid .6s ease-out .6s forwards; }
+@keyframes ff-path { to { stroke-dashoffset: -44; } }
+.ff-path { animation: ff-path 1.6s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-zoom, .nm-path { animation: none; }
-  .nm-dot { animation: none; opacity: 1; left: 50%; top: 6%; }
-  .nm-x { animation: none; transform: none; opacity: 1; }
+  .hero-zoom, .ff-path, .ff-mid { animation: none; }
+  .ff-dot-a { animation: none; opacity: 1; left: 50%; top: 0%; }
+  .ff-dot-b { animation: none; opacity: 1; left: 50%; top: 98%; }
+  .ff-x { animation: none; transform: none; opacity: 1; }
 }

@@ -1,12 +1,12 @@
 import { useState, useEffect, useContext, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { X, Camera, Plus, Loader2, MapPin, ChevronDown } from 'lucide-react';
+import { X, Camera, Plus, Loader2, MapPin, ChevronDown, LocateFixed, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { stateDistricts } from '../../../utils/districtsData';
 import {
-    CATEGORIES, UNITS, DEFAULT_UNIT, QUICK_PICKS, quickPickLabel, unitLabel, normalizeCategory
+    CATEGORIES, DEFAULT_UNIT, CATEGORY_UNITS, unitFor, QUICK_PICKS, quickPickLabel, unitLabel, normalizeCategory
 } from '../../../utils/postOptions';
 import { compressImage } from '../../../utils/imageCompress';
 import api from '../../../utils/api';
@@ -51,6 +51,12 @@ const PostForm = ({ kind = 'sell' }) => {
     const [state, setState] = useState(user?.district || '');
     const [district, setDistrict] = useState(user?.localDistrict || '');
     const [editingPlace, setEditingPlace] = useState(false);
+    const [size, setSize] = useState('');
+    const [minOrder, setMinOrder] = useState('');
+    const [whenDate, setWhenDate] = useState(''); // available from (sell) / needed by (buy)
+    const [village, setVillage] = useState(user?.policeStation || '');
+    const [coords, setCoords] = useState(null);   // [lng, lat] from "Use my exact location"
+    const [locating, setLocating] = useState(false);
 
     // Prefill: existing post (edit) or AI assistant data (create)
     useEffect(() => {
@@ -60,13 +66,19 @@ const PostForm = ({ kind = 'sell' }) => {
             setSubCategory(d.subCategory || '');
             setName(d.productName || d.fishName || '');
             setPrice(numberFrom(d.price ?? d.buyingPrice));
-            setPriceUnit(UNITS.includes(d.priceUnit) ? d.priceUnit : DEFAULT_UNIT[cat]);
+            setPriceUnit(unitFor(cat, d.priceUnit));
             setQuantity(numberFrom(d.quantity ?? d.requiredQuantity));
-            setQuantityUnit(UNITS.includes(d.quantityUnit) ? d.quantityUnit : (UNITS.includes(d.priceUnit) ? d.priceUnit : DEFAULT_UNIT[cat]));
+            setQuantityUnit(unitFor(cat, d.quantityUnit || d.priceUnit));
             setQtyUnitTouched(Boolean(d.quantityUnit));
             setDescription(d.description || d.additionalRequirement || '');
             if (d.district) setState(d.district);
             if (d.localDistrict) setDistrict(d.localDistrict);
+            if (d.size) setSize(d.size);
+            if (d.minOrder) setMinOrder(String(d.minOrder));
+            const when = d.availableFrom || d.neededBy;
+            if (when) setWhenDate(String(when).slice(0, 10));
+            if (d.village) setVillage(d.village);
+            if (d.location?.coordinates?.length === 2) setCoords(d.location.coordinates);
             if (Array.isArray(d.photos)) setPhotos(d.photos.map((url) => ({ url, existing: true })));
         };
 
@@ -99,7 +111,8 @@ const PostForm = ({ kind = 'sell' }) => {
         setSubCategory('');
         if (picks.some(([, label]) => label === name)) setName('');
         setPriceUnit(DEFAULT_UNIT[cat]);
-        if (!qtyUnitTouched) setQuantityUnit(DEFAULT_UNIT[cat]);
+        setQuantityUnit(DEFAULT_UNIT[cat]);
+        setQtyUnitTouched(false);
         clearError('category');
     };
 
@@ -124,6 +137,16 @@ const PostForm = ({ kind = 'sell' }) => {
         clearError('photos');
     };
 
+    const useExactLocation = () => {
+        if (!navigator.geolocation) { toast.error(t.postGpsUnsupported || 'Location is not available on this device.'); return; }
+        setLocating(true);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => { setCoords([pos.coords.longitude, pos.coords.latitude]); setLocating(false); },
+            () => { toast.error(t.postGpsDenied || 'Could not get your location. Please allow location and try again.'); setLocating(false); },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
+    };
+
     const removePhoto = (index) => setPhotos((prev) => {
         const gone = prev[index];
         if (gone?.file) URL.revokeObjectURL(gone.url);
@@ -135,8 +158,8 @@ const PostForm = ({ kind = 'sell' }) => {
         if (isSell && photos.length === 0) e.photos = t.postErrPhoto || 'Add at least one photo.';
         if (!category) e.category = t.postErrCategory || 'Choose what kind of item it is.';
         if (name.trim().length < 2) e.name = t.postErrName || 'Write what it is.';
-        if (!(Number(price) > 0)) e.price = t.postErrPrice || 'Enter the price.';
-        if (!isSell && !(Number(quantity) > 0)) e.quantity = t.postErrQuantity || 'Enter how much you need.';
+        if (isSell && !(Number(price) > 0)) e.price = t.postErrPrice || 'Enter the price.';
+        if (!(Number(quantity) > 0)) e.quantity = isSell ? (t.postErrQuantitySell || 'Enter how much you have.') : (t.postErrQuantity || 'Enter how much you need.');
         if (!state || !district) e.place = t.postErrPlace || 'Choose your state and district.';
         return e;
     };
@@ -155,15 +178,22 @@ const PostForm = ({ kind = 'sell' }) => {
         fd.append('category', category);
         fd.append('subCategory', subCategory);
         fd.append(isSell ? 'productName' : 'fishName', name.trim());
-        fd.append(isSell ? 'price' : 'buyingPrice', price);
+        fd.append(isSell ? 'price' : 'buyingPrice', price || '0');
         fd.append('priceUnit', priceUnit);
         if (quantity) fd.append(isSell ? 'quantity' : 'requiredQuantity', quantity);
         fd.append('quantityUnit', quantityUnit);
         fd.append(isSell ? 'description' : 'additionalRequirement', description.trim());
         fd.append('district', state);
         fd.append('localDistrict', district);
+        fd.append('village', village.trim());
+        fd.append('size', size.trim());
+        if (isSell) fd.append('minOrder', minOrder);
+        fd.append(isSell ? 'availableFrom' : 'neededBy', whenDate);
         const home = user?.location?.coordinates;
-        if (home?.length === 2 && state === user?.district && district === user?.localDistrict) {
+        if (coords) {
+            fd.append('lng', coords[0]);
+            fd.append('lat', coords[1]);
+        } else if (home?.length === 2 && state === user?.district && district === user?.localDistrict) {
             fd.append('lng', home[0]);
             fd.append('lat', home[1]);
         }
@@ -191,7 +221,7 @@ const PostForm = ({ kind = 'sell' }) => {
     }
 
     const title = isEdit ? (t.postEditTitle || 'Edit post')
-        : isSell ? (t.postSellTitle || 'Sell something') : (t.postBuyTitle || 'I want to buy');
+        : isSell ? (t.postSellStockTitle || 'Sell stock') : (t.postBuyRequestTitle || 'Post a buy request');
     const inputBase = 'h-14 rounded-lg border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15';
     const border = (key) => (errors[key] ? 'border-error' : 'border-border-strong');
 
@@ -321,7 +351,7 @@ const PostForm = ({ kind = 'sell' }) => {
                 )}
 
                 {/* Price */}
-                <Section id="price" label={isSell ? (t.postPrice || 'Price') : (t.postBuyPrice || 'Price you will pay')} error={errors.price}>
+                <Section id="price" label={isSell ? (t.postPrice || 'Price') : (t.postTargetPrice || 'Target price (optional)')} error={errors.price}>
                     <div className="flex gap-2">
                         <div className={`flex-1 min-w-0 flex items-center ${inputBase} ${border('price')} px-0 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15`}>
                             <span className="pl-4 pr-1 text-lg font-semibold text-text-secondary">₹</span>
@@ -335,7 +365,7 @@ const PostForm = ({ kind = 'sell' }) => {
                                 className="flex-1 min-w-0 h-full bg-transparent pr-3 text-lg font-semibold outline-none focus-visible:!outline-none placeholder:text-text-disabled"
                             />
                         </div>
-                        <UnitSelect value={priceUnit} onChange={changePriceUnit} t={t} prefix="/ " className={inputBase} />
+                        <UnitSelect value={priceUnit} onChange={changePriceUnit} t={t} prefix="/ " className={inputBase} units={CATEGORY_UNITS[category || 'fish']} />
                     </div>
                 </Section>
 
@@ -347,11 +377,37 @@ const PostForm = ({ kind = 'sell' }) => {
                             inputMode="decimal"
                             value={quantity}
                             onChange={(e) => { setQuantity(e.target.value.replace(/[^\d.]/g, '')); clearError('quantity'); }}
-                            placeholder={isSell ? (t.postOptional || 'Optional') : '0'}
+                            placeholder={isSell ? (t.postQtyExample || 'e.g. 2000') : (t.postQtyNeedExample || 'e.g. 10000')}
                             aria-label={isSell ? (t.postQuantity || 'Quantity') : (t.postQuantityNeed || 'Quantity needed')}
                             className={`flex-1 min-w-0 ${inputBase} ${border('quantity')} font-semibold placeholder:font-normal placeholder:text-text-disabled`}
                         />
-                        <UnitSelect value={quantityUnit} onChange={(u) => { setQuantityUnit(u); setQtyUnitTouched(true); }} t={t} className={inputBase} />
+                        <UnitSelect value={quantityUnit} onChange={(u) => { setQuantityUnit(u); setQtyUnitTouched(true); }} t={t} className={inputBase} units={CATEGORY_UNITS[category || 'fish']} />
+                    </div>
+                </Section>
+
+                {/* Bulk details */}
+                <Section id="details" label={t.postBulkDetails || 'More details (optional)'}>
+                    <div className="grid gap-3">
+                        <label className="block">
+                            <span className="block mb-1 text-sm text-text-secondary">{t.postSize || 'Size / grade'}</span>
+                            <input type="text" maxLength={60} value={size} onChange={(e) => setSize(e.target.value)}
+                                placeholder={category === 'seed' ? (t.postSizeSeedEx || 'e.g. 2–3 inch') : category === 'fish' ? (t.postSizeFishEx || 'e.g. 500 g – 1 kg each') : (t.postSizeEx || 'e.g. 50 kg bag, 1 HP')}
+                                className={`w-full ${inputBase} border-border-strong text-base placeholder:text-text-disabled`} />
+                        </label>
+                        {isSell && (
+                            <label className="block">
+                                <span className="block mb-1 text-sm text-text-secondary">{t.postMinOrder || 'Minimum order'} ({unitLabel(t, quantityUnit)})</span>
+                                <input type="text" inputMode="decimal" value={minOrder} onChange={(e) => setMinOrder(e.target.value.replace(/[^\d.]/g, ''))}
+                                    placeholder={t.postMinOrderEx || 'e.g. 100'}
+                                    className={`w-full ${inputBase} border-border-strong text-base placeholder:text-text-disabled`} />
+                            </label>
+                        )}
+                        <label className="block">
+                            <span className="block mb-1 text-sm text-text-secondary">{isSell ? (t.postAvailableFrom || 'Available from') : (t.postNeededBy || 'Needed by')}</span>
+                            <input type="date" value={whenDate} onChange={(e) => setWhenDate(e.target.value)}
+                                min={new Date().toISOString().slice(0, 10)}
+                                className={`w-full ${inputBase} border-border-strong text-base`} />
+                        </label>
                     </div>
                 </Section>
 
@@ -375,6 +431,15 @@ const PostForm = ({ kind = 'sell' }) => {
                                 placeholder={t.onbSelectDistrict || 'Select district'} options={districts} t={t} className={`${inputBase} ${border('place')}`} />
                         </div>
                     )}
+                    <input type="text" maxLength={80} value={village} onChange={(e) => setVillage(e.target.value)}
+                        placeholder={t.postVillage || 'Village / area (e.g. Ratua, near the bus stand)'}
+                        aria-label={t.postVillageLabel || 'Village / area'}
+                        className={`mt-2 w-full ${inputBase} border-border-strong text-base placeholder:text-text-disabled`} />
+                    <button type="button" onClick={useExactLocation} disabled={locating}
+                        className={`mt-2 w-full h-12 rounded-lg border flex items-center justify-center gap-2 text-base font-semibold transition-colors ${coords ? 'border-primary bg-primary-muted text-primary' : 'border-border-strong text-text-primary hover:bg-surface-1'}`}>
+                        {locating ? <Loader2 size={18} className="animate-spin" /> : coords ? <Check size={18} /> : <LocateFixed size={18} />}
+                        {coords ? (t.postGpsSaved || 'Exact location added') : (t.postGpsUse || 'Use my exact location')}
+                    </button>
                 </Section>
 
                 {/* Description */}
@@ -384,7 +449,7 @@ const PostForm = ({ kind = 'sell' }) => {
                         maxLength={1000}
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        placeholder={t.postDescriptionPlaceholder || 'Size, quality, when available…'}
+                        placeholder={t.postDescriptionPlaceholder2 || 'Quality, packing, transport, anything else…'}
                         className="w-full rounded-lg border border-border-strong bg-white px-4 py-3 text-base text-text-primary outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-text-disabled resize-none"
                     />
                 </Section>
@@ -415,7 +480,7 @@ const Section = ({ id, label, error, children }) => (
     </section>
 );
 
-const UnitSelect = ({ value, onChange, t, prefix = '', className }) => (
+const UnitSelect = ({ value, onChange, t, prefix = '', className, units }) => (
     <div className="relative shrink-0">
         <select
             value={value}
@@ -423,7 +488,7 @@ const UnitSelect = ({ value, onChange, t, prefix = '', className }) => (
             aria-label={t.postUnit || 'Unit'}
             className={`${className} border-border-strong appearance-none pr-10 font-medium w-[8.5rem]`}
         >
-            {UNITS.map((u) => <option key={u} value={u}>{prefix}{unitLabel(t, u)}</option>)}
+            {units.map((u) => <option key={u} value={u}>{prefix}{unitLabel(t, u)}</option>)}
         </select>
         <ChevronDown size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
     </div>
