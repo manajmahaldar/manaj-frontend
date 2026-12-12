@@ -62,8 +62,8 @@ const DashboardLayout = ({ children }) => {
                 </main>
             </div>
 
-            {/* Farming AI assistant (feature unchanged) */}
-            <button
+            {/* Farming AI assistant (feature unchanged; not shown to admins, it's still in the menu) */}
+            {user.role !== 'admin' && <button
                 onClick={() => setIsFarmingAIAgentOpen(true)}
                 type="button"
                 className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-40 w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:bg-primary-dark transition-colors"
@@ -71,7 +71,7 @@ const DashboardLayout = ({ children }) => {
                 aria-label="Ask Farming AI"
             >
                 <Bot size={26} strokeWidth={1.75} />
-            </button>
+            </button>}
 
             <Suspense fallback={null}>
                 {isAIAgentOpen && (

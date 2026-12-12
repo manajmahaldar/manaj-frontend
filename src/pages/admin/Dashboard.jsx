@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, lazy, Suspense } from 'react';
 import api from '../../utils/api';
 import { AuthContext } from '../../context/AuthContext';
 import { 
@@ -9,10 +9,16 @@ import {
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
-import MediaManager from './MediaManager';
-import UserManagement from './UserManagement';
-import AdminAnalytics from './AdminAnalytics';
-import SpeechInputModal from '../../components/common/SpeechInputModal';
+import { PageLoaderSkeleton } from '../../components/common/Skeletons';
+
+// Each admin screen loads on its own, so opening one never downloads the rest
+const AdminOverview  = lazy(() => import('./AdminOverview'));
+const AdminUsers     = lazy(() => import('./AdminUsers'));
+const AdminPosts     = lazy(() => import('./AdminPosts'));
+const MediaManager   = lazy(() => import('./MediaManager'));
+const UserManagement = lazy(() => import('./UserManagement'));
+const AdminAnalytics = lazy(() => import('./AdminAnalytics'));
+const SpeechInputModal = lazy(() => import('../../components/common/SpeechInputModal'));
 
 const AdminDashboard = () => {
     const { user } = useContext(AuthContext);
@@ -48,9 +54,16 @@ const AdminDashboard = () => {
     const [reviewRejectReason, setReviewRejectReason] = useState("");
     const location = useLocation();
 
+    // The new Overview / Users / Posts screens load their own data; the older
+    // review screens below need this bundle, fetched the first time one opens.
+    const onNewScreen = /^\/admin\/dashboard\/?(users|posts)?\/?$/.test(location.pathname);
+    const [legacyLoaded, setLegacyLoaded] = useState(false);
     useEffect(() => {
+        if (onNewScreen || legacyLoaded) return;
+        setLegacyLoaded(true);
         fetchData();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [onNewScreen, legacyLoaded]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -190,7 +203,7 @@ const AdminDashboard = () => {
         }
     };
 
-    if (loading) return <div className="flex justify-center items-center h-96 animate-pulse text-primary font-black text-xl">{t.dataLoading}</div>;
+    if (loading && !onNewScreen) return <PageLoaderSkeleton />;
 
     const StatsView = () => (
         <div className="space-y-12">
@@ -914,8 +927,11 @@ const AdminDashboard = () => {
             {/* Listing / Buying Post full-detail review modal */}
             <ListingReviewModal />
 
+            <Suspense fallback={<PageLoaderSkeleton />}>
             <Routes>
-                <Route path="/" element={<UserManagement />} />
+                <Route path="/" element={<AdminOverview />} />
+                <Route path="/users" element={<AdminUsers />} />
+                <Route path="/posts" element={<AdminPosts />} />
                 <Route path="/farmers" element={<UserManagement forcedRole="farmer" title="Farmers Management" description="Dedicated view for managing and inspecting registered farmers." />} />
                 <Route path="/sellers" element={<UserManagement forcedRole="seller" title="Sellers Management" description="Dedicated view for managing registered equipment & input sellers." />} />
                 <Route path="/traders" element={<UserManagement forcedRole="trader" title="Traders Management" description="Dedicated view for managing fish traders and wholesale buyers." />} />
@@ -942,13 +958,14 @@ const AdminDashboard = () => {
                 <Route path="*" element={<div className="text-center py-20 font-black text-2xl text-gray-300">{t.adminPageNotFound}</div>} />
             </Routes>
             {/* Voice Input Modal */}
-            <SpeechInputModal 
+            {speechModalOpen && <SpeechInputModal 
                 isOpen={speechModalOpen}
                 onClose={() => setSpeechModalOpen(false)}
                 onAccept={handleSpeechAccept}
                 language={language}
                 placeholder="Speak the rejection reason..."
-            />
+            />}
+            </Suspense>
         </div>
     );
 };

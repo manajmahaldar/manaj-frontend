@@ -59,7 +59,7 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
             name: t.dashboard || 'Dashboard', 
             path: getDashboardPath(user.role), 
             icon: <LayoutDashboard size={18} />, 
-            roles: ['farmer', 'seller', 'trader', 'hatchery', 'admin'] 
+            roles: ['farmer', 'seller', 'trader', 'hatchery'] 
         },
         { 
             name: t.myListings || 'My Listings', 
@@ -77,7 +77,7 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
             name: t.buyingPosts || 'Buying Demands', 
             path: '/profile/posts', 
             icon: <PlusCircle size={18} />, 
-            roles: ['farmer', 'seller', 'trader', 'hatchery', 'admin'] 
+            roles: ['farmer', 'seller', 'trader', 'hatchery'] 
         },
         { 
             name: t.ordersReceived || 'Orders Received', 
@@ -91,72 +91,17 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
             icon: <ArrowUpRight size={18} />, 
             roles: ['trader'] 
         },
-        { 
-            name: t.userManagement || 'User Management', 
-            path: '/admin/dashboard', 
-            icon: <Users size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.farmers || 'Farmers', 
-            path: '/admin/dashboard/farmers', 
-            icon: <Tractor size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.sellers || 'Sellers', 
-            path: '/admin/dashboard/sellers', 
-            icon: <Store size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.traders || 'Traders', 
-            path: '/admin/dashboard/traders', 
-            icon: <TrendingUp size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.hatcheries || 'Hatcheries', 
-            path: '/admin/dashboard/hatcheries', 
-            icon: <Fish size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.buyingPostsApproval || 'Buying Posts Approval', 
-            path: '/admin/dashboard/buying-approvals', 
-            icon: <PlusCircle size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.equipmentListingsApproval || 'Equipment & Listings Approval', 
-            path: '/admin/dashboard/listings-approval', 
-            icon: <Package size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.adminStats || 'Platform Stats', 
-            path: '/admin/dashboard/stats', 
-            icon: <ShieldCheck size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.mediaLibrary || 'Media Library', 
-            path: '/admin/dashboard/media', 
-            icon: <Images size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.advancedUsers || 'Advanced Users', 
-            path: '/admin/dashboard/user-management', 
-            icon: <Filter size={18} />, 
-            roles: ['admin'] 
-        },
-        { 
-            name: t.analytics || 'Analytics', 
-            path: '/admin/dashboard/analytics', 
-            icon: <BarChart3 size={18} />, 
-            roles: ['admin'] 
-        },
+        // Admin: the three everyday screens first…
+        { name: 'Overview', path: '/admin/dashboard', icon: <LayoutDashboard size={18} />, roles: ['admin'] },
+        { name: 'Users', path: '/admin/dashboard/users', icon: <Users size={18} />, roles: ['admin'] },
+        { name: 'Posts', path: '/admin/dashboard/posts', icon: <Package size={18} />, roles: ['admin'] },
+        // …older admin tools stay reachable under "More"
+        { name: 'Verification', path: '/admin/dashboard/user-verification', icon: <ShieldCheck size={18} />, roles: ['admin'], more: true },
+        { name: 'Buying posts review', path: '/admin/dashboard/buying-approvals', icon: <PlusCircle size={18} />, roles: ['admin'], more: true },
+        { name: 'Listings review', path: '/admin/dashboard/listings-approval', icon: <Package size={18} />, roles: ['admin'], more: true },
+        { name: t.mediaLibrary || 'Media Library', path: '/admin/dashboard/media', icon: <Images size={18} />, roles: ['admin'], more: true },
+        { name: t.advancedUsers || 'Advanced Users', path: '/admin/dashboard/user-management', icon: <Filter size={18} />, roles: ['admin'], more: true },
+        { name: t.analytics || 'Analytics', path: '/admin/dashboard/analytics', icon: <BarChart3 size={18} />, roles: ['admin'], more: true },
         { 
             name: t.profileSettings || 'Profile Settings', 
             path: '/profile/settings', 
@@ -200,11 +145,13 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
                     <span>{t.aiAgentTitle || 'Create with AI'}</span>
                 </button>
 
-                {filteredItems.map((item) => {
+                {filteredItems.map((item, i) => {
                     const isActive = location.pathname === item.path;
+                    const moreHeading = item.more && !filteredItems[i - 1]?.more;
                     return (
+                        <div key={`${item.name}-${item.path}`}>
+                        {moreHeading && <p className="px-3 pt-4 pb-1 text-xs font-semibold text-text-tertiary">More</p>}
                         <Link 
-                            key={`${item.name}-${item.path}`}
                             to={item.path}
                             onClick={toggleSidebar}
                             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
@@ -221,6 +168,7 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
                                 <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
                             )}
                         </Link>
+                        </div>
                     );
                 })}
 
