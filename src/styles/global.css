@@ -27,8 +27,8 @@
   --color-info-muted:       #E8F2F1;
   --color-whatsapp:         #1E9E50;
   --surface-0:              #FFFFFF;
-  --surface-1:              #F6F7F7;
-  --surface-2:              #E9ECEC;
+  --surface-1:              #F1F6F6;
+  --surface-2:              #E3ECEC;
   --surface-3:              #CED4D3;
   --text-primary:           #152120;
   --text-secondary:         #4B5856;
@@ -314,4 +314,29 @@ html:not([lang="en"]) .leading-tight { line-height: 1.35; }
 @keyframes backdrop-in {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/* ── Home banner ─────────────────────────────────────────────────────── */
+@keyframes hero-zoom { from { transform: scale(1.0); } to { transform: scale(1.08); } }
+.hero-zoom { animation: hero-zoom 7s ease-out forwards; }
+
+/* "No middleman" slide: the parcel arcs over the crossed-out middleman */
+@keyframes nm-dot {
+  0%   { left: 12%; top: 58%; opacity: 0; }
+  8%   { opacity: 1; }
+  25%  { left: 28%; top: 22%; }
+  50%  { left: 50%; top: 6%; }
+  75%  { left: 72%; top: 22%; }
+  92%  { opacity: 1; }
+  100% { left: 86%; top: 58%; opacity: 0; }
+}
+.nm-dot { transform: translate(-50%, -50%); animation: nm-dot 2.4s ease-in-out .9s infinite; left: 12%; top: 58%; opacity: 0; }
+@keyframes nm-x { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.nm-x { transform: scale(0); opacity: 0; animation: nm-x .45s cubic-bezier(.3,1.4,.5,1) .35s forwards; }
+@keyframes nm-path { to { stroke-dashoffset: -44; } }
+.nm-path { animation: nm-path 1.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom, .nm-path { animation: none; }
+  .nm-dot { animation: none; opacity: 1; left: 50%; top: 6%; }
+  .nm-x { animation: none; transform: none; opacity: 1; }
 }

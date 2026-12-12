@@ -41,10 +41,11 @@ export default {
         error:   { DEFAULT: "#C0392B", muted: "#FCEDEB" },
         info:    { DEFAULT: "#0E6B68", muted: "#E8F2F1" },
         whatsapp: { DEFAULT: "#1E9E50", dark: "#178543" },
+        ocean:   { DEFAULT: "#0B3C49", deep: "#072A33", light: "#13606E" },
         surface: {
           0: "#FFFFFF",
-          1: "#F6F7F7",
-          2: "#E9ECEC",
+          1: "#F1F6F6",
+          2: "#E3ECEC",
           3: "#CED4D3",
         },
         "text-primary":   "#152120",

@@ -13,6 +13,7 @@ import {
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import OptimizedImage from '../../components/common/OptimizedImage';
+import MyPosts from './MyPosts';
 
 const Profile = () => {
     const { user, updateUser, logout } = useContext(AuthContext);
@@ -222,78 +223,7 @@ const Profile = () => {
         <div className="w-full">
             <Routes>
                 <Route path="/" element={<DashboardOverview />} />
-                <Route path="/listings" element={
-                    <div className="space-y-8">
-                        <div className="flex justify-between items-center">
-                            <h1 className="text-2xl font-bold text-text-primary">{t.myListings}</h1>
-                            <button 
-                                onClick={() => navigate('/post')}
-                                className="btn btn-primary btn-sm gap-1.5"
-                            >
-                                <PlusCircle size={16} /> {t.newListing || "Add New"}
-                            </button>
-                        </div>
-
-                        {/* ── Rejected listings — shown first with clear notice ── */}
-                        {myListings.filter(l => l.status === 'rejected').length > 0 && (
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-3 px-5 py-4 bg-red-50 border border-red-200 rounded-xl">
-                                    <AlertCircle size={22} className="text-red-500 shrink-0" />
-                                    <div>
-                                        <p className="font-black text-red-900 text-base">Some listings were rejected by admin</p>
-                                        <p className="text-red-700 text-sm font-medium mt-0.5">
-                                            Read the rejection reason below, make the necessary fixes, then edit and re-submit.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                                    {myListings.filter(l => l.status === 'rejected').map(item => (
-                                        <div key={item._id} className="ring-2 ring-red-300 rounded-xl">
-                                            <ListingCard 
-                                                item={item} 
-                                                isOwner={true} 
-                                                userRole={user.role} 
-                                                onEdit={(l) => navigate(`/post/${l._id}/edit`)} 
-                                                onDelete={handleDeleteListing} 
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* ── Approved / Pending listings ── */}
-                        {myListings.filter(l => l.status !== 'rejected').length > 0 && (
-                            <div className="space-y-4">
-                                {myListings.filter(l => l.status === 'rejected').length > 0 && (
-                                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest px-1">Active Listings</p>
-                                )}
-                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                                    {myListings.filter(l => l.status !== 'rejected').map(item => (
-                                        <div key={item._id}>
-                                            <ListingCard 
-                                                item={item} 
-                                                isOwner={true} 
-                                                userRole={user.role} 
-                                                onEdit={(l) => navigate(`/post/${l._id}/edit`)} 
-                                                onDelete={handleDeleteListing} 
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {myListings.length === 0 && (
-                            <div className="col-span-full empty-state py-20">
-                                <div className="empty-state-icon">
-                                    <Package size={28} />
-                                </div>
-                                <p className="text-text-secondary font-bold text-base">{t.noSalesPost}</p>
-                            </div>
-                        )}
-                    </div>
-                } />
+                <Route path="/listings" element={<MyPosts tab="mine" />} />
                 <Route path="/equipment" element={
                     <div className="space-y-6">
                         <div className="flex justify-between items-center">
@@ -449,7 +379,7 @@ const Profile = () => {
                 } />
                 <Route path="/orders-received" element={<OrdersView title={t.receivedOrders} orders={incomingOrders} showActions={true} />} />
                 <Route path="/my-orders" element={<OrdersView title={t.sentOrders} orders={myOrders} />} />
-                <Route path="/saved" element={<SavedView />} />
+                <Route path="/saved" element={<MyPosts tab="saved" />} />
                 <Route path="/settings" element={
                     <div className="max-w-4xl mx-auto space-y-6">
                         <section className="card p-5 md:p-8 space-y-6">

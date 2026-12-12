@@ -160,7 +160,9 @@ export const toCardItem = (raw, kind) => {
         createdAt: raw.createdAt,
         sellerName: (sell ? raw.sellerId : raw.traderId)?.name || '',
         status: raw.status,
-        rejectionReason: raw.rejectionReason
+        rejectionReason: raw.rejectionReason,
+        views: raw.views || 0,
+        contactTaps: raw.contactTaps || 0
     };
 };
 

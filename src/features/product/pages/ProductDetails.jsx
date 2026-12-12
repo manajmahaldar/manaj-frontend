@@ -8,10 +8,11 @@ import { AuthContext } from '../../../context/AuthContext';
 import SEO from '../../../components/common/SEO';
 import ContactButtons from '../../../components/common/ContactButtons';
 import OrderModal from '../components/OrderModal';
+import { SaveButton } from '../components/PostCard';
 import { PageLoaderSkeleton } from '../../../components/common/Skeletons';
 import { translateText } from '../../learning/utils/autoTranslate';
 import {
-    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo
+    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem
 } from '../../../utils/postOptions';
 
 /** Swipeable photos (scroll-snap), fixed 4:3 box so nothing jumps. */
@@ -89,6 +90,17 @@ const ProductDetails = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id, type]);
 
+    // Count one view per post per visit (owners' own views are not counted)
+    useEffect(() => {
+        if (!product) return;
+        const owner = isSell ? product.sellerId : product.traderId;
+        if (user && String(user._id || user.id) === String(owner?._id || owner)) return;
+        const key = `viewed:${kind}:${id}`;
+        try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* private mode */ }
+        api.post('/feed/view', { kind, id }).catch(() => {});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [product?._id]);
+
     // Show the description in the reader's language
     const rawDescription = product ? (isSell ? product.description : product.additionalRequirement) : '';
     useEffect(() => {
@@ -151,10 +163,18 @@ const ProductDetails = () => {
                             className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-text-primary">
                             <ArrowLeft size={22} strokeWidth={1.75} />
                         </button>
-                        <button type="button" onClick={share} aria-label={t.share || 'Share'}
-                            className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-text-primary">
-                            <Share2 size={20} strokeWidth={1.75} />
-                        </button>
+                        <div className="flex gap-2">
+                            {!isOwner && (
+                                <SaveButton
+                                    className="!w-11 !h-11 shadow-md"
+                                    item={toCardItem(product, kind)}
+                                />
+                            )}
+                            <button type="button" onClick={share} aria-label={t.share || 'Share'}
+                                className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-text-primary">
+                                <Share2 size={20} strokeWidth={1.75} />
+                            </button>
+                        </div>
                     </div>
                 </div>
 

@@ -9,21 +9,18 @@ import { Skeleton, EmptyState, Button } from '../../../components/ui';
 const PAGE_SIZE = 20;
 
 export const CardSkeleton = () => (
-    <div className="bg-white rounded-lg border border-border p-3 flex flex-col gap-3" aria-hidden="true">
-        <div className="flex md:flex-col gap-3">
-            <Skeleton className="w-28 h-28 md:w-full md:h-auto md:aspect-[4/3] rounded-lg shrink-0" />
-            <div className="flex-1 space-y-2 pt-1">
-                <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-5 w-1/2" />
-                <Skeleton className="h-3 w-1/3" />
-            </div>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-            <Skeleton className="h-12 rounded-lg" />
-            <Skeleton className="h-12 rounded-lg" />
+    <div className="bg-white rounded-2xl border border-border/80 overflow-hidden" aria-hidden="true">
+        <Skeleton className="aspect-square md:aspect-[4/3] w-full rounded-none" />
+        <div className="p-3 space-y-2">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-3 w-3/4" />
+            <Skeleton className="h-9 w-full rounded-lg" />
         </div>
     </div>
 );
+
+/** The card grid used everywhere: 2 columns on phones, up to 4 on desktop. */
+export const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-4';
 
 /**
  * Infinite list of posts from GET /api/feed.
@@ -86,7 +83,7 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
 
     return (
         <div>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+            <div className={GRID}>
                 {firstLoad
                     ? Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)
                     : items.map((item) => <PostCard key={item._id} item={item} />)}
