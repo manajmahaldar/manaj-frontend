@@ -243,7 +243,7 @@ const ProductDetails = () => {
 
                     {description && (
                         <div>
-                            <h2 className="text-sm font-semibold text-text-secondary mb-1.5">{t.postDescription || 'Details'}</h2>
+                            <h2 className="text-sm font-semibold text-text-secondary mb-1.5">{t.detailsHeading || 'Details'}</h2>
                             <p className="text-base text-text-primary whitespace-pre-line leading-relaxed">{description}</p>
                         </div>
                     )}
