@@ -10,6 +10,7 @@ import { DataDeletionPolicy, RefundPolicy, ShippingPolicy, CommunityGuidelines, 
 const Home             = lazy(() => import('../pages/public/Home'));
 const Login            = lazy(() => import('../features/auth/pages/Login'));
 const Onboarding       = lazy(() => import('../features/auth/pages/Onboarding'));
+const PasswordLogin    = lazy(() => import('../features/auth/pages/PasswordLogin'));
 const PostForm         = lazy(() => import('../features/product/pages/PostForm'));
 const ForgotPassword   = lazy(() => import('../features/auth/pages/ForgotPassword'));
 const ResetPassword    = lazy(() => import('../features/auth/pages/ResetPassword'));
@@ -41,6 +42,7 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/"                    element={<Home />} />
           <Route path="/login"               element={<Login />} />
+          <Route path="/login/password"      element={<PasswordLogin />} />
           <Route path="/register"            element={<Navigate to="/login" replace />} />
           <Route path="/onboarding"          element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
           <Route path="/post"                element={<ProtectedRoute><PostForm key="sell" kind="sell" /></ProtectedRoute>} />

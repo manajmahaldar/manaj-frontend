@@ -1,11 +1,12 @@
 import { useState, useContext, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { isProfileComplete } from '../../../utils/roleUtils';
 import api from '../../../utils/api';
+import { PASSWORD_LOGIN_ENABLED } from '../../../utils/authConfig';
 
 const RESEND_SECONDS = 30;
 const isValidMobile = (value) => /^[6-9]\d{9}$/.test(value);
@@ -31,6 +32,7 @@ const Login = () => {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [secondsLeft, setSecondsLeft] = useState(0);
+    const [smsUnavailable, setSmsUnavailable] = useState(false);
 
     // Resend countdown
     useEffect(() => {
@@ -53,6 +55,11 @@ const Login = () => {
             setStep('otp');
             setSecondsLeft(RESEND_SECONDS);
         } catch (err) {
+            // 503: SMS codes are not switched on yet (production before MSG91 is connected)
+            if (err.response?.status === 503 && PASSWORD_LOGIN_ENABLED) {
+                setSmsUnavailable(true);
+                return;
+            }
             setError(err.response?.data?.msg || t.authSendFailed || 'Could not send the code. Please try again.');
         } finally {
             setBusy(false);
@@ -149,6 +156,23 @@ const Login = () => {
                         >
                             {busy ? (t.authSending || 'Sending…') : (t.authGetOtp || 'Get OTP')}
                         </button>
+
+                        {smsUnavailable && (
+                            <p role="status" className="mt-4 p-4 rounded-xl bg-secondary-muted text-base text-text-primary">
+                                {t.smsComingSoon || 'SMS login is coming soon. Existing users can log in with password.'}
+                            </p>
+                        )}
+                        {PASSWORD_LOGIN_ENABLED && (
+                            <Link
+                                to="/login/password"
+                                state={location.state}
+                                className={`mt-3 flex items-center justify-center h-12 rounded-xl text-base font-semibold text-secondary-dark transition-colors ${
+                                    smsUnavailable ? 'border-2 border-secondary-dark' : 'hover:underline'
+                                }`}
+                            >
+                                {t.pwdLink || 'Existing user? Log in with password'}
+                            </Link>
+                        )}
                     </form>
                 ) : (
                     <div>

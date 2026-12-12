@@ -1129,5 +1129,17 @@
   "moreFilters": "More filters",
   "memberSince": "Member since",
   "share": "Share",
-  "linkCopied": "Link copied"
+  "linkCopied": "Link copied",
+  "pwdLink": "Existing user? Log in with password",
+  "smsComingSoon": "SMS login is coming soon. Existing users can log in with password.",
+  "pwdTitle": "Log in with password",
+  "pwdHint": "For accounts made before SMS login.",
+  "pwdIdentifier": "Email or mobile number",
+  "pwdPassword": "Password",
+  "pwdShow": "Show password",
+  "pwdHide": "Hide password",
+  "pwdLoggingIn": "Logging in…",
+  "pwdOr": "or",
+  "pwdErrMissing": "Enter your email or mobile number and password.",
+  "pwdForgot": "Forgot password?"
 }
