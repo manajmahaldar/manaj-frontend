@@ -15,7 +15,6 @@ const ForgotPassword   = lazy(() => import('../features/auth/pages/ForgotPasswor
 const ResetPassword    = lazy(() => import('../features/auth/pages/ResetPassword'));
 const PendingApproval  = lazy(() => import('../pages/user/PendingApproval'));
 const Listings         = lazy(() => import('../features/product/pages/Listings'));
-const BuyingPosts      = lazy(() => import('../features/product/pages/BuyingPosts'));
 const ProductDetails   = lazy(() => import('../features/product/pages/ProductDetails'));
 
 const About            = lazy(() => import('../pages/public/About'));
@@ -52,7 +51,7 @@ const AppRoutes = () => {
           <Route path="/forgot-password"     element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/listings"            element={<Listings />} />
-          <Route path="/posts"               element={<BuyingPosts />} />
+          <Route path="/posts"               element={<Navigate to="/listings?view=buy" replace />} />
           <Route path="/product/:type/:id"   element={<ProductDetails />} />
 
           <Route path="/about"               element={<About />} />

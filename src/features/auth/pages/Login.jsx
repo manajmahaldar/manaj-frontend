@@ -19,7 +19,10 @@ const Login = () => {
     const { user, loading, login } = useContext(AuthContext);
     const navigate = useNavigate();
     const location = useLocation();
-    const from = location.state?.from?.pathname || '/';
+    // Where to go after login, including ?query (e.g. a post with ?contact=whatsapp)
+    const from = location.state?.from?.pathname
+        ? location.state.from.pathname + (location.state.from.search || '')
+        : '/';
 
     const [step, setStep] = useState('phone');
     const [phone, setPhone] = useState('');

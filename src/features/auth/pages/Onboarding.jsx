@@ -102,7 +102,7 @@ const Onboarding = () => {
                 ...(coords || {})
             });
             updateUser(res.data.user);
-            navigate(location.state?.from?.pathname || '/', { replace: true });
+            navigate(location.state?.from?.pathname ? location.state.from.pathname + (location.state.from.search || '') : '/', { replace: true });
         } catch (err) {
             setError(err.response?.data?.msg || t.onbSaveFailed || 'Could not save. Please try again.');
             setBusy(false);

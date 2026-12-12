@@ -1,128 +1,102 @@
-import { useState } from 'react';
-import { Phone, MessageCircle, X, UserPlus, LogIn, Lock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Phone, Loader2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { useLanguage } from '../../context/LanguageContext';
 import useAuth from '../../features/auth/hooks/useAuth';
 import api from '../../utils/api';
+import { postPath } from '../../utils/postOptions';
 
-const AuthModal = ({ onClose, t }) => {
-    const navigate = useNavigate();
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={onClose}
-        >
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+export const WhatsAppIcon = ({ size = 20 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.88 9.88Zm8.41-18.3A11.81 11.81 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.94L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41Z" />
+    </svg>
+);
 
-            {/* Modal Card */}
-            <div
-                className="relative w-full max-w-sm rounded-xl bg-white shadow-xl overflow-hidden border border-border"
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* Close button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-3 right-3 btn-icon btn-ghost w-8 h-8 text-text-tertiary hover:text-text-primary"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
-                <div className="p-6 text-center space-y-4">
-                    {/* Icon */}
-                    <div className="mx-auto w-12 h-12 rounded-full bg-primary-muted text-primary flex items-center justify-center">
-                        <Lock className="w-6 h-6" />
-                    </div>
-
-                    {/* Heading & Desc */}
-                    <div>
-                        <h2 className="text-lg font-bold text-text-primary mb-1">
-                            {t.loginRequiredTitle || 'Login Required'}
-                        </h2>
-                        <p className="text-text-secondary text-sm">
-                            {t.loginRequiredDesc || 'Please create an account or log in to contact sellers.'}
-                        </p>
-                    </div>
-
-                    {/* Buttons */}
-                    <div className="flex flex-col gap-2 pt-2">
-                        <button
-                            onClick={() => { onClose(); navigate('/register'); }}
-                            className="btn btn-primary btn-md w-full gap-2"
-                        >
-                            <UserPlus className="w-4 h-4" />
-                            {t.registerNow || 'Register Now'}
-                        </button>
-                        <button
-                            onClick={() => { onClose(); navigate('/login'); }}
-                            className="btn btn-ghost btn-md border border-border w-full gap-2"
-                        >
-                            <LogIn className="w-4 h-4" />
-                            {t.loginBtn || 'Login'}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const ContactButtons = ({ phone, message = "", variant = "colored" }) => {
+/**
+ * WhatsApp + Call for a post. The phone number is fetched only when tapped
+ * (signed-in users; the tap is counted for the admin dashboard). Signed-out
+ * users are sent to login and brought back to the post, where the action
+ * finishes by itself (see autoAction).
+ *
+ * @param {'sell'|'buy'} kind
+ * @param {string} id      post id
+ * @param {string} title   item name, used in the WhatsApp message
+ * @param {'call'|'whatsapp'} [autoAction]  run once on mount (after login)
+ */
+const ContactButtons = ({ kind, id, title, size = 'md', autoAction, onAutoDone }) => {
     const { t } = useLanguage();
     const { user } = useAuth();
-    const [showModal, setShowModal] = useState(false);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [busy, setBusy] = useState('');
+    const autoRan = useRef(false);
 
-    const defaultMessage = t.contactMessageTemplate?.replace('{fishName}', '') || "Hello, I am interested in your listing.";
-    const whatsappUrl = `https://wa.me/${phone?.replace(/\D/g, '')}?text=${encodeURIComponent(message || defaultMessage)}`;
-
-    const isLight = variant === 'light';
-
-    const handleProtectedClick = (e, action) => {
-        e.stopPropagation();
+    const contact = async (type) => {
         if (!user) {
-            e.preventDefault();
-            setShowModal(true);
+            navigate('/login', {
+                state: { from: { pathname: postPath(kind, id), search: `?contact=${type}` } }
+            });
             return;
         }
 
-        // Asynchronously record click event for admin analytics
-        api.post('/contact-clicks', { type: action, targetPhone: phone }).catch(() => {});
+        // Open the WhatsApp tab now, while we still have the tap (desktop pop-up blockers)
+        const waWindow = type === 'whatsapp' && !isTouch() ? window.open('', '_blank') : null;
+        setBusy(type);
+        try {
+            const { data } = await api.post('/contact-clicks/reveal', { kind, id, type });
+            if (type === 'call') {
+                window.location.href = `tel:+91${data.phone}`;
+            } else {
+                const link = `${window.location.origin}${postPath(kind, id)}`;
+                const text = `${t.waMessage || 'Hi, I saw your post on MatsyaLink:'} ${title}\n${link}`;
+                const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(text)}`;
+                if (waWindow) waWindow.location.href = url;
+                else window.location.href = url;
+            }
+        } catch (err) {
+            if (waWindow) waWindow.close();
+            toast.error(err.response?.data?.msg || t.contactFailed || 'Could not get the number. Please try again.');
+        } finally {
+            setBusy('');
+        }
     };
 
+    useEffect(() => {
+        if (autoAction && user && !autoRan.current) {
+            autoRan.current = true;
+            contact(autoAction);
+            onAutoDone?.();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [autoAction, user, location.key]);
+
+    const h = size === 'lg' ? 'h-14 text-lg' : 'h-11 text-base';
+    const stop = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
+
     return (
-        <>
-            {showModal && (
-                <AuthModal t={t} onClose={() => setShowModal(false)} />
-            )}
-            <div className="flex gap-2 w-full">
-                <a
-                    href={user ? `tel:${phone}` : '#'}
-                    onClick={(e) => handleProtectedClick(e, 'call')}
-                    className={`btn btn-sm flex-1 truncate ${
-                        isLight
-                        ? 'btn-outline border-border text-text-primary hover:bg-surface-2'
-                        : 'btn-primary'
-                    }`}
-                >
-                    <Phone className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span className="truncate">{t.callNow || 'Call Now'}</span>
-                </a>
-                <a
-                    href={user ? whatsappUrl : '#'}
-                    onClick={(e) => handleProtectedClick(e, 'whatsapp')}
-                    target={user ? "_blank" : undefined}
-                    rel="noopener noreferrer"
-                    className={`btn btn-sm flex-1 truncate ${
-                        isLight
-                        ? 'btn-ghost border border-border text-text-primary hover:bg-surface-2'
-                        : 'btn-secondary'
-                    }`}
-                >
-                    <MessageCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span className="truncate">{t.whatsappContact || 'WhatsApp'}</span>
-                </a>
-            </div>
-        </>
+        <div className="grid grid-cols-2 gap-2 w-full">
+            <button
+                type="button"
+                onClick={stop(() => contact('whatsapp'))}
+                disabled={!!busy}
+                className={`${h} rounded-xl bg-[#1FAF54] hover:bg-[#1a9a49] text-white font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-70`}
+            >
+                {busy === 'whatsapp' ? <Loader2 size={20} className="animate-spin" /> : <WhatsAppIcon />}
+                {t.contactWhatsApp || 'WhatsApp'}
+            </button>
+            <button
+                type="button"
+                onClick={stop(() => contact('call'))}
+                disabled={!!busy}
+                className={`${h} rounded-xl border-2 border-secondary-dark text-secondary-dark hover:bg-secondary-muted font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-70`}
+            >
+                {busy === 'call' ? <Loader2 size={20} className="animate-spin" /> : <Phone size={20} />}
+                {t.contactCall || 'Call'}
+            </button>
+        </div>
     );
 };
 

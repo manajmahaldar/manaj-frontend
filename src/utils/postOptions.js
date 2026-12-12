@@ -74,7 +74,7 @@ export const placeholderFor = (category) => `/placeholders/${normalizeCategory(c
  * picked one without changing it, otherwise what they typed.
  */
 export const postTitle = (t, item) => {
-    const name = item.productName || item.fishName || '';
+    const name = item.title || item.productName || item.fishName || '';
     const cat = normalizeCategory(item.category);
     const pick = (QUICK_PICKS[cat] || []).find(([slug]) => slug === String(item.subCategory || '').toLowerCase());
     if (pick && name.trim().toLowerCase() === pick[1].toLowerCase()) return quickPickLabel(t, pick[0], pick[1]);
@@ -113,3 +113,56 @@ export const formatQuantity = (t, language, quantity, unit) => {
     const amount = unit === '1000pcs' ? value * 1000 : value;
     return `${formatNumber(amount, language)} ${unitText(t, unit, amount !== 1)}`;
 };
+
+/**
+ * Cloudinary URL resized on the fly (w_400 for cards, w_1200 for the detail
+ * page). Other URLs are returned unchanged.
+ */
+export const cdnImage = (url, width) => {
+    if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+    const t = `f_auto,q_auto,c_limit,w_${width}`;
+    return url.includes('/upload/f_auto,q_auto/')
+        ? url.replace('/upload/f_auto,q_auto/', `/upload/${t}/`)
+        : url.replace('/upload/', `/upload/${t}/`);
+};
+
+/** "2 hours ago" in the reader's language (Intl handles Bengali/Hindi/Odia words and digits). */
+export const timeAgo = (language, date) => {
+    if (!date) return '';
+    const seconds = Math.round((new Date(date).getTime() - Date.now()) / 1000);
+    const rtf = new Intl.RelativeTimeFormat(language || 'en', { numeric: 'auto', style: 'short' });
+    const steps = [[60, 'second'], [60, 'minute'], [24, 'hour'], [30, 'day'], [12, 'month'], [Infinity, 'year']];
+    let value = seconds;
+    for (const [size, unit] of steps) {
+        if (Math.abs(value) < size) return unit === 'second' ? rtf.format(0, 'minute') : rtf.format(Math.round(value), unit);
+        value /= size;
+    }
+    return '';
+};
+
+/** Card data from either a feed item or a full listing / buying post. */
+export const toCardItem = (raw, kind) => {
+    if (raw.kind) return raw; // already a feed item
+    const sell = kind !== 'buy';
+    return {
+        _id: raw._id,
+        kind: sell ? 'sell' : 'buy',
+        title: sell ? raw.productName : raw.fishName,
+        category: raw.category,
+        subCategory: raw.subCategory || '',
+        price: sell ? raw.price : raw.buyingPrice,
+        priceUnit: raw.priceUnit,
+        quantity: sell ? raw.quantity : raw.requiredQuantity,
+        quantityUnit: raw.quantityUnit,
+        cover: raw.photos?.[0] || null,
+        state: raw.district,
+        district: raw.localDistrict || '',
+        createdAt: raw.createdAt,
+        sellerName: (sell ? raw.sellerId : raw.traderId)?.name || '',
+        status: raw.status,
+        rejectionReason: raw.rejectionReason
+    };
+};
+
+/** Path of a post's detail page. */
+export const postPath = (kind, id) => `/product/${kind === 'buy' ? 'buying' : 'selling'}/${id}`;

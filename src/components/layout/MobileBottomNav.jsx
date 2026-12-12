@@ -10,7 +10,7 @@ const MobileBottomNav = () => {
   const { user } = useContext(AuthContext);
 
   // The post form has its own sticky button
-  if (/^\/post(\/|$)/.test(location.pathname)) return null;
+  if (/^\/(post|product)(\/|$)/.test(location.pathname)) return null;
 
   const navItems = [
     { name: t.navHome || t.home || 'Home', path: '/', icon: Home },

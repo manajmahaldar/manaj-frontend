@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Cookie, X, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
 
 const CookieConsentBanner = () => {
     const [isVisible, setIsVisible] = useState(false);
+    // Post pages have a sticky contact bar instead of the bottom nav: sit above it
+    const aboveContactBar = /^\/product\//.test(useLocation().pathname);
 
     const { t } = useLanguage();
 
@@ -40,7 +42,7 @@ const CookieConsentBanner = () => {
             <div className="hidden md:block absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setIsVisible(false)} style={{ pointerEvents: 'auto' }}></div>
 
             {/* Banner Container */}
-            <div className="fixed bottom-[74px] left-3 right-3 md:absolute md:bottom-1/2 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 md:translate-y-1/2 md:w-auto md:max-w-md pointer-events-auto z-50">
+            <div className={`fixed ${aboveContactBar ? 'bottom-[100px]' : 'bottom-[74px]'} left-3 right-3 md:absolute md:bottom-1/2 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 md:translate-y-1/2 md:w-auto md:max-w-md pointer-events-auto z-50`}>
                 <div className="bg-gray-900/95 backdrop-blur-md text-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-2xl border border-gray-800 space-y-3.5 animate-in slide-in-from-bottom-5">
                     {/* Close button for mobile */}
                     <button
