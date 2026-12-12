@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
+  <script>try{document.documentElement.lang=localStorage.getItem('language')||'bn'}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Matsyalink</title>
 
@@ -11,15 +12,16 @@
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link rel="dns-prefetch" href="https://res.cloudinary.com" />
 
-  <!-- Inter — enterprise-grade typography -->
+  <!-- Inter for Latin, Noto Sans for Bengali / Hindi / Odia. The browser
+       downloads only the scripts a page actually uses (unicode-range). -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
 
   <meta name="description" content="Matsyalink - Buy and sell fresh fish, feed, and medicine directly from farmers. Zero commission marketplace.">
   <meta name="keywords" content="fish market, aquaculture, west bengal, direct farmer, fish feed">
-  <meta name="theme-color" content="#0F62FE">
+  <meta name="theme-color" content="#0E6B68">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/logo192.png">
 

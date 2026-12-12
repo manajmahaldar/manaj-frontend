@@ -185,15 +185,15 @@ const PostForm = ({ kind = 'sell' }) => {
     if (loading) {
         return (
             <div className="min-h-[60vh] flex items-center justify-center bg-white">
-                <Loader2 className="animate-spin text-secondary-dark" size={28} />
+                <Loader2 className="animate-spin text-primary" size={28} />
             </div>
         );
     }
 
     const title = isEdit ? (t.postEditTitle || 'Edit post')
         : isSell ? (t.postSellTitle || 'Sell something') : (t.postBuyTitle || 'I want to buy');
-    const inputBase = 'h-14 rounded-xl border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-secondary-dark focus:ring-2 focus:ring-secondary/20';
-    const border = (key) => (errors[key] ? 'border-error' : 'border-surface-3');
+    const inputBase = 'h-14 rounded-lg border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15';
+    const border = (key) => (errors[key] ? 'border-error' : 'border-border-strong');
 
     return (
         <form onSubmit={submit} noValidate className="min-h-screen bg-white pb-32">
@@ -225,16 +225,16 @@ const PostForm = ({ kind = 'sell' }) => {
                         <button
                             type="button"
                             onClick={() => fileInput.current?.click()}
-                            className={`w-full h-40 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 text-text-secondary hover:bg-surface-1 transition-colors ${errors.photos ? 'border-error' : 'border-surface-3'}`}
+                            className={`w-full h-40 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-2 text-text-secondary hover:bg-surface-1 transition-colors ${errors.photos ? 'border-error' : 'border-border-strong'}`}
                         >
-                            <Camera size={32} className="text-secondary-dark" />
+                            <Camera size={32} className="text-primary" />
                             <span className="text-base font-semibold text-text-primary">{t.postAddPhotos || 'Add photos'}</span>
                             <span className="text-sm text-text-tertiary">{t.postPhotosHint || 'Up to 5. The first one is the cover.'}</span>
                         </button>
                     ) : (
                         <div className="grid grid-cols-3 gap-2">
                             {photos.map((p, i) => (
-                                <div key={p.url} className="relative aspect-square rounded-xl overflow-hidden bg-surface-1">
+                                <div key={p.url} className="relative aspect-square rounded-lg overflow-hidden bg-surface-1">
                                     <img src={p.url} alt="" className="w-full h-full object-cover" />
                                     {i === 0 && (
                                         <span className="absolute left-1.5 bottom-1.5 px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-semibold">
@@ -256,7 +256,7 @@ const PostForm = ({ kind = 'sell' }) => {
                                     type="button"
                                     onClick={() => fileInput.current?.click()}
                                     aria-label={t.postAddPhotos || 'Add photos'}
-                                    className="aspect-square rounded-xl border-2 border-dashed border-surface-3 flex items-center justify-center text-secondary-dark hover:bg-surface-1"
+                                    className="aspect-square rounded-lg border-2 border-dashed border-border-strong flex items-center justify-center text-primary hover:bg-surface-1"
                                 >
                                     <Plus size={28} />
                                 </button>
@@ -276,8 +276,8 @@ const PostForm = ({ kind = 'sell' }) => {
                                     type="button"
                                     onClick={() => chooseCategory(cat)}
                                     aria-pressed={active}
-                                    className={`h-[5.5rem] rounded-2xl border-2 flex flex-col items-center justify-center gap-1.5 px-1 transition-colors ${
-                                        active ? 'border-secondary-dark bg-secondary-muted text-secondary-dark' : 'border-surface-2 text-text-primary hover:border-surface-3'
+                                    className={`h-[5.5rem] rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 px-1 transition-colors ${
+                                        active ? 'border-primary bg-primary-muted text-primary' : 'border-border text-text-primary hover:border-border-strong'
                                     }`}
                                 >
                                     <Icon size={26} strokeWidth={1.75} />
@@ -300,8 +300,8 @@ const PostForm = ({ kind = 'sell' }) => {
                                         type="button"
                                         onClick={() => choosePick(slug, english)}
                                         aria-pressed={active}
-                                        className={`h-11 px-4 rounded-full border text-base font-medium transition-colors ${
-                                            active ? 'border-secondary-dark bg-secondary-dark text-white' : 'border-surface-3 text-text-primary hover:bg-surface-1'
+                                        className={`h-12 px-4 rounded-full border text-base font-medium transition-colors ${
+                                            active ? 'border-primary bg-primary text-white' : 'border-border-strong text-text-primary hover:bg-surface-1'
                                         }`}
                                     >
                                         {quickPickLabel(t, slug, english)}
@@ -323,7 +323,7 @@ const PostForm = ({ kind = 'sell' }) => {
                 {/* Price */}
                 <Section id="price" label={isSell ? (t.postPrice || 'Price') : (t.postBuyPrice || 'Price you will pay')} error={errors.price}>
                     <div className="flex gap-2">
-                        <div className={`flex-1 min-w-0 flex items-center ${inputBase} ${border('price')} px-0 focus-within:border-secondary-dark focus-within:ring-2 focus-within:ring-secondary/20`}>
+                        <div className={`flex-1 min-w-0 flex items-center ${inputBase} ${border('price')} px-0 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15`}>
                             <span className="pl-4 pr-1 text-lg font-semibold text-text-secondary">₹</span>
                             <input
                                 type="text"
@@ -358,12 +358,12 @@ const PostForm = ({ kind = 'sell' }) => {
                 {/* Location */}
                 <Section id="place" label={t.postLocation || 'Location'} error={errors.place}>
                     {!editingPlace && state && district ? (
-                        <div className="flex items-center justify-between h-14 px-4 rounded-xl border border-surface-3">
+                        <div className="flex items-center justify-between h-14 px-4 rounded-lg border border-border-strong">
                             <span className="flex items-center gap-2 text-base text-text-primary min-w-0">
-                                <MapPin size={20} className="text-secondary-dark shrink-0" />
+                                <MapPin size={20} className="text-primary shrink-0" />
                                 <span className="truncate">{t.districts?.[district] || district}, {t.districts?.[state] || state}</span>
                             </span>
-                            <button type="button" onClick={() => setEditingPlace(true)} className="h-12 pl-3 font-semibold text-secondary-dark">
+                            <button type="button" onClick={() => setEditingPlace(true)} className="h-12 pl-3 font-semibold text-primary">
                                 {t.postChange || 'Change'}
                             </button>
                         </div>
@@ -385,18 +385,18 @@ const PostForm = ({ kind = 'sell' }) => {
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder={t.postDescriptionPlaceholder || 'Size, quality, when available…'}
-                        className="w-full rounded-xl border border-surface-3 bg-white px-4 py-3 text-base text-text-primary outline-none focus-visible:!outline-none focus:border-secondary-dark focus:ring-2 focus:ring-secondary/20 placeholder:text-text-disabled resize-none"
+                        className="w-full rounded-lg border border-border-strong bg-white px-4 py-3 text-base text-text-primary outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-text-disabled resize-none"
                     />
                 </Section>
             </div>
 
             {/* Sticky action */}
-            <div className="fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-surface-2 pb-safe">
+            <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-border pb-safe">
                 <div className="max-w-lg mx-auto px-5 py-3">
                     <button
                         type="submit"
                         disabled={saving}
-                        className="w-full h-14 rounded-xl bg-secondary-dark text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="w-full h-14 rounded-lg bg-primary text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {saving && <Loader2 size={22} className="animate-spin" />}
                         {saving ? (t.postSaving || 'Posting…') : isEdit ? (t.postSave || 'Save') : (t.postSubmit || 'Post')}
@@ -421,7 +421,7 @@ const UnitSelect = ({ value, onChange, t, prefix = '', className }) => (
             value={value}
             onChange={(e) => onChange(e.target.value)}
             aria-label={t.postUnit || 'Unit'}
-            className={`${className} border-surface-3 appearance-none pr-10 font-medium w-[8.5rem]`}
+            className={`${className} border-border-strong appearance-none pr-10 font-medium w-[8.5rem]`}
         >
             {UNITS.map((u) => <option key={u} value={u}>{prefix}{unitLabel(t, u)}</option>)}
         </select>

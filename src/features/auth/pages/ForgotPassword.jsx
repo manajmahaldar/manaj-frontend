@@ -29,9 +29,9 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="min-h-[80vh] flex items-center justify-center px-4">
-            <div className="card w-full max-w-md p-8">
-                <h2 className="text-2xl font-bold text-center text-gray-900 mb-2">{t.forgotPasswordTitle}</h2>
+        <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
+            <div className="w-full max-w-sm">
+                <h2 className="text-[1.75rem] leading-tight font-bold text-text-primary mb-2">{t.forgotPasswordTitle}</h2>
                 <p className="text-gray-600 text-center mb-6">{t.forgotPasswordDesc}</p>
                 
                 {submitted ? (

@@ -1592,5 +1592,13 @@
   "pwdLoggingIn": "लॉग इन हो रहा है…",
   "pwdOr": "या",
   "pwdErrMissing": "ईमेल या मोबाइल नंबर और पासवर्ड लिखें।",
-  "pwdForgot": "पासवर्ड भूल गए?"
+  "pwdForgot": "पासवर्ड भूल गए?",
+  "navSearch": "खोजें",
+  "navPost": "पोस्ट",
+  "navMyPosts": "मेरी पोस्ट",
+  "navMenu": "मेनू",
+  "notFoundTitle": "पेज नहीं मिला",
+  "notFoundText": "लिंक पुराना या गलत हो सकता है।",
+  "backHome": "होम पर जाएँ",
+  "footerMoreLegal": "अन्य नीतियाँ"
 }

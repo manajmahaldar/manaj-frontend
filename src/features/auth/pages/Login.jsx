@@ -131,9 +131,9 @@ const Login = () => {
 
                         <label htmlFor="mobile" className="sr-only">{t.authPhoneTitle || 'Mobile number'}</label>
                         <div
-                            className={`mt-8 flex items-center h-14 rounded-xl border bg-white transition-colors focus-within:border-secondary-dark focus-within:ring-2 focus-within:ring-secondary/20 ${error ? 'border-error' : 'border-surface-3'}`}
+                            className={`mt-8 flex items-center h-14 rounded-lg border bg-white transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 ${error ? 'border-error' : 'border-border-strong'}`}
                         >
-                            <span className="pl-4 pr-3 text-lg font-semibold text-text-primary border-r border-surface-2 select-none">+91</span>
+                            <span className="pl-4 pr-3 text-lg font-semibold text-text-primary border-r border-border select-none">+91</span>
                             <input
                                 id="mobile"
                                 type="tel"
@@ -152,13 +152,13 @@ const Login = () => {
                         <button
                             type="submit"
                             disabled={busy || phone.length !== 10}
-                            className="mt-6 w-full h-14 rounded-xl bg-secondary-dark text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="mt-6 w-full h-14 rounded-lg bg-primary text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {busy ? (t.authSending || 'Sending…') : (t.authGetOtp || 'Get OTP')}
                         </button>
 
                         {smsUnavailable && (
-                            <p role="status" className="mt-4 p-4 rounded-xl bg-secondary-muted text-base text-text-primary">
+                            <p role="status" className="mt-4 p-4 rounded-lg bg-primary-muted text-base text-text-primary">
                                 {t.smsComingSoon || 'SMS login is coming soon. Existing users can log in with password.'}
                             </p>
                         )}
@@ -166,8 +166,8 @@ const Login = () => {
                             <Link
                                 to="/login/password"
                                 state={location.state}
-                                className={`mt-3 flex items-center justify-center h-12 rounded-xl text-base font-semibold text-secondary-dark transition-colors ${
-                                    smsUnavailable ? 'border-2 border-secondary-dark' : 'hover:underline'
+                                className={`mt-3 flex items-center justify-center h-12 rounded-lg text-base font-semibold text-primary transition-colors ${
+                                    smsUnavailable ? 'border border-primary' : 'hover:underline'
                                 }`}
                             >
                                 {t.pwdLink || 'Existing user? Log in with password'}
@@ -214,7 +214,7 @@ const Login = () => {
                                     type="button"
                                     onClick={requestOtp}
                                     disabled={busy}
-                                    className="h-12 font-semibold text-secondary-dark hover:underline disabled:opacity-40"
+                                    className="h-12 font-semibold text-primary hover:underline disabled:opacity-40"
                                 >
                                     {t.authResend || 'Resend code'}
                                 </button>
@@ -222,7 +222,7 @@ const Login = () => {
                             <button
                                 type="button"
                                 onClick={changeNumber}
-                                className="h-12 font-semibold text-secondary-dark hover:underline"
+                                className="h-12 font-semibold text-primary hover:underline"
                             >
                                 {t.authChangeNumber || 'Change number'}
                             </button>
@@ -266,8 +266,8 @@ const OtpInput = ({ length, value, onChange, disabled, hasError, label }) => {
                     return (
                         <div
                             key={i}
-                            className={`flex-1 max-w-[4rem] h-16 rounded-xl border-2 flex items-center justify-center text-2xl font-bold text-text-primary transition-colors ${
-                                hasError ? 'border-error' : active ? 'border-secondary-dark' : value[i] ? 'border-surface-3' : 'border-surface-2'
+                            className={`flex-1 max-w-[4rem] h-16 rounded-lg border-2 flex items-center justify-center text-2xl font-bold text-text-primary transition-colors ${
+                                hasError ? 'border-error' : active ? 'border-primary' : value[i] ? 'border-border-strong' : 'border-border'
                             }`}
                         >
                             {value[i] || ''}

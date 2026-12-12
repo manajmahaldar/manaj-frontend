@@ -4,7 +4,6 @@ import { ProtectedRoute, RoleRoute } from '../features/auth/components';
 
 import CookieConsentBanner from '../components/common/CookieConsentBanner';
 import { PageLoaderSkeleton as PageLoader } from '../components/common/Skeletons';
-import { DataDeletionPolicy, RefundPolicy, ShippingPolicy, CommunityGuidelines, SecurityNotice } from '../pages/legal/OtherLegalPages';
 
 // Lazy-load all pages
 const Home             = lazy(() => import('../pages/public/Home'));
@@ -33,6 +32,13 @@ const GrievanceRedressal  = lazy(() => import('../pages/legal/GrievanceRedressal
 const PrivacyCenter       = lazy(() => import('../pages/user/PrivacyCenter'));
 const LearningHub         = lazy(() => import('../features/learning/pages/LearningHub'));
 const FarmingAIAssistant   = lazy(() => import('../features/farmingAI/pages/FarmingAIAssistant'));
+const NotFound            = lazy(() => import('../pages/public/NotFound'));
+const legal = (name) => lazy(() => import('../pages/legal/OtherLegalPages').then((m) => ({ default: m[name] })));
+const DataDeletionPolicy  = legal('DataDeletionPolicy');
+const RefundPolicy        = legal('RefundPolicy');
+const ShippingPolicy      = legal('ShippingPolicy');
+const CommunityGuidelines = legal('CommunityGuidelines');
+const SecurityNotice      = legal('SecurityNotice');
 
 const AppRoutes = () => {
   return (
@@ -131,11 +137,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         } />
 
-        <Route path="*" element={
-          <div className="text-center py-20 font-bold text-2xl text-gray-500">
-            পেজটি পাওয়া যায়নি (৪০৪)
-          </div>
-        } />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
     </>

@@ -25,7 +25,16 @@ function App() {
               <Router>
                 <ScrollToTop />
                 <div className="flex flex-col min-h-screen font-sans">
-                  <Toaster position="top-center" />
+                  <Toaster
+                    position="top-center"
+                    toastOptions={{
+                      className: 'app-toast',
+                      duration: 3500,
+                      style: { background: '#152120', color: '#fff', padding: '12px 16px', boxShadow: '0 8px 24px rgba(16,33,32,.16)' },
+                      success: { iconTheme: { primary: '#3A8D8A', secondary: '#fff' } },
+                      error: { iconTheme: { primary: '#E06656', secondary: '#fff' } },
+                    }}
+                  />
                   <InstallPrompt />
                   <NetworkStatus />
                   <Navbar />

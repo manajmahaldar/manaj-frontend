@@ -34,8 +34,8 @@ const OrderModal = ({ isOpen, onClose, onSuccess, listing }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200">
+        <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+            <div className="bg-white rounded-xl w-full max-w-md shadow-lg">
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                     <h2 className="text-xl font-bold text-gray-900">{t.confirmOrder}</h2>
                     <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
@@ -44,7 +44,7 @@ const OrderModal = ({ isOpen, onClose, onSuccess, listing }) => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    <div className="bg-blue-50 p-4 rounded-xl">
+                    <div className="bg-blue-50 p-4 rounded-lg">
                         <p className="text-sm text-blue-700 font-bold">{listing.productName}</p>
                         <p className="text-lg font-black text-blue-900">{language === 'bn' ? 'টাকা' : '₹'} {formatDigit(listing.price)} / {t.units?.[listing.unit] || listing.unit}</p>
                     </div>
@@ -53,7 +53,7 @@ const OrderModal = ({ isOpen, onClose, onSuccess, listing }) => {
                         <label className="text-sm font-bold text-gray-700">{t.quantity} ({t.units?.[listing.unit] || listing.unit})</label>
                         <input 
                             type="number" required min="0.1" step="0.1"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-primary"
+                            className="w-full px-4 py-3 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-primary"
                             placeholder={t.howMuchTake}
                             value={quantity}
                             onChange={(e) => setQuantity(e.target.value)}
@@ -63,7 +63,7 @@ const OrderModal = ({ isOpen, onClose, onSuccess, listing }) => {
                     <div className="space-y-1">
                         <label className="text-sm font-bold text-gray-700">{t.msgOptional}</label>
                         <textarea 
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-primary h-24"
+                            className="w-full px-4 py-3 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-primary h-24"
                             placeholder={t.saySomethingToSeller}
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
@@ -79,7 +79,7 @@ const OrderModal = ({ isOpen, onClose, onSuccess, listing }) => {
                         </div>
                         <button 
                             type="submit" disabled={loading}
-                            className="w-full bg-primary hover:bg-blue-700 text-white py-4 rounded-xl font-bold transition-all disabled:opacity-50 shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+                            className="w-full bg-primary hover:bg-primary-dark text-white py-4 rounded-lg font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                             {loading ? t.processing : <><ShoppingBag size={20} /> {t.placeOrder}</>}
                         </button>

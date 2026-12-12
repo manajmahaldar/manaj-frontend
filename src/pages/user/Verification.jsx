@@ -115,7 +115,7 @@ const Verification = () => {
     if (user.verifiedStatus) {
         return (
             <div className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
-                <div className="bg-white p-12 rounded-[3rem] shadow-2xl max-w-2xl w-full text-center space-y-6 border border-gray-100">
+                <div className="bg-white p-12 rounded-[3rem] shadow-lg max-w-2xl w-full text-center space-y-6 border border-gray-100">
                     <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto text-green-600">
                         <CheckCircle2 size={56} />
                     </div>
@@ -127,7 +127,7 @@ const Verification = () => {
                     </p>
                     <button 
                         onClick={() => navigate('/profile')} 
-                        className="btn btn-primary py-4 px-8 text-lg rounded-2xl font-bold shadow-lg shadow-primary/20"
+                        className="btn btn-primary py-4 px-8 text-lg rounded-xl font-bold shadow-lg shadow-primary/20"
                     >
                         Go to Profile
                     </button>
@@ -139,7 +139,7 @@ const Verification = () => {
     if (submitted || (user.accountStatus === 'pending' && user.aadhaarCard && !user.verificationRejectedReason)) {
         return (
             <div className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
-                <div className="bg-white p-12 rounded-[3rem] shadow-2xl max-w-2xl w-full text-center space-y-6 border border-gray-100">
+                <div className="bg-white p-12 rounded-[3rem] shadow-lg max-w-2xl w-full text-center space-y-6 border border-gray-100">
                     <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mx-auto text-primary animate-bounce">
                         <Loader2 size={48} className="animate-spin" />
                     </div>
@@ -150,7 +150,7 @@ const Verification = () => {
                     </p>
                     <button 
                         onClick={() => navigate('/profile')} 
-                        className="btn btn-primary py-4 px-8 text-lg rounded-2xl font-bold shadow-lg shadow-primary/20"
+                        className="btn btn-primary py-4 px-8 text-lg rounded-xl font-bold shadow-lg shadow-primary/20"
                     >
                         View Profile Status
                     </button>
@@ -162,7 +162,7 @@ const Verification = () => {
     return (
         <div className="min-h-screen py-12 px-6 bg-gray-50">
             <div className="max-w-4xl mx-auto">
-                <div className="bg-white rounded-[3.5rem] shadow-2xl overflow-hidden border border-gray-100">
+                <div className="bg-white rounded-[3.5rem] shadow-lg overflow-hidden border border-gray-100">
                     {/* Header */}
                     <div className="bg-primary p-8 md:p-12 text-white relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                         <div className="relative z-10 max-w-xl">
@@ -178,7 +178,7 @@ const Verification = () => {
 
                     <form onSubmit={handleSubmit} className="p-12 space-y-12">
                         {user.verificationRejectedReason && (
-                            <div className="p-6 bg-red-50 border border-red-100 rounded-3xl flex items-start gap-4">
+                            <div className="p-6 bg-red-50 border border-red-100 rounded-xl flex items-start gap-4">
                                 <AlertCircle className="text-red-500 shrink-0" size={24} />
                                 <div>
                                     <h3 className="font-bold text-red-900">Verification Rejected</h3>
@@ -195,7 +195,7 @@ const Verification = () => {
                                 1. Profile Picture
                             </h2>
                             <div className="relative group w-36 h-36">
-                                <div className="w-full h-full rounded-full bg-gray-100 border-4 border-white shadow-xl overflow-hidden ring-4 ring-primary/20 flex items-center justify-center">
+                                <div className="w-full h-full rounded-full bg-gray-100 border-4 border-white shadow-lg overflow-hidden ring-4 ring-primary/20 flex items-center justify-center">
                                     {profilePreview ? (
                                         <img loading="lazy" src={profilePreview} alt="Profile Preview" className="w-full h-full object-cover" />
                                     ) : (
@@ -233,7 +233,7 @@ const Verification = () => {
                                     <label className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Full Name</label>
                                     <input 
                                         type="text" required
-                                        className="w-full px-6 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900"
+                                        className="w-full px-6 py-4 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900"
                                         value={formData.name}
                                         onChange={(e) => setFormData({...formData, name: e.target.value})}
                                     />
@@ -242,14 +242,14 @@ const Verification = () => {
                                     <label className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
                                     <input 
                                         type="email" required
-                                        className="w-full px-6 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900"
+                                        className="w-full px-6 py-4 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900"
                                         value={formData.email}
                                         onChange={(e) => setFormData({...formData, email: e.target.value})}
                                     />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Mobile Number (Indian)</label>
-                                    <div className="flex bg-gray-50 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-primary">
+                                    <div className="flex bg-gray-50 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary">
                                         <span className="bg-gray-100 px-4 py-4 outline-none text-gray-700 font-bold flex items-center">🇮🇳 +91</span>
                                         <input 
                                             type="tel" required
@@ -268,7 +268,7 @@ const Verification = () => {
                                     <label className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-2">State</label>
                                     <select 
                                         required
-                                        className="w-full px-6 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer h-[56px]"
+                                        className="w-full px-6 py-4 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer h-[56px]"
                                         value={formData.district}
                                         onChange={(e) => setFormData({...formData, district: e.target.value, localDistrict: ''})}
                                     >
@@ -283,7 +283,7 @@ const Verification = () => {
                                     <select 
                                         required
                                         disabled={!formData.district}
-                                        className="w-full px-6 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed h-[56px]"
+                                        className="w-full px-6 py-4 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed h-[56px]"
                                         value={formData.localDistrict}
                                         onChange={(e) => setFormData({...formData, localDistrict: e.target.value})}
                                     >
@@ -298,7 +298,7 @@ const Verification = () => {
                                     <select 
                                         required
                                         disabled={!formData.localDistrict}
-                                        className="w-full px-6 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed h-[56px]"
+                                        className="w-full px-6 py-4 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-primary outline-none font-bold text-gray-900 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed h-[56px]"
                                         value={formData.policeStation}
                                         onChange={(e) => setFormData({...formData, policeStation: e.target.value})}
                                     >
@@ -329,12 +329,12 @@ const Verification = () => {
                                 <div className={`border-4 border-dashed rounded-[2.5rem] p-12 text-center transition-all ${aadhaarPreview ? 'border-primary bg-blue-50/30' : 'border-gray-200 bg-gray-50 group-hover:bg-white group-hover:border-primary'}`}>
                                     {aadhaarPreview ? (
                                         <div className="space-y-4">
-                                            <img loading="lazy" src={aadhaarPreview} alt="Aadhaar Preview" className="max-h-64 mx-auto rounded-xl shadow-lg border-4 border-white" />
+                                            <img loading="lazy" src={aadhaarPreview} alt="Aadhaar Preview" className="max-h-64 mx-auto rounded-lg shadow-lg border-4 border-white" />
                                             <p className="text-primary font-bold">Aadhaar card selected!</p>
                                         </div>
                                     ) : (
                                         <div className="space-y-4">
-                                            <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto text-gray-300 shadow-sm border border-gray-100">
+                                            <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center mx-auto text-gray-300 shadow-sm border border-gray-100">
                                                 <Upload size={32} />
                                             </div>
                                             <div>
@@ -367,7 +367,7 @@ const Verification = () => {
                             <button 
                                 type="submit" 
                                 disabled={loading}
-                                className="w-full btn btn-primary py-6 text-xl rounded-3xl shadow-2xl shadow-primary/30 flex items-center justify-center gap-4 active:scale-95 transition-all disabled:opacity-50"
+                                className="w-full btn btn-primary py-6 text-xl rounded-xl shadow-lg shadow-primary/30 flex items-center justify-center gap-4 active:scale-95 transition-all disabled:opacity-50"
                             >
                                 {loading ? (
                                     <>

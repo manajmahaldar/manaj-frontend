@@ -40,11 +40,11 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
-            <div className="bg-white rounded-[2.5rem] w-full max-w-lg shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4">
+            <div className="bg-white rounded-xl w-full max-w-lg shadow-lg max-h-[90vh] flex flex-col">
                 <div className="p-8 border-b border-gray-100 flex justify-between items-center flex-shrink-0">
                     <h2 className="text-2xl font-black text-gray-900">{t.editProfileTitle}</h2>
-                    <button onClick={onClose} className="p-3 hover:bg-gray-100 rounded-2xl transition-all">
+                    <button onClick={onClose} className="p-3 hover:bg-gray-100 rounded-xl transition-all">
                         <X size={24} />
                     </button>
                 </div>
@@ -57,7 +57,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
                                 <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                 <input 
                                     type="text" required 
-                                    className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold"
+                                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold"
                                     placeholder={t.yourNamePlaceholder}
                                     value={formData.name}
                                     onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -67,7 +67,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
 
                         <div className="space-y-1">
                             <label className="text-xs font-black uppercase text-gray-400 tracking-widest pl-2">{t.mobileNumberLabel}</label>
-                            <div className="flex border border-gray-100 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-primary/10 focus-within:border-primary transition-all bg-gray-50">
+                            <div className="flex border border-gray-100 rounded-xl overflow-hidden focus-within:ring-4 focus-within:ring-primary/10 focus-within:border-primary transition-all bg-gray-50">
                                 <select className="bg-transparent border-r border-gray-200 px-3 py-4 outline-none text-gray-700 text-sm font-bold cursor-pointer h-full">
                                     <option value="+91">🇮🇳 +91</option>
                                 </select>
@@ -93,7 +93,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
                             <div className="relative">
                                 <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                 <select 
-                                    className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
+                                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
                                     value={formData.district}
                                     onChange={(e) => setFormData({...formData, district: e.target.value, localDistrict: '', policeStation: ''})}
                                     required
@@ -109,7 +109,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
                             <div className="relative">
                                 <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                 <select 
-                                    className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
+                                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
                                     value={formData.localDistrict}
                                     onChange={(e) => setFormData({...formData, localDistrict: e.target.value, policeStation: ''})}
                                     required
@@ -126,7 +126,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
                             <div className="relative">
                                 <Shield className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                                 <select 
-                                    className="w-full pl-12 pr-4 py-4 rounded-2xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
+                                    className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-100 bg-gray-50 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold h-[60px]"
                                     value={formData.policeStation}
                                     onChange={(e) => setFormData({...formData, policeStation: e.target.value})}
                                     required
@@ -143,7 +143,7 @@ const EditProfileModal = ({ isOpen, onClose, onSuccess }) => {
 
                     <button 
                         type="submit" disabled={loading}
-                        className="w-full bg-primary hover:bg-blue-700 text-white py-5 rounded-2xl font-black transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-primary/20 flex items-center justify-center gap-2 mt-4"
+                        className="w-full bg-primary hover:bg-primary-dark text-white py-5 rounded-xl font-black transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20 flex items-center justify-center gap-2 mt-4"
                     >
                         {loading ? t.saving : <><Save size={20} /> {t.saveProfile}</>}
                     </button>

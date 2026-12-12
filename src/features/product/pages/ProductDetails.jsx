@@ -30,7 +30,7 @@ const Gallery = ({ photos, video, category, alt }) => {
     };
 
     return (
-        <div className="relative bg-surface-2">
+        <div className="relative bg-surface-2 md:rounded-xl md:overflow-hidden">
             <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar aspect-[4/3]">
                 {media.map((m, i) => (
                     <div key={m.url} className="w-full h-full shrink-0 snap-center">
@@ -105,7 +105,7 @@ const ProductDetails = () => {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">
                 <h2 className="text-xl font-bold text-text-primary">{error}</h2>
-                <button onClick={() => navigate('/listings')} className="h-11 px-6 rounded-xl border border-surface-3 font-semibold">
+                <button onClick={() => navigate('/listings')} className="h-12 px-6 rounded-lg border border-border-strong font-semibold">
                     {t.feedBrowse || 'See other posts'}
                 </button>
             </div>
@@ -138,57 +138,57 @@ const ProductDetails = () => {
     };
 
     return (
-        <div className="bg-white min-h-screen pb-28">
+        <div className="bg-white min-h-screen pb-28 md:pb-16">
             <SEO title={title} description={`${title} · ${formatPrice(t, language, price, product.priceUnit)} · ${place}`} />
 
-            <div className="max-w-3xl mx-auto">
+            <div className="max-w-[1100px] mx-auto md:px-4 md:pt-8 md:grid md:grid-cols-2 md:gap-10 md:items-start">
                 {/* Top bar over the photos */}
-                <div className="relative">
+                <div className="relative md:sticky md:top-24">
                     <Gallery photos={product.photos || []} video={product.video} category={product.category} alt={title} />
                     <div className="absolute top-3 inset-x-3 flex justify-between">
                         <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
                             aria-label={t.back || 'Back'}
-                            className="w-11 h-11 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-text-primary">
-                            <ArrowLeft size={22} />
+                            className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-text-primary">
+                            <ArrowLeft size={22} strokeWidth={1.75} />
                         </button>
                         <button type="button" onClick={share} aria-label={t.share || 'Share'}
-                            className="w-11 h-11 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-text-primary">
-                            <Share2 size={20} />
+                            className="w-11 h-11 rounded-full bg-white shadow-md flex items-center justify-center text-text-primary">
+                            <Share2 size={20} strokeWidth={1.75} />
                         </button>
                     </div>
                 </div>
 
-                <div className="px-5 pt-5 space-y-5">
+                <div className="px-5 pt-5 md:px-0 md:pt-0 space-y-5">
                     {/* Title + price */}
                     <div>
                         <div className="flex items-center gap-2 mb-2">
-                            <span className="px-2.5 py-1 rounded-md bg-secondary-muted text-secondary-dark text-xs font-semibold">
+                            <span className="px-2.5 py-1 rounded-md bg-primary-muted text-primary text-xs font-semibold">
                                 {categoryLabel(t, product.category)}
                             </span>
                             {!isSell && (
-                                <span className="px-2.5 py-1 rounded-md bg-primary-muted text-primary text-xs font-semibold">
+                                <span className="px-2.5 py-1 rounded-md bg-accent-muted text-accent text-xs font-semibold">
                                     {t.wantsToBuy || 'Wants to buy'}
                                 </span>
                             )}
                         </div>
-                        <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
+                        <h1 className="text-2xl md:text-3xl font-bold text-text-primary">{title}</h1>
                         <div className="mt-2 flex items-baseline flex-wrap gap-x-3">
-                            <p className="text-3xl font-bold text-secondary-dark">{formatPrice(t, language, price, product.priceUnit)}</p>
+                            <p className="text-3xl font-bold text-text-primary">{formatPrice(t, language, price, product.priceUnit)}</p>
                             {hasDiscount && (
                                 <p className="text-base text-text-tertiary line-through">₹{formatNumber(product.mrp, language)}</p>
                             )}
                         </div>
                         {qty && (
                             <p className="mt-1 flex items-center gap-1.5 text-lg text-text-secondary">
-                                <Package size={18} /> {isSell ? (t.available || 'Available') : (t.postQuantityNeed || 'Quantity needed')}: {qty}
+                                <Package size={18} strokeWidth={1.75} /> {isSell ? (t.available || 'Available') : (t.postQuantityNeed || 'Quantity needed')}: {qty}
                             </p>
                         )}
                     </div>
 
                     {/* Place + time */}
                     <div className="flex flex-col gap-2 text-base text-text-secondary">
-                        <p className="flex items-center gap-2"><MapPin size={18} className="text-secondary-dark shrink-0" /> {place}</p>
-                        <p className="flex items-center gap-2"><Clock size={18} className="text-secondary-dark shrink-0" /> {timeAgo(language, product.createdAt)}</p>
+                        <p className="flex items-center gap-2"><MapPin size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {place}</p>
+                        <p className="flex items-center gap-2"><Clock size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {timeAgo(language, product.createdAt)}</p>
                     </div>
 
                     {description && (
@@ -200,8 +200,8 @@ const ProductDetails = () => {
 
                     {/* Seller */}
                     {owner?.name && (
-                        <div className="flex items-center gap-3 p-4 rounded-2xl bg-surface-1">
-                            <div className="w-12 h-12 rounded-full bg-secondary-muted text-secondary-dark flex items-center justify-center text-lg font-bold overflow-hidden shrink-0">
+                        <div className="flex items-center gap-3 p-4 rounded-xl border border-border">
+                            <div className="w-12 h-12 rounded-full bg-primary-muted text-primary flex items-center justify-center text-lg font-bold overflow-hidden shrink-0">
                                 {owner.profilePicture
                                     ? <img src={cdnImage(owner.profilePicture, 96)} alt="" width={48} height={48} className="w-full h-full object-cover" />
                                     : owner.name.charAt(0).toUpperCase()}
@@ -209,7 +209,7 @@ const ProductDetails = () => {
                             <div className="min-w-0">
                                 <p className="font-semibold text-text-primary flex items-center gap-1.5 truncate">
                                     {owner.name}
-                                    {owner.verifiedStatus === true && <BadgeCheck size={18} className="text-secondary-dark shrink-0" />}
+                                    {owner.verifiedStatus === true && <BadgeCheck size={18} className="text-primary shrink-0" />}
                                 </p>
                                 {memberSince && (
                                     <p className="text-sm text-text-tertiary">{t.memberSince || 'Member since'} {memberSince}</p>
@@ -220,20 +220,32 @@ const ProductDetails = () => {
 
                     {isSell && !isOwner && user?.role === 'trader' && (
                         <button type="button" onClick={() => setOrdering(true)}
-                            className="w-full h-12 rounded-xl border border-surface-3 font-semibold flex items-center justify-center gap-2">
-                            <ShoppingBag size={20} /> {t.orderNow || 'Order now'}
+                            className="w-full h-12 rounded-lg border border-border-strong font-semibold flex items-center justify-center gap-2">
+                            <ShoppingBag size={20} strokeWidth={1.75} /> {t.orderNow || 'Order now'}
                         </button>
                     )}
+
+                    {/* Wider screens: contact buttons sit with the details */}
+                    <div className="hidden md:block pt-1">
+                        {isOwner ? (
+                            <button type="button" onClick={() => navigate(isSell ? `/post/${product._id}/edit` : `/post/buy/${product._id}/edit`)}
+                                className="w-full h-14 rounded-lg border border-primary text-primary text-lg font-semibold flex items-center justify-center gap-2 hover:bg-primary-muted">
+                                <Edit2 size={20} strokeWidth={1.75} /> {t.postEditTitle || 'Edit post'}
+                            </button>
+                        ) : (
+                            <ContactButtons kind={kind} id={product._id} title={title} size="lg" />
+                        )}
+                    </div>
                 </div>
             </div>
 
-            {/* Sticky contact bar */}
-            <div className="fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-surface-2 pb-safe">
-                <div className="max-w-3xl mx-auto px-4 py-3">
+            {/* Sticky contact bar (phones). It also runs the "contact after login" action on every screen size. */}
+            <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-border pb-safe md:hidden">
+                <div className="px-4 py-3">
                     {isOwner ? (
                         <button type="button" onClick={() => navigate(isSell ? `/post/${product._id}/edit` : `/post/buy/${product._id}/edit`)}
-                            className="w-full h-14 rounded-xl border-2 border-secondary-dark text-secondary-dark text-lg font-semibold flex items-center justify-center gap-2">
-                            <Edit2 size={20} /> {t.postEditTitle || 'Edit post'}
+                            className="w-full h-14 rounded-lg border border-primary text-primary text-lg font-semibold flex items-center justify-center gap-2">
+                            <Edit2 size={20} strokeWidth={1.75} /> {t.postEditTitle || 'Edit post'}
                         </button>
                     ) : (
                         <ContactButtons

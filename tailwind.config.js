@@ -1,4 +1,13 @@
 /** @type {import('tailwindcss').Config} */
+const TEAL = {
+  50: "#F1F7F7", 100: "#E8F2F1", 200: "#C9E0DE", 300: "#9CC6C3", 400: "#5FA19D",
+  500: "#2C817D", 600: "#0E6B68", 700: "#0A5A58", 800: "#0A4846", 900: "#0B3B3A", 950: "#062322",
+};
+const NEUTRAL = {
+  50: "#F6F7F7", 100: "#EFF1F1", 200: "#E3E7E6", 300: "#CED4D3", 400: "#A3ACAB",
+  500: "#76817F", 600: "#5C6866", 700: "#4B5856", 800: "#2E3A39", 900: "#152120", 950: "#0B1313",
+};
+
 export default {
   content: [
     "./index.html",
@@ -7,67 +16,58 @@ export default {
   theme: {
     extend: {
       // ─── COLOR TOKENS ───────────────────────────────────────────────────
+      // One calm brand colour (deep water teal), cool neutral greys, and a
+      // few status colours. WhatsApp green is used only on WhatsApp buttons.
       colors: {
-        // Primary — IBM Blue (enterprise, trustworthy)
         primary: {
-          DEFAULT: "#0F62FE",
-          dark:    "#0043CE",
-          light:   "#4589FF",
-          muted:   "#EDF5FF",
+          DEFAULT: "#0E6B68",
+          dark:    "#0A5250",
+          light:   "#3A8D8A",
+          muted:   "#E8F2F1",
         },
-        // Secondary — Teal/Aqua (aquaculture, water, fresh)
+        // Same family as primary; older pages use these names
         secondary: {
-          DEFAULT: "#0CA5A5",
-          dark:    "#087979",
-          light:   "#3DC9C9",
-          muted:   "#E6F7F7",
+          DEFAULT: "#0E6B68",
+          dark:    "#0E6B68",
+          light:   "#3A8D8A",
+          muted:   "#E8F2F1",
         },
-        // Accent — Warm amber (highlights, CTAs)
         accent: {
-          DEFAULT: "#FF832B",
-          muted:   "#FFF1E6",
+          DEFAULT: "#A1620C",
+          muted:   "#FBF3E4",
         },
-        // Semantic
-        success: {
-          DEFAULT: "#24A148",
-          muted:   "#DEFBE6",
-        },
-        warning: {
-          DEFAULT: "#F1C21B",
-          muted:   "#FFF8CC",
-        },
-        error: {
-          DEFAULT: "#DA1E28",
-          muted:   "#FFF1F1",
-        },
-        info: {
-          DEFAULT: "#0043CE",
-          muted:   "#EDF5FF",
-        },
-        // Surface
+        success: { DEFAULT: "#1E7A46", muted: "#E7F4EC" },
+        warning: { DEFAULT: "#A1620C", muted: "#FBF3E4" },
+        error:   { DEFAULT: "#C0392B", muted: "#FCEDEB" },
+        info:    { DEFAULT: "#0E6B68", muted: "#E8F2F1" },
+        whatsapp: { DEFAULT: "#1E9E50", dark: "#178543" },
         surface: {
           0: "#FFFFFF",
-          1: "#F4F4F4",
-          2: "#E8E8E8",
-          3: "#C6C6C6",
+          1: "#F6F7F7",
+          2: "#E9ECEC",
+          3: "#CED4D3",
         },
-        // Text
-        "text-primary":   "#161616",
-        "text-secondary": "#525252",
-        "text-tertiary":  "#8D8D8D",
-        "text-disabled":  "#C6C6C6",
+        "text-primary":   "#152120",
+        "text-secondary": "#4B5856",
+        "text-tertiary":  "#76817F",
+        "text-disabled":  "#B5BDBC",
         "text-inverse":   "#FFFFFF",
-        // Border
         border: {
-          DEFAULT: "#E0E0E0",
-          strong:  "#C6C6C6",
-          subtle:  "#F4F4F4",
+          DEFAULT: "#E3E7E6",
+          strong:  "#CED4D3",
+          subtle:  "#F1F3F3",
         },
+        // Ad-hoc Tailwind blues/indigos across older pages follow the brand,
+        // and greys follow the neutral scale, so nothing looks off-brand.
+        blue: TEAL, indigo: TEAL, sky: TEAL, cyan: TEAL, teal: TEAL,
+        purple: TEAL, violet: TEAL,
+        gray: NEUTRAL, slate: NEUTRAL,
       },
 
       // ─── FONT FAMILY ────────────────────────────────────────────────────
+      // Inter for Latin; Noto Sans for Bengali, Devanagari and Odia.
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        sans: ["Inter", "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans Oriya", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
 
       // ─── FONT SIZE SCALE ────────────────────────────────────────────────
@@ -92,23 +92,20 @@ export default {
         "md":   "8px",    // inputs, small badges — replaces rounded-lg
         "lg":   "12px",   // buttons, tags — replaces rounded-xl
         "xl":   "16px",   // cards — replaces rounded-2xl
-        "2xl":  "24px",   // section containers — replaces rounded-3xl
+        "2xl":  "20px",   // large sheets
         "full": "9999px", // pills
       },
 
       // ─── BOX SHADOW SCALE ────────────────────────────────────────────────
+      // One subtle elevation for cards; a softer lift for menus and sheets.
       boxShadow: {
-        "xs": "0 1px 2px rgba(0, 0, 0, 0.05)",
-        "sm": "0 2px 8px rgba(0, 0, 0, 0.08)",
-        "md": "0 4px 16px rgba(0, 0, 0, 0.10)",
-        "lg": "0 8px 32px rgba(0, 0, 0, 0.12)",
-        "xl": "0 16px 48px rgba(0, 0, 0, 0.14)",
-        // Colored shadows for CTAs
-        "primary-sm": "0 4px 14px rgba(15, 98, 254, 0.25)",
-        "primary-md": "0 6px 20px rgba(15, 98, 254, 0.30)",
-        "secondary-sm": "0 4px 14px rgba(12, 165, 165, 0.25)",
-        "accent-sm":  "0 4px 14px rgba(255, 131, 43, 0.25)",
-        "error-sm":   "0 4px 14px rgba(218, 30, 40, 0.25)",
+        "xs": "0 1px 2px rgba(16, 33, 32, 0.05)",
+        "sm": "0 1px 2px rgba(16, 33, 32, 0.06)",
+        "md": "0 1px 3px rgba(16, 33, 32, 0.08)",
+        "lg": "0 8px 24px rgba(16, 33, 32, 0.12)",
+        "xl": "0 12px 32px rgba(16, 33, 32, 0.14)",
+        "2xl": "0 12px 32px rgba(16, 33, 32, 0.14)",
+        "primary-sm": "none", "primary-md": "none", "secondary-sm": "none", "accent-sm": "none", "error-sm": "none",
         "none": "none",
       },
 

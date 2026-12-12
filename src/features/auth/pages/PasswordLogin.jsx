@@ -69,7 +69,7 @@ const PasswordLogin = () => {
         }
     };
 
-    const field = 'w-full h-14 rounded-xl border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none focus:border-secondary-dark focus:ring-2 focus:ring-secondary/20 placeholder:text-text-disabled';
+    const field = 'w-full h-14 rounded-lg border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-text-disabled';
 
     return (
         <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-8 pb-16 sm:pt-16">
@@ -92,7 +92,7 @@ const PasswordLogin = () => {
                         onChange={(e) => { setIdentifier(e.target.value); setError(''); }}
                         placeholder={t.pwdIdentifier || 'Email or mobile number'}
                         aria-label={t.pwdIdentifier || 'Email or mobile number'}
-                        className={`${field} ${error ? 'border-error' : 'border-surface-3'}`}
+                        className={`${field} ${error ? 'border-error' : 'border-border-strong'}`}
                     />
                     <div className="relative">
                         <input
@@ -102,7 +102,7 @@ const PasswordLogin = () => {
                             onChange={(e) => { setPassword(e.target.value); setError(''); }}
                             placeholder={t.pwdPassword || 'Password'}
                             aria-label={t.pwdPassword || 'Password'}
-                            className={`${field} pr-14 ${error ? 'border-error' : 'border-surface-3'}`}
+                            className={`${field} pr-14 ${error ? 'border-error' : 'border-border-strong'}`}
                         />
                         <button type="button" onClick={() => setShowPassword((s) => !s)}
                             aria-label={showPassword ? (t.pwdHide || 'Hide password') : (t.pwdShow || 'Show password')}
@@ -112,7 +112,7 @@ const PasswordLogin = () => {
                     </div>
                     {error && <p role="alert" className="text-sm text-error">{error}</p>}
                     <button type="submit" disabled={busy}
-                        className="w-full h-14 rounded-xl bg-secondary-dark text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-50">
+                        className="w-full h-14 rounded-lg bg-primary text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-50">
                         {busy ? (t.pwdLoggingIn || 'Logging in…') : (t.loginBtn || 'Log in')}
                     </button>
                 </form>
@@ -125,7 +125,7 @@ const PasswordLogin = () => {
                         size="large" width="320" text="signin_with" shape="rectangular" />
                 </div>
 
-                <Link to="/forgot-password" className="mt-6 block text-center text-base font-semibold text-secondary-dark h-12 leading-[3rem]">
+                <Link to="/forgot-password" className="mt-6 block text-center text-base font-semibold text-primary h-12 leading-[3rem]">
                     {t.pwdForgot || 'Forgot password?'}
                 </Link>
             </div>

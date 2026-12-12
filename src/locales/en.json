@@ -1141,5 +1141,13 @@
   "pwdLoggingIn": "Logging in…",
   "pwdOr": "or",
   "pwdErrMissing": "Enter your email or mobile number and password.",
-  "pwdForgot": "Forgot password?"
+  "pwdForgot": "Forgot password?",
+  "navSearch": "Search",
+  "navPost": "Post",
+  "navMyPosts": "My posts",
+  "navMenu": "Menu",
+  "notFoundTitle": "Page not found",
+  "notFoundText": "The link may be old or mistyped.",
+  "backHome": "Go to home",
+  "footerMoreLegal": "More policies"
 }

@@ -109,7 +109,7 @@ const Onboarding = () => {
         }
     };
 
-    const fieldClass = 'w-full h-14 rounded-xl border border-surface-3 bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-secondary-dark focus:ring-2 focus:ring-secondary/20';
+    const fieldClass = 'w-full h-14 rounded-lg border border-border-strong bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15';
 
     return (
         <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
@@ -138,10 +138,10 @@ const Onboarding = () => {
                     type="button"
                     onClick={detectLocation}
                     disabled={locStatus === 'locating'}
-                    className={`w-full h-14 rounded-xl border flex items-center justify-center gap-2 text-base font-semibold transition-colors ${
+                    className={`w-full h-14 rounded-lg border flex items-center justify-center gap-2 text-base font-semibold transition-colors ${
                         locStatus === 'found'
-                            ? 'border-secondary-dark bg-secondary-muted text-secondary-dark'
-                            : 'border-surface-3 text-text-primary hover:bg-surface-1'
+                            ? 'border-primary bg-primary-muted text-primary'
+                            : 'border-border-strong text-text-primary hover:bg-surface-1'
                     }`}
                 >
                     {locStatus === 'locating' ? <Loader2 size={20} className="animate-spin" />
@@ -184,7 +184,7 @@ const Onboarding = () => {
                 <button
                     type="submit"
                     disabled={busy}
-                    className="mt-8 w-full h-14 rounded-xl bg-secondary-dark text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-40"
+                    className="mt-8 w-full h-14 rounded-lg bg-primary text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
                     {busy ? <Loader2 size={22} className="mx-auto animate-spin" /> : (t.onbContinue || 'Continue')}
                 </button>

@@ -1584,5 +1584,13 @@
   "pwdLoggingIn": "লগইন হচ্ছে…",
   "pwdOr": "অথবা",
   "pwdErrMissing": "ইমেল বা মোবাইল নম্বর এবং পাসওয়ার্ড দিন।",
-  "pwdForgot": "পাসওয়ার্ড ভুলে গেছেন?"
+  "pwdForgot": "পাসওয়ার্ড ভুলে গেছেন?",
+  "navSearch": "খুঁজুন",
+  "navPost": "পোস্ট",
+  "navMyPosts": "আমার পোস্ট",
+  "navMenu": "মেনু",
+  "notFoundTitle": "পেজটি পাওয়া যায়নি",
+  "notFoundText": "লিংকটি পুরনো বা ভুল হতে পারে।",
+  "backHome": "হোমে যান",
+  "footerMoreLegal": "অন্যান্য নীতি"
 }

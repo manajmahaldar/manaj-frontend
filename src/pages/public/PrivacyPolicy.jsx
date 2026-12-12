@@ -87,20 +87,17 @@ const PrivacyPolicy = () => {
     );
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-surface-1 min-h-screen pb-20">
             {/* Hero Banner */}
-            <div className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white py-16 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="bg-white text-text-primary border-b border-border pt-10 pb-8 md:pt-14 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-3xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="space-y-3 text-center md:text-left">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-xs font-bold uppercase tracking-wider border border-blue-400/30">
-                            <ShieldCheck size={14} /> {t.privacy?.heroBadge || 'DPDP Act 2023 Compliant'}
-                        </div>
-                        <h1 className="text-3xl md:text-5xl font-black tracking-tight">{t.privacy?.title || 'Privacy Policy'}</h1>
+                        <h1 className="text-[1.75rem] md:text-4xl font-bold leading-tight">{t.privacy?.title || 'Privacy Policy'}</h1>
                         <p className="text-blue-200 text-sm font-medium">{t.privacy?.version || 'Version 2.1.0 • Effective Date: January 1, 2026'}</p>
                     </div>
                     <button 
                         onClick={() => window.print()}
-                        className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-sm transition-all border border-white/20"
+                        className="flex items-center gap-2 px-5 py-3 bg-white hover:bg-surface-1 text-text-primary rounded-lg font-semibold text-sm transition-colors border border-border-strong"
                     >
                         <Printer size={16} /> {t.privacy?.printPolicy || 'Print Policy'}
                     </button>
@@ -108,7 +105,7 @@ const PrivacyPolicy = () => {
             </div>
 
             {/* Container */}
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
                 {/* Search Bar */}
                 <div className="relative mb-8">
                     <Search className="absolute left-4 top-3.5 text-gray-400" size={18} />
@@ -117,15 +114,15 @@ const PrivacyPolicy = () => {
                         placeholder={t.privacy?.searchPlaceholder || 'Search privacy terms (e.g. consent, retention, rights, Aadhaar)...'}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 bg-white rounded-2xl border border-gray-200 shadow-sm focus:outline-none focus:border-blue-500 text-sm"
+                        className="w-full pl-12 pr-4 py-3 bg-white rounded-2xl border border-gray-200 focus:outline-none focus:border-blue-500 text-sm"
                     />
                 </div>
 
                 {/* Policy Sections */}
                 <div className="space-y-6">
                     {filteredSections.map(sec => (
-                        <div key={sec.id} className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-sm space-y-3">
-                            <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
+                        <div key={sec.id} className="bg-white p-6 sm:p-8 rounded-xl border border-gray-100 space-y-3">
+                            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                 <FileText className="text-blue-600 flex-shrink-0" size={20} />
                                 {sec.title}
                             </h2>
@@ -139,7 +136,7 @@ const PrivacyPolicy = () => {
                 {/* Footer Note */}
                 <div className="mt-12 bg-blue-50 p-6 rounded-2xl border border-blue-100 flex items-center justify-between gap-4 text-xs font-bold text-blue-900">
                     <span>{t.privacy?.footerQuestion || 'Have questions regarding your personal data processing?'}</span>
-                    <a href="/grievance" className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all whitespace-nowrap">
+                    <a href="/grievance" className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors whitespace-nowrap">
                         {t.privacy?.contactButton || 'Contact Grievance Officer'}
                     </a>
                 </div>

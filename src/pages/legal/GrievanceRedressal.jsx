@@ -35,25 +35,22 @@ const GrievanceRedressal = () => {
     };
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-20">
-            <div className="bg-gradient-to-r from-purple-900 to-indigo-900 text-white py-16 px-4 sm:px-6 lg:px-8">
-                    <div className="max-w-5xl mx-auto space-y-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider border border-purple-400/30">
-                        <ShieldCheck size={14} /> Statutory Redressal Mechanism
-                    </div>
-                    <h1 className="text-3xl md:text-5xl font-black tracking-tight">{t.grievance?.title || 'Grievance Redressal Officer'}</h1>
+        <div className="bg-surface-1 min-h-screen pb-20">
+            <div className="bg-white text-text-primary border-b border-border pt-10 pb-8 md:pt-14 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-3xl mx-auto space-y-3">
+                    <h1 className="text-[1.75rem] md:text-4xl font-bold leading-tight">{t.grievance?.title || 'Grievance Redressal Officer'}</h1>
                     <p className="text-purple-200 text-sm font-medium">{t.grievance?.subtitle || 'DPDP Act 2023 & Information Technology Act 2000 Grievance Desk'}</p>
                 </div>
             </div>
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Officer Information Card */}
-                <div className="p-8 bg-white rounded-3xl border border-gray-100 shadow-sm space-y-6 lg:col-span-1 h-fit">
-                    <h2 className="text-xl font-black text-gray-900">{t.grievance?.officerTitle || 'Designated Grievance Officer'}</h2>
+                <div className="p-8 bg-white rounded-xl border border-gray-100 space-y-6 lg:col-span-1 h-fit">
+                    <h2 className="text-xl font-bold text-gray-900">{t.grievance?.officerTitle || 'Designated Grievance Officer'}</h2>
                     
                     <div className="space-y-4 text-xs font-medium text-gray-600">
                         <div>
-                            <span className="font-extrabold text-gray-900 block text-sm">{t.grievance?.officerName || 'Grievance Redressal Desk'}</span>
+                            <span className="font-semibold text-gray-900 block text-sm">{t.grievance?.officerName || 'Grievance Redressal Desk'}</span>
                             <p className="text-gray-400">{t.grievance?.officerRole || 'MatsyaLink Data Protection Officer'}</p>
                         </div>
 
@@ -84,20 +81,20 @@ const GrievanceRedressal = () => {
                 </div>
 
                 {/* Complaint Submission Form */}
-                <div className="p-8 bg-white rounded-3xl border border-gray-100 shadow-sm lg:col-span-2">
+                <div className="p-8 bg-white rounded-xl border border-gray-100 lg:col-span-2">
                     {ticketId ? (
                         <div className="text-center py-12 space-y-4">
-                            <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto text-2xl font-black">
+                            <div className="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
                                 <FileCheck size={32} />
                             </div>
-                            <h3 className="font-black text-gray-900 text-2xl">{t.grievance?.registeredTitle || 'Grievance Ticket Registered'}</h3>
+                            <h3 className="font-bold text-gray-900 text-2xl">{t.grievance?.registeredTitle || 'Grievance Ticket Registered'}</h3>
                             <p className="text-sm text-gray-500 max-w-md mx-auto">
-                                {t.grievance?.registeredDesc || 'Your reference ID is '}<strong className="text-gray-900 font-extrabold">{ticketId}</strong>{t.grievance?.registeredSuffix || '. Our Grievance Officer will review your complaint and respond within 72 hours.'}
+                                {t.grievance?.registeredDesc || 'Your reference ID is '}<strong className="text-gray-900 font-semibold">{ticketId}</strong>{t.grievance?.registeredSuffix || '. Our Grievance Officer will review your complaint and respond within 72 hours.'}
                             </p>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-6">
-                            <h2 className="text-xl font-black text-gray-900">{t.grievance?.formTitle || 'File a Formal Grievance Complaint'}</h2>
+                            <h2 className="text-xl font-bold text-gray-900">{t.grievance?.formTitle || 'File a Formal Grievance Complaint'}</h2>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
@@ -163,7 +160,7 @@ const GrievanceRedressal = () => {
                             <button 
                                 type="submit"
                                 disabled={submitting}
-                                className="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20"
+                                className="w-full py-4 bg-primary hover:bg-primary-dark text-white font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2"
                             >
                                 <Send size={16} />
                                 {submitting ? (t.grievance?.submittingText || 'Submitting Ticket...') : (t.grievance?.submitButton || 'Submit Grievance Complaint')}

@@ -1,12 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
-import * as Sentry from '@sentry/react'
 import App from './App.jsx'
+import { getInitialLanguage, loadLanguage } from './context/LanguageContext'
 import './styles/global.css'
 
+// Error reporting is loaded only when it is configured, so it never weighs
+// down the first screen.
 if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({
+  import('@sentry/react').then((Sentry) => Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     integrations: [
       Sentry.browserTracingIntegration(),
@@ -16,13 +18,15 @@ if (import.meta.env.VITE_SENTRY_DSN) {
     tracePropagationTargets: ['localhost', /^https:\/\/yourserver\.io\/api/],
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
-  });
+  }));
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const lang = getInitialLanguage();
+document.documentElement.lang = lang;
+loadLanguage(lang).finally(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
       <App />
     </HelmetProvider>
   </React.StrictMode>,
-)
+))

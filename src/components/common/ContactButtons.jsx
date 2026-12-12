@@ -73,7 +73,7 @@ const ContactButtons = ({ kind, id, title, size = 'md', autoAction, onAutoDone }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [autoAction, user, location.key]);
 
-    const h = size === 'lg' ? 'h-14 text-lg' : 'h-11 text-base';
+    const h = size === 'lg' ? 'h-14 text-lg' : 'h-12 text-base';
     const stop = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
 
     return (
@@ -82,19 +82,19 @@ const ContactButtons = ({ kind, id, title, size = 'md', autoAction, onAutoDone }
                 type="button"
                 onClick={stop(() => contact('whatsapp'))}
                 disabled={!!busy}
-                className={`${h} rounded-xl bg-[#1FAF54] hover:bg-[#1a9a49] text-white font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-70`}
+                className={`${h} rounded-lg bg-whatsapp hover:bg-whatsapp-dark text-white font-semibold flex items-center justify-center gap-2 px-2 min-w-0 transition-colors disabled:opacity-70`}
             >
                 {busy === 'whatsapp' ? <Loader2 size={20} className="animate-spin" /> : <WhatsAppIcon />}
-                {t.contactWhatsApp || 'WhatsApp'}
+                <span className="truncate">{t.contactWhatsApp || 'WhatsApp'}</span>
             </button>
             <button
                 type="button"
                 onClick={stop(() => contact('call'))}
                 disabled={!!busy}
-                className={`${h} rounded-xl border-2 border-secondary-dark text-secondary-dark hover:bg-secondary-muted font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-70`}
+                className={`${h} rounded-lg border border-primary text-primary bg-white hover:bg-primary-muted font-semibold flex items-center justify-center gap-2 px-2 min-w-0 transition-colors disabled:opacity-70`}
             >
                 {busy === 'call' ? <Loader2 size={20} className="animate-spin" /> : <Phone size={20} />}
-                {t.contactCall || 'Call'}
+                <span className="truncate">{t.contactCall || 'Call'}</span>
             </button>
         </div>
     );

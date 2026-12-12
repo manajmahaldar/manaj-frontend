@@ -1,25 +1,26 @@
 import { useState, useEffect, useRef, useCallback, useContext } from 'react';
-import { SearchX } from 'lucide-react';
+import { SearchX, WifiOff } from 'lucide-react';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import api from '../../../utils/api';
 import PostCard from './PostCard';
+import { Skeleton, EmptyState, Button } from '../../../components/ui';
 
 const PAGE_SIZE = 20;
 
 export const CardSkeleton = () => (
-    <div className="bg-white rounded-2xl border border-surface-2 p-3 flex flex-col gap-3" aria-hidden="true">
-        <div className="flex gap-3">
-            <div className="w-28 h-28 rounded-xl bg-surface-2 animate-pulse shrink-0" />
+    <div className="bg-white rounded-lg border border-border p-3 flex flex-col gap-3" aria-hidden="true">
+        <div className="flex md:flex-col gap-3">
+            <Skeleton className="w-28 h-28 md:w-full md:h-auto md:aspect-[4/3] rounded-lg shrink-0" />
             <div className="flex-1 space-y-2 pt-1">
-                <div className="h-4 w-2/3 rounded bg-surface-2 animate-pulse" />
-                <div className="h-5 w-1/2 rounded bg-surface-2 animate-pulse" />
-                <div className="h-3 w-1/3 rounded bg-surface-2 animate-pulse" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-5 w-1/2" />
+                <Skeleton className="h-3 w-1/3" />
             </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-            <div className="h-11 rounded-xl bg-surface-2 animate-pulse" />
-            <div className="h-11 rounded-xl bg-surface-2 animate-pulse" />
+            <Skeleton className="h-12 rounded-lg" />
+            <Skeleton className="h-12 rounded-lg" />
         </div>
     </div>
 );
@@ -85,7 +86,7 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
 
     return (
         <div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 md:gap-4">
                 {firstLoad
                     ? Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)
                     : items.map((item) => <PostCard key={item._id} item={item} />)}
@@ -93,21 +94,15 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
             </div>
 
             {!loading && !error && items.length === 0 && (
-                <div className="py-16 flex flex-col items-center text-center gap-3">
-                    <SearchX size={40} className="text-text-disabled" />
-                    <p className="text-base text-text-secondary">{t.feedEmpty || 'No posts here yet.'}</p>
-                    {emptyAction}
-                </div>
+                <EmptyState icon={SearchX} title={t.feedEmpty || 'No posts here yet.'} action={emptyAction} />
             )}
 
             {error && (
-                <div className="py-10 flex flex-col items-center gap-3">
-                    <p className="text-text-secondary">{t.feedError || 'Could not load posts.'}</p>
-                    <button type="button" onClick={() => load(page === 1 && items.length === 0 ? 1 : page + 1)}
-                        className="h-11 px-6 rounded-xl border border-surface-3 font-semibold">
-                        {t.tryAgain || 'Try again'}
-                    </button>
-                </div>
+                <EmptyState
+                    icon={WifiOff}
+                    title={t.feedError || 'Could not load posts.'}
+                    action={<Button variant="secondary" onClick={() => load(page === 1 && items.length === 0 ? 1 : page + 1)}>{t.tryAgain || 'Try again'}</Button>}
+                />
             )}
 
             <div ref={sentinel} className="h-px" />

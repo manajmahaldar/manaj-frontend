@@ -43,22 +43,23 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
     const href = postPath(item.kind, item._id);
 
     return (
-        <article className="bg-white rounded-2xl border border-surface-2 p-3 flex flex-col gap-3">
-            <Link to={href} className="flex gap-3 min-w-0">
-                <Cover src={item.cover} category={item.category} alt={title} className="w-28 h-28 shrink-0 rounded-xl" />
+        <article className="h-full bg-white rounded-lg border border-border p-3 flex flex-col gap-3 transition-colors duration-150 hover:border-border-strong">
+            {/* Phones: photo beside the text. Wider screens: photo on top. */}
+            <Link to={href} className="flex md:flex-col gap-3 min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <Cover src={item.cover} category={item.category} alt={title} className="w-28 h-28 md:w-full md:h-auto md:aspect-[4/3] shrink-0 rounded-lg" />
                 <div className="min-w-0 flex-1 flex flex-col">
                     {item.kind === 'buy' && (
-                        <span className="self-start mb-1 px-2 py-0.5 rounded-md bg-primary-muted text-primary text-xs font-semibold">
+                        <span className="self-start mb-1 px-2 py-0.5 rounded-md bg-accent-muted text-accent text-xs font-semibold">
                             {t.wantsToBuy || 'Wants to buy'}
                         </span>
                     )}
                     <h3 className="text-base font-semibold text-text-primary truncate">{title}</h3>
-                    <p className="mt-0.5 text-lg font-bold text-secondary-dark leading-snug">
+                    <p className="mt-0.5 text-lg font-bold text-text-primary leading-snug">
                         {formatPrice(t, language, item.price, item.priceUnit)}
                     </p>
                     {qty && <p className="text-sm text-text-secondary">{qty}</p>}
-                    <p className="mt-auto pt-1 flex items-center gap-1 text-xs text-text-tertiary min-w-0">
-                        <MapPin size={13} className="shrink-0" />
+                    <p className="mt-auto pt-1 flex items-center gap-1 text-sm text-text-tertiary min-w-0">
+                        <MapPin size={14} strokeWidth={1.75} className="shrink-0" />
                         <span className="truncate">{place}</span>
                         <span className="shrink-0">· {timeAgo(language, item.createdAt)}</span>
                     </p>
@@ -72,25 +73,27 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
                 </p>
             )}
 
+            <div className="mt-auto">
             {isOwner ? (
                 <div className="grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => onEdit?.(item)}
-                        className="h-11 rounded-xl border border-surface-3 text-text-primary font-semibold flex items-center justify-center gap-2 hover:bg-surface-1">
-                        <Edit2 size={18} /> {t.edit || 'Edit'}
+                        className="h-12 rounded-lg border border-border-strong text-text-primary font-semibold flex items-center justify-center gap-2 hover:bg-surface-1">
+                        <Edit2 size={18} strokeWidth={1.75} /> {t.edit || 'Edit'}
                     </button>
                     <button type="button" onClick={() => onDelete?.(item._id)}
-                        className="h-11 rounded-xl border border-surface-3 text-error font-semibold flex items-center justify-center gap-2 hover:bg-error/5">
-                        <Trash2 size={18} /> {t.delete || 'Delete'}
+                        className="h-12 rounded-lg border border-border-strong text-error font-semibold flex items-center justify-center gap-2 hover:bg-error-muted">
+                        <Trash2 size={18} strokeWidth={1.75} /> {t.delete || 'Delete'}
                     </button>
                 </div>
             ) : onOrder ? (
                 <button type="button" onClick={() => onOrder(item)}
-                    className="h-11 rounded-xl bg-secondary-dark text-white font-semibold flex items-center justify-center gap-2">
+                    className="w-full h-12 rounded-lg bg-primary text-white font-semibold flex items-center justify-center gap-2 hover:bg-primary-dark">
                     <ShoppingBag size={18} /> {t.orderNow || 'Order now'}
                 </button>
             ) : (
                 <ContactButtons kind={item.kind} id={item._id} title={title} />
             )}
+            </div>
         </article>
     );
 };

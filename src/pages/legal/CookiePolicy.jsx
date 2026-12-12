@@ -19,21 +19,18 @@ const CookiePolicy = () => {
     };
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-20">
-            <div className="bg-gradient-to-r from-cyan-900 to-blue-900 text-white py-16 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-5xl mx-auto space-y-3">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/20 text-cyan-300 rounded-full text-xs font-bold uppercase tracking-wider border border-cyan-400/30">
-                        <Cookie size={14} /> {t.cookiePolicy?.heroBadge || 'DPDP Cookie Compliance'}
-                    </div>
-                    <h1 className="text-3xl md:text-5xl font-black tracking-tight">{t.cookiePolicy?.title || 'Cookie Policy'}</h1>
+        <div className="bg-surface-1 min-h-screen pb-20">
+            <div className="bg-white text-text-primary border-b border-border pt-10 pb-8 md:pt-14 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-3xl mx-auto space-y-3">
+                    <h1 className="text-[1.75rem] md:text-4xl font-bold leading-tight">{t.cookiePolicy?.title || 'Cookie Policy'}</h1>
                     <p className="text-cyan-100 text-sm font-medium">{t.cookiePolicy?.subtitle || 'Learn how we use cookies and manage your preferences.'}</p>
                 </div>
             </div>
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-8">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 space-y-8">
                 {/* Preference Control Card */}
-                <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm space-y-6">
-                    <h2 className="text-xl font-black text-gray-900">Manage Cookie Preferences</h2>
+                <div className="bg-white p-8 rounded-xl border border-gray-100 space-y-6">
+                    <h2 className="text-xl font-bold text-gray-900">Manage Cookie Preferences</h2>
                     
                     <div className="space-y-4">
                         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
@@ -73,7 +70,7 @@ const CookiePolicy = () => {
 
                     <button 
                         onClick={handleSave}
-                        className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl transition-all inline-flex items-center gap-2"
+                        className="px-6 py-3 bg-primary hover:bg-primary-dark text-white font-bold text-sm rounded-xl transition-colors inline-flex items-center gap-2"
                     >
                         <Save size={16} /> {t.cookiePolicy?.saveButton || 'Save Preference Choices'}
                     </button>

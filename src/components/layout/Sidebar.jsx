@@ -178,10 +178,10 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
     const avatarInitial = user.name ? user.name.charAt(0).toUpperCase() : '?';
 
     return (
-        <aside className={`fixed inset-y-0 left-0 bg-white border-r border-border w-64 transform transition-transform duration-300 z-50 lg:relative lg:translate-x-0 flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed inset-y-0 left-0 bg-white border-r border-border w-64 transform transition-transform duration-200 z-[60] lg:z-auto lg:relative lg:translate-x-0 flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
 
             {/* Sidebar Header */}
-            <div className="flex items-center gap-2.5 px-5 h-16 border-b border-border flex-shrink-0">
+            <div className="lg:hidden flex items-center gap-2.5 px-5 h-14 border-b border-border flex-shrink-0">
                 <img src={logoImg} alt="MatsyaLink" className="h-7 w-auto object-contain" />
                 <span className="text-sm font-bold text-text-primary tracking-tight">MatsyaLink</span>
             </div>
@@ -194,9 +194,9 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
                         onOpenAIAgent?.();
                         toggleSidebar?.();
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm shadow-md shadow-emerald-500/20 hover:from-emerald-700 hover:to-teal-700 active:scale-98 transition-all mb-2"
+                    className="w-full flex items-center gap-3 px-3 h-11 rounded-lg border border-border text-text-primary font-semibold text-sm hover:bg-surface-1 transition-colors mb-2"
                 >
-                    <Sparkles size={18} className="animate-pulse text-amber-300" />
+                    <Sparkles size={18} strokeWidth={1.75} className="text-primary" />
                     <span>{t.aiAgentTitle || 'Create with AI'}</span>
                 </button>
 

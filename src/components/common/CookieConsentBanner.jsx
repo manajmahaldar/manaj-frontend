@@ -37,48 +37,39 @@ const CookieConsentBanner = () => {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed inset-0 z-50 pointer-events-none">
-            {/* Overlay */}
-            <div className="hidden md:block absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setIsVisible(false)} style={{ pointerEvents: 'auto' }}></div>
-
-            {/* Banner Container */}
-            <div className={`fixed ${aboveContactBar ? 'bottom-[100px]' : 'bottom-[74px]'} left-3 right-3 md:absolute md:bottom-1/2 md:left-1/2 md:right-auto md:transform md:-translate-x-1/2 md:translate-y-1/2 md:w-auto md:max-w-md pointer-events-auto z-50`}>
-                <div className="bg-gray-900/95 backdrop-blur-md text-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-2xl border border-gray-800 space-y-3.5 animate-in slide-in-from-bottom-5">
-                    {/* Close button for mobile */}
+        <div
+            role="dialog"
+            aria-label={t.cookiePolicy?.bannerTitle || 'Cookies'}
+            className={`fixed z-50 left-3 right-3 ${aboveContactBar ? 'bottom-[100px]' : 'bottom-[76px]'} md:left-auto md:right-6 md:bottom-6 md:w-[400px]`}
+        >
+            <div className="relative bg-white rounded-xl border border-border shadow-lg p-4 space-y-3">
+                <button
+                    onClick={() => setIsVisible(false)}
+                    className="absolute top-2 right-2 w-10 h-10 rounded-full flex items-center justify-center text-text-tertiary hover:bg-surface-1"
+                    aria-label="Close"
+                >
+                    <X size={18} strokeWidth={1.75} />
+                </button>
+                <div className="flex items-start gap-3 pr-8">
+                    <Cookie size={22} strokeWidth={1.75} className="text-primary shrink-0 mt-0.5" />
+                    <p className="text-sm text-text-secondary">
+                        {t.cookiePolicy?.bannerDescStart || 'We use essential cookies to maintain secure sessions.'}{' '}
+                        <Link to="/cookie-policy" className="text-primary underline font-semibold">{t.cookiePolicy?.title || 'Cookie Policy'}</Link>
+                    </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
                     <button
-                        onClick={() => setIsVisible(false)}
-                        className="md:hidden absolute top-3.5 right-3.5 p-1 hover:bg-gray-800 rounded-lg transition-all"
-                        aria-label="Close"
+                        onClick={handleRejectNonEssential}
+                        className="h-11 px-3 rounded-lg border border-border-strong text-text-primary font-semibold text-sm hover:bg-surface-1 truncate"
                     >
-                        <X size={18} className="text-gray-400" />
+                        {t.cookiePolicy?.essentialOnly || 'Essential Only'}
                     </button>
-
-                    <div className="flex items-start gap-3 pr-5 md:pr-0">
-                        <div className="p-2 bg-blue-500/20 text-blue-400 rounded-xl flex-shrink-0">
-                            <Cookie size={22} />
-                        </div>
-                        <div className="space-y-1 min-w-0">
-                            <h4 className="font-bold text-sm md:text-base">{t.cookiePolicy?.bannerTitle || 'Digital Personal Data Protection Notice'}</h4>
-                            <p className="text-xs md:text-sm text-gray-300 leading-relaxed">
-                                {t.cookiePolicy?.bannerDescStart || 'We use essential cookies to maintain secure sessions.'} {t.cookiePolicy?.bannerDescEnd || 'You can control optional analytics cookies under our'} <Link to="/cookie-policy" className="text-blue-400 underline font-semibold hover:text-blue-300">{t.cookiePolicy?.title || 'Cookie Policy'}</Link>.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-row gap-2 pt-1">
-                        <button 
-                            onClick={handleRejectNonEssential}
-                            className="flex-1 py-2.5 px-3 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold text-xs md:text-sm rounded-xl transition-all active:scale-95 text-center truncate"
-                        >
-                            {t.cookiePolicy?.essentialOnly || 'Essential Only'}
-                        </button>
-                        <button 
-                            onClick={handleAcceptAll}
-                            className="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs md:text-sm rounded-xl transition-all active:scale-95 text-center truncate"
-                        >
-                            {t.cookiePolicy?.acceptAll || 'Accept All'}
-                        </button>
-                    </div>
+                    <button
+                        onClick={handleAcceptAll}
+                        className="h-11 px-3 rounded-lg bg-primary text-white font-semibold text-sm hover:bg-primary-dark truncate"
+                    >
+                        {t.cookiePolicy?.acceptAll || 'Accept All'}
+                    </button>
                 </div>
             </div>
         </div>

@@ -133,7 +133,7 @@ const Profile = () => {
             <div className="lg:hidden">
                 <button
                     onClick={async () => { await logout(); navigate('/login'); }}
-                    className="btn btn-danger-ghost w-full py-3 gap-2"
+                    className="btn btn-danger w-full gap-2 !bg-white !text-error border !border-border-strong"
                 >
                     <LogOut size={18} />
                     {t.logout || 'Logout'}
@@ -237,7 +237,7 @@ const Profile = () => {
                         {/* ── Rejected listings — shown first with clear notice ── */}
                         {myListings.filter(l => l.status === 'rejected').length > 0 && (
                             <div className="space-y-4">
-                                <div className="flex items-center gap-3 px-5 py-4 bg-red-50 border border-red-200 rounded-2xl">
+                                <div className="flex items-center gap-3 px-5 py-4 bg-red-50 border border-red-200 rounded-xl">
                                     <AlertCircle size={22} className="text-red-500 shrink-0" />
                                     <div>
                                         <p className="font-black text-red-900 text-base">Some listings were rejected by admin</p>
@@ -248,7 +248,7 @@ const Profile = () => {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                                     {myListings.filter(l => l.status === 'rejected').map(item => (
-                                        <div key={item._id} className="ring-2 ring-red-300 rounded-2xl">
+                                        <div key={item._id} className="ring-2 ring-red-300 rounded-xl">
                                             <ListingCard 
                                                 item={item} 
                                                 isOwner={true} 
@@ -392,7 +392,7 @@ const Profile = () => {
                         {/* ── Rejected buying posts — shown first with clear notice ── */}
                         {myPosts.filter(p => p.status === 'rejected').length > 0 && (
                             <div className="space-y-4">
-                                <div className="flex items-center gap-3 px-5 py-4 bg-red-50 border border-red-200 rounded-2xl">
+                                <div className="flex items-center gap-3 px-5 py-4 bg-red-50 border border-red-200 rounded-xl">
                                     <AlertCircle size={22} className="text-red-500 shrink-0" />
                                     <div>
                                         <p className="font-black text-red-900 text-base">Some buying posts were rejected by admin</p>
@@ -403,7 +403,7 @@ const Profile = () => {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     {myPosts.filter(p => p.status === 'rejected').map(post => (
-                                        <div key={post._id} className="ring-2 ring-red-300 rounded-2xl">
+                                        <div key={post._id} className="ring-2 ring-red-300 rounded-xl">
                                             <BuyingPostCard 
                                                 post={post} 
                                                 isOwner={true} 
@@ -452,28 +452,28 @@ const Profile = () => {
                 <Route path="/saved" element={<SavedView />} />
                 <Route path="/settings" element={
                     <div className="max-w-4xl mx-auto space-y-6">
-                        <section className="card p-6 md:p-8 space-y-8">
-                            <div className="flex justify-between items-center">
-                                <h2 className="text-2xl font-bold text-text-primary">{t.profileSettings}</h2>
+                        <section className="card p-5 md:p-8 space-y-6">
+                            <div className="flex justify-between items-center gap-3">
+                                <h2 className="text-xl md:text-2xl font-bold text-text-primary">{t.profileSettings}</h2>
                                 <button 
                                     onClick={() => setIsEditProfileModalOpen(true)}
-                                    className="btn btn-ghost border border-border btn-sm gap-1.5"
+                                    className="h-10 px-3 shrink-0 rounded-lg border border-border-strong text-sm font-semibold text-text-primary inline-flex items-center gap-1.5 hover:bg-surface-1"
                                 >
-                                    <Settings size={16} />
-                                    {t.editProfile}
+                                    <Settings size={16} strokeWidth={1.75} />
+                                    <span className="whitespace-nowrap">{t.edit || t.editProfile}</span>
                                 </button>
                             </div>
                             
                             <div className="flex flex-col sm:flex-row items-center gap-6">
                                 <div className="relative">
-                                    <div className="w-28 h-28 rounded-full border-4 border-surface-1 shadow-sm overflow-hidden bg-surface-2 flex items-center justify-center">
+                                    <div className="w-24 h-24 rounded-full overflow-hidden bg-surface-1 flex items-center justify-center">
                                         {user.profilePicture ? (
                                             <OptimizedImage src={user.profilePicture} alt={user.name} className="w-full h-full object-cover" />
                                         ) : (
                                             <User size={48} className="text-text-tertiary" />
                                         )}
                                         {isUploading && (
-                                            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
+                                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                                                 <Loader2 className="text-white animate-spin" size={24} />
                                             </div>
                                         )}
@@ -485,43 +485,25 @@ const Profile = () => {
                                 </div>
                                 
                                 <div className="text-center sm:text-left space-y-2">
-                                    <h2 className="text-2xl font-extrabold text-text-primary tracking-tight">{user.name}</h2>
-                                    <div className="flex flex-wrap justify-center sm:justify-start gap-2">
-                                        <span className="badge badge-primary uppercase">
-                                            {user.role === 'user' ? t.roleUser : user.role === 'farmer' ? t.farmer : user.role === 'seller' ? t.seller : user.role === 'hatchery' ? t.hatchery : t.trader}
-                                        </span>
-                                        {user.accountStatus === 'active' ? (
-                                            <span className="badge badge-success uppercase flex items-center gap-1">
-                                                <BadgeCheck size={14} />
-                                                Approved Account
-                                            </span>
-                                        ) : (
-                                            <Link to="/verification" className="badge badge-warning uppercase flex items-center gap-1 hover:opacity-80">
-                                                <Clock size={14} />
-                                                Pending Admin Approval
-                                            </Link>
-                                        )}
-                                        {user.verifiedStatus && (
-                                            <span className="badge badge-success uppercase flex items-center gap-1">
-                                                <ShieldCheck size={14} />
-                                                Verified
-                                            </span>
-                                        )}
-                                    </div>
+                                    <h2 className="text-2xl font-bold text-text-primary">{user.name}</h2>
+                                    <p className="text-base text-text-secondary flex items-center justify-center sm:justify-start gap-1.5">
+                                        {user.role === 'user' ? t.roleUser : user.role === 'farmer' ? t.farmer : user.role === 'seller' ? t.seller : user.role === 'hatchery' ? t.hatchery : t.trader}
+                                        {user.verifiedStatus && <BadgeCheck size={18} strokeWidth={1.75} className="text-primary" aria-label="Verified" />}
+                                    </p>
                                 </div>
                             </div>
-                            
+
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border">
                                 {[
                                     { icon: <Phone size={20} />, label: t.mobileNumberLabel, val: formatDigit(user.phone) },
                                     { icon: <MapPin size={20} />, label: t.locationLabel, val: `${t.policeStations?.[user.policeStation] || user.policeStation ? (t.policeStations?.[user.policeStation] || user.policeStation) + ', ' : ''}${t.districts?.[user.localDistrict] || user.localDistrict ? (t.districts?.[user.localDistrict] || user.localDistrict) + ', ' : ''}${t.districts?.[user.district] || user.district}` },
                                 ].map((item, i) => (
-                                    <div key={i} className="p-4 bg-surface-1 rounded-lg border border-border flex items-center gap-4">
-                                        <div className="p-2.5 bg-white rounded-md text-primary shadow-xs">
+                                    <div key={i} className="py-1 flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-full bg-primary-muted text-primary flex items-center justify-center shrink-0">
                                             {item.icon}
                                         </div>
                                         <div>
-                                            <p className="text-2xs font-semibold uppercase text-text-tertiary">{item.label}</p>
+                                            <p className="text-sm text-text-tertiary">{item.label}</p>
                                             <p className="text-base font-bold text-text-primary">{item.val}</p>
                                         </div>
                                     </div>

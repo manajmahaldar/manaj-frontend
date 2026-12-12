@@ -1,19 +1,32 @@
 import { createContext, useContext, useState, useMemo, useCallback } from 'react';
 
-import bn from '../locales/bn.json';
-import en from '../locales/en.json';
-import hi from '../locales/hi.json';
-import or from '../locales/or.json';
+// Each language is its own small file, loaded only when it is used.
+// main.jsx loads the saved language before the first render, so `t` is
+// always ready and synchronous for components.
+const LOADERS = import.meta.glob('../locales/*.json', { import: 'default' });
+const ALL_TRANSLATIONS = {};
+const SUPPORTED = ['bn', 'en', 'hi', 'or'];
 
-// All translations pre-loaded — static imports, no dynamic/async, no stale cache
-const ALL_TRANSLATIONS = { bn, en, hi, or };
+export const getInitialLanguage = () => {
+    const saved = localStorage.getItem('language');
+    return SUPPORTED.includes(saved) ? saved : 'bn';
+};
+
+export const loadLanguage = async (code) => {
+    const lang = SUPPORTED.includes(code) ? code : 'bn';
+    if (!ALL_TRANSLATIONS[lang]) {
+        ALL_TRANSLATIONS[lang] = await LOADERS[`../locales/${lang}.json`]();
+    }
+    return ALL_TRANSLATIONS[lang];
+};
 
 export const LanguageContext = createContext();
 
 export const LanguageProvider = ({ children }) => {
-    const [language, setLanguage] = useState(localStorage.getItem('language') || 'bn');
+    const [language, setLanguage] = useState(getInitialLanguage);
 
-    const changeLanguage = useCallback((newLang) => {
+    const changeLanguage = useCallback(async (newLang) => {
+        await loadLanguage(newLang);
         setLanguage(newLang);
         localStorage.setItem('language', newLang);
         document.documentElement.lang = newLang;
@@ -26,7 +39,7 @@ export const LanguageProvider = ({ children }) => {
 
     // Always returns the correct language's translations — instant, no async needed
     const t = useMemo(() => {
-        return ALL_TRANSLATIONS[language] || ALL_TRANSLATIONS['bn'] || {};
+        return ALL_TRANSLATIONS[language] || {};
     }, [language]);
 
     const formatDigit = useCallback((num) => {

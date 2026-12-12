@@ -1591,5 +1591,13 @@
   "pwdLoggingIn": "ଲଗଇନ୍ ହେଉଛି…",
   "pwdOr": "କିମ୍ବା",
   "pwdErrMissing": "ଇମେଲ୍ କିମ୍ବା ମୋବାଇଲ୍ ନମ୍ବର ଓ ପାସୱାର୍ଡ ଦିଅନ୍ତୁ।",
-  "pwdForgot": "ପାସୱାର୍ଡ ଭୁଲିଗଲେ?"
+  "pwdForgot": "ପାସୱାର୍ଡ ଭୁଲିଗଲେ?",
+  "navSearch": "ଖୋଜନ୍ତୁ",
+  "navPost": "ପୋଷ୍ଟ",
+  "navMyPosts": "ମୋ ପୋଷ୍ଟ",
+  "navMenu": "ମେନୁ",
+  "notFoundTitle": "ପୃଷ୍ଠା ମିଳିଲା ନାହିଁ",
+  "notFoundText": "ଲିଙ୍କଟି ପୁରୁଣା କିମ୍ବା ଭୁଲ ହୋଇପାରେ।",
+  "backHome": "ହୋମକୁ ଯାଆନ୍ତୁ",
+  "footerMoreLegal": "ଅନ୍ୟ ନୀତି"
 }
