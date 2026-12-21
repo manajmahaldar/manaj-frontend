@@ -1240,5 +1240,13 @@
   "previous": "Previous",
   "next": "Next",
   "tabForSale": "For sale",
-  "detailsHeading": "Details"
+  "detailsHeading": "Details",
+  "postContact": "Contact",
+  "postCallNumber": "Call number",
+  "postWhatsappSame": "WhatsApp number is the same",
+  "postWhatsappNumber": "WhatsApp number",
+  "postErrMobile": "Enter a valid 10-digit mobile number.",
+  "postOnHold": "On hold",
+  "postInactive": "Inactive",
+  "postHiddenNote": "Buyers cannot see this post right now."
 }

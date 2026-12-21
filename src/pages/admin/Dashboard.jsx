@@ -15,6 +15,8 @@ import { PageLoaderSkeleton } from '../../components/common/Skeletons';
 const AdminOverview  = lazy(() => import('./AdminOverview'));
 const AdminUsers     = lazy(() => import('./AdminUsers'));
 const AdminPosts     = lazy(() => import('./AdminPosts'));
+const AdminPostDetail = lazy(() => import('./AdminPostDetail'));
+const AdminUserDetail = lazy(() => import('./AdminUserDetail'));
 const MediaManager   = lazy(() => import('./MediaManager'));
 const UserManagement = lazy(() => import('./UserManagement'));
 const AdminAnalytics = lazy(() => import('./AdminAnalytics'));
@@ -56,7 +58,7 @@ const AdminDashboard = () => {
 
     // The new Overview / Users / Posts screens load their own data; the older
     // review screens below need this bundle, fetched the first time one opens.
-    const onNewScreen = /^\/admin\/dashboard\/?(users|posts)?\/?$/.test(location.pathname);
+    const onNewScreen = /^\/admin\/dashboard\/?((users|posts)(\/.*)?)?$/.test(location.pathname);
     const [legacyLoaded, setLegacyLoaded] = useState(false);
     useEffect(() => {
         if (onNewScreen || legacyLoaded) return;
@@ -931,7 +933,9 @@ const AdminDashboard = () => {
             <Routes>
                 <Route path="/" element={<AdminOverview />} />
                 <Route path="/users" element={<AdminUsers />} />
+                <Route path="/users/:id" element={<AdminUserDetail />} />
                 <Route path="/posts" element={<AdminPosts />} />
+                <Route path="/posts/:kind/:id" element={<AdminPostDetail />} />
                 <Route path="/farmers" element={<UserManagement forcedRole="farmer" title="Farmers Management" description="Dedicated view for managing and inspecting registered farmers." />} />
                 <Route path="/sellers" element={<UserManagement forcedRole="seller" title="Sellers Management" description="Dedicated view for managing registered equipment & input sellers." />} />
                 <Route path="/traders" element={<UserManagement forcedRole="trader" title="Traders Management" description="Dedicated view for managing fish traders and wholesale buyers." />} />

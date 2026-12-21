@@ -1683,5 +1683,13 @@
   "previous": "আগের",
   "next": "পরের",
   "tabForSale": "বিক্রি হচ্ছে",
-  "detailsHeading": "বিবরণ"
+  "detailsHeading": "বিবরণ",
+  "postContact": "যোগাযোগ",
+  "postCallNumber": "কল করার নম্বর",
+  "postWhatsappSame": "WhatsApp নম্বর একই",
+  "postWhatsappNumber": "WhatsApp নম্বর",
+  "postErrMobile": "সঠিক ১০ সংখ্যার মোবাইল নম্বর লিখুন।",
+  "postOnHold": "আপাতত বন্ধ",
+  "postInactive": "নিষ্ক্রিয়",
+  "postHiddenNote": "ক্রেতারা এখন এই পোস্ট দেখতে পাচ্ছেন না।"
 }

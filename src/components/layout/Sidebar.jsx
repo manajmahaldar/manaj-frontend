@@ -146,7 +146,8 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
                 </button>
 
                 {filteredItems.map((item, i) => {
-                    const isActive = location.pathname === item.path;
+                    const isActive = location.pathname === item.path
+                        || (/\/(users|posts)$/.test(item.path) && item.roles.includes('admin') && location.pathname.startsWith(`${item.path}/`));
                     const moreHeading = item.more && !filteredItems[i - 1]?.more;
                     return (
                         <div key={`${item.name}-${item.path}`}>

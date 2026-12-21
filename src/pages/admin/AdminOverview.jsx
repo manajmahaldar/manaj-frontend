@@ -145,7 +145,7 @@ const AdminOverview = () => {
                     )}
                     <div className="mt-4 pt-3 border-t border-border text-sm text-text-secondary">
                         All time: {nf.format(data.taps.all.whatsapp)} WhatsApp · {nf.format(data.taps.all.call)} calls
-                        {data.users.suspended > 0 && <> · {nf.format(data.users.suspended)} suspended users</>}
+                        {data.users.suspended > 0 && <> · {nf.format(data.users.suspended)} inactive users</>}
                     </div>
                 </Card>
             </div>

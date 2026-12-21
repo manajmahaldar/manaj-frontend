@@ -1600,5 +1600,13 @@
   "notFoundTitle": "पेज नहीं मिला",
   "notFoundText": "लिंक पुराना या गलत हो सकता है।",
   "backHome": "होम पर जाएँ",
-  "footerMoreLegal": "अन्य नीतियाँ"
+  "footerMoreLegal": "अन्य नीतियाँ",
+  "postContact": "संपर्क",
+  "postCallNumber": "कॉल नंबर",
+  "postWhatsappSame": "WhatsApp नंबर यही है",
+  "postWhatsappNumber": "WhatsApp नंबर",
+  "postErrMobile": "सही 10 अंकों का मोबाइल नंबर लिखें।",
+  "postOnHold": "रोका गया",
+  "postInactive": "बंद",
+  "postHiddenNote": "खरीदार अभी यह पोस्ट नहीं देख सकते।"
 }

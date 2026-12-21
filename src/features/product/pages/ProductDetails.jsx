@@ -90,12 +90,13 @@ const ProductDetails = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id, type]);
 
-    // Count one view per post per visit (owners' own views are not counted)
+    // Count one view per post per visit (the owner's own and admins' views are not counted)
     useEffect(() => {
         if (!product) return;
         const owner = isSell ? product.sellerId : product.traderId;
-        if (user && String(user._id || user.id) === String(owner?._id || owner)) return;
-        const key = `viewed:${kind}:${id}`;
+        if (user && (user.role === 'admin' || String(user._id || user.id) === String(owner?._id || owner))) return;
+        // Per person, so signing in later still records who it was
+        const key = `viewed:${kind}:${id}:${user?._id || user?.id || 'guest'}`;
         try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* private mode */ }
         api.post('/feed/view', { kind, id }).catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,6 +180,13 @@ const ProductDetails = () => {
                 </div>
 
                 <div className="px-5 pt-5 md:px-0 md:pt-0 space-y-5">
+                    {product.status && product.status !== 'approved' && (
+                        <p className="px-4 py-3 rounded-xl bg-accent-muted text-accent text-base font-semibold" role="status">
+                            {product.status === 'pending' ? (t.postOnHold || 'On hold') : (t.postInactive || 'Inactive')}{product.rejectionReason ? `: ${product.rejectionReason}` : ''}
+                            <span className="block text-sm font-normal">{t.postHiddenNote || 'Buyers cannot see this post right now.'}</span>
+                        </p>
+                    )}
+
                     {/* Title + price */}
                     <div>
                         <div className="flex items-center gap-2 mb-2">

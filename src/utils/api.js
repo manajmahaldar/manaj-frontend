@@ -6,6 +6,7 @@
  * and registerRefreshFn() to register its silentRefresh callback.
  */
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 const getProductionOrLocalBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -83,6 +84,12 @@ api.interceptors.response.use(
                 // Refresh threw — log the user out
                 if (_logoutFn) _logoutFn();
             }
+        }
+
+        // Deactivated by an admin while signed in: end the session and say why
+        if (_token && error.response?.status === 403 && error.response.data?.code === 'ACCOUNT_SUSPENDED') {
+            toast.error(error.response.data.msg, { id: 'account-inactive' });
+            if (_logoutFn) _logoutFn();
         }
 
         // Hard 401 after retry failed — clear session

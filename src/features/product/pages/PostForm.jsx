@@ -9,6 +9,7 @@ import {
     CATEGORIES, DEFAULT_UNIT, CATEGORY_UNITS, unitFor, QUICK_PICKS, quickPickLabel, unitLabel, normalizeCategory
 } from '../../../utils/postOptions';
 import { compressImage } from '../../../utils/imageCompress';
+import { mobileDigits, isMobile } from '../../../utils/phone';
 import api from '../../../utils/api';
 
 const MAX_PHOTOS = 5;
@@ -29,7 +30,7 @@ const PostForm = ({ kind = 'sell' }) => {
     const { id } = useParams();
     const isEdit = Boolean(id);
     const { t, language } = useLanguage();
-    const { user } = useContext(AuthContext);
+    const { user, updateUser } = useContext(AuthContext);
     const navigate = useNavigate();
     const routerLocation = useLocation();
     const fileInput = useRef(null);
@@ -57,6 +58,12 @@ const PostForm = ({ kind = 'sell' }) => {
     const [village, setVillage] = useState(user?.policeStation || '');
     const [coords, setCoords] = useState(null);   // [lng, lat] from "Use my exact location"
     const [locating, setLocating] = useState(false);
+    // Numbers for the Call / WhatsApp buttons: those used on the last post, else the login phone
+    const usualCall = mobileDigits(user?.defaultCallNumber || user?.phone);
+    const usualWhatsapp = mobileDigits(user?.defaultWhatsappNumber) || usualCall;
+    const [callNumber, setCallNumber] = useState(usualCall);
+    const [whatsappNumber, setWhatsappNumber] = useState(usualWhatsapp === usualCall ? '' : usualWhatsapp);
+    const [sameWhatsapp, setSameWhatsapp] = useState(usualWhatsapp === usualCall);
 
     // Prefill: existing post (edit) or AI assistant data (create)
     useEffect(() => {
@@ -79,6 +86,14 @@ const PostForm = ({ kind = 'sell' }) => {
             if (when) setWhenDate(String(when).slice(0, 10));
             if (d.village) setVillage(d.village);
             if (d.location?.coordinates?.length === 2) setCoords(d.location.coordinates);
+            const call = mobileDigits(d.callNumber || d.phoneNumber);
+            // The AI assistant sends the login phone unless told otherwise: keep the usual numbers then
+            if (isMobile(call) && (isEdit || call !== mobileDigits(user?.phone))) {
+                const wa = mobileDigits(d.whatsappNumber) || call;
+                setCallNumber(call);
+                setSameWhatsapp(wa === call);
+                setWhatsappNumber(wa === call ? '' : wa);
+            }
             if (Array.isArray(d.photos)) setPhotos(d.photos.map((url) => ({ url, existing: true })));
         };
 
@@ -161,6 +176,7 @@ const PostForm = ({ kind = 'sell' }) => {
         if (isSell && !(Number(price) > 0)) e.price = t.postErrPrice || 'Enter the price.';
         if (!(Number(quantity) > 0)) e.quantity = isSell ? (t.postErrQuantitySell || 'Enter how much you have.') : (t.postErrQuantity || 'Enter how much you need.');
         if (!state || !district) e.place = t.postErrPlace || 'Choose your state and district.';
+        if (!isMobile(callNumber) || (!sameWhatsapp && !isMobile(whatsappNumber))) e.contact = t.postErrMobile || 'Enter a valid 10-digit mobile number.';
         return e;
     };
 
@@ -186,6 +202,9 @@ const PostForm = ({ kind = 'sell' }) => {
         fd.append('district', state);
         fd.append('localDistrict', district);
         fd.append('village', village.trim());
+        const contact = { callNumber, whatsappNumber: sameWhatsapp ? callNumber : whatsappNumber };
+        fd.append('callNumber', contact.callNumber);
+        fd.append('whatsappNumber', contact.whatsappNumber);
         fd.append('size', size.trim());
         if (isSell) fd.append('minOrder', minOrder);
         fd.append(isSell ? 'availableFrom' : 'neededBy', whenDate);
@@ -204,6 +223,7 @@ const PostForm = ({ kind = 'sell' }) => {
         try {
             const base = isSell ? '/listings' : '/posts';
             const res = isEdit ? await api.put(`${base}/${id}`, fd) : await api.post(base, fd);
+            updateUser((u) => ({ ...u, defaultCallNumber: contact.callNumber, defaultWhatsappNumber: contact.whatsappNumber }));
             toast.success(isEdit ? (t.postSaved || 'Saved') : (t.postLive || 'Your post is live'));
             navigate(`/product/${isSell ? 'selling' : 'buying'}/${res.data._id}`, { replace: true });
         } catch (err) {
@@ -442,6 +462,23 @@ const PostForm = ({ kind = 'sell' }) => {
                     </button>
                 </Section>
 
+                {/* Contact */}
+                <Section id="contact" label={t.postContact || 'Contact'} error={errors.contact}>
+                    <PhoneField label={t.postCallNumber || 'Call number'} value={callNumber} autoComplete="tel-national"
+                        onChange={(v) => { setCallNumber(v); clearError('contact'); }}
+                        className={`${inputBase} ${errors.contact && !isMobile(callNumber) ? 'border-error' : 'border-border-strong'}`} />
+                    <label className="mt-1 flex items-center gap-3 min-h-[52px] text-base text-text-primary cursor-pointer">
+                        <input type="checkbox" checked={sameWhatsapp} onChange={(e) => { setSameWhatsapp(e.target.checked); clearError('contact'); }}
+                            className="w-6 h-6 accent-primary shrink-0" />
+                        {t.postWhatsappSame || 'WhatsApp number is the same'}
+                    </label>
+                    {!sameWhatsapp && (
+                        <PhoneField label={t.postWhatsappNumber || 'WhatsApp number'} value={whatsappNumber}
+                            onChange={(v) => { setWhatsappNumber(v); clearError('contact'); }}
+                            className={`${inputBase} ${errors.contact && !isMobile(whatsappNumber) ? 'border-error' : 'border-border-strong'}`} />
+                    )}
+                </Section>
+
                 {/* Description */}
                 <Section id="description" label={t.postDescription || 'Details (optional)'}>
                     <textarea
@@ -478,6 +515,17 @@ const Section = ({ id, label, error, children }) => (
         {children}
         {error && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
     </section>
+);
+
+const PhoneField = ({ label, value, onChange, className, autoComplete = 'off' }) => (
+    <label className="block">
+        <span className="block mb-1 text-sm text-text-secondary">{label}</span>
+        <span className={`flex items-center ${className} !px-0 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15`}>
+            <span className="pl-4 pr-2 text-lg text-text-tertiary">+91</span>
+            <input type="tel" inputMode="numeric" autoComplete={autoComplete} value={value} onChange={(e) => onChange(mobileDigits(e.target.value))}
+                className="flex-1 min-w-0 h-full bg-transparent pr-4 text-lg font-semibold tabular-nums outline-none focus-visible:!outline-none" />
+        </span>
+    </label>
 );
 
 const UnitSelect = ({ value, onChange, t, prefix = '', className, units }) => (

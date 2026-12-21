@@ -115,7 +115,7 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
             {isOwner && item.status && item.status !== 'approved' && (
                 <p className="mx-3 mb-2 flex items-start gap-1.5 text-xs text-error">
                     <AlertCircle size={14} className="shrink-0 mt-0.5" />
-                    {item.status === 'pending' ? t.pending : `${t.rejected}${item.rejectionReason ? `: ${item.rejectionReason}` : ''}`}
+                    {item.status === 'pending' ? (t.postOnHold || 'On hold') : (t.postInactive || 'Inactive')}{item.rejectionReason ? `: ${item.rejectionReason}` : ''}
                 </p>
             )}
 

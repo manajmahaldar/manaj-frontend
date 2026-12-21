@@ -1,60 +1,57 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, PackageOpen, WifiOff, Trash2, ExternalLink, Flag } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Search, PackageOpen, WifiOff, Flag, Eye, PhoneCall, ChevronRight } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
-import { CATEGORIES, categoryLabel, cdnImage, placeholderFor, postPath, unitLabel, unitFor } from '../../utils/postOptions';
+import { CATEGORIES, categoryLabel, cdnImage, placeholderFor, unitLabel, unitFor } from '../../utils/postOptions';
 import { Button, Chip, Card, Skeleton, EmptyState, fieldClass } from '../../components/ui';
+import { Pill, POST_STATUS, StatusPill, adminPostPath, nf } from './adminUi';
 
-const nf = new Intl.NumberFormat('en-IN');
 const date = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
-/** Every post, newest first, with filters and one-tap delete. */
+/** Every post, newest first, with filters. A row opens the post's own admin page. */
 const AdminPosts = () => {
     const { t } = useLanguage();
-    const [kind, setKind] = useState('sell');
-    const [category, setCategory] = useState('');
-    const [flagged, setFlagged] = useState(false);
-    const [search, setSearch] = useState('');
-    const [query, setQuery] = useState('');
+    // Filters live in the address, so Back from a post returns to the same list
+    const [params, setParams] = useSearchParams();
+    const kind = params.get('kind') === 'buy' ? 'buy' : 'sell';
+    const category = params.get('category') || '';
+    const status = params.get('status') || '';
+    const flagged = params.get('flagged') === '1';
+    const query = params.get('q') || '';
+    const setFilter = useCallback((key, value) => setParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value); else next.delete(key);
+        return next;
+    }, { replace: true }), [setParams]);
+    const [search, setSearch] = useState(query);
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [hasMore, setHasMore] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const [deleting, setDeleting] = useState(null);
     const reqId = useRef(0);
 
-    useEffect(() => { const tm = setTimeout(() => setQuery(search.trim()), 350); return () => clearTimeout(tm); }, [search]);
+    useEffect(() => {
+        if (search.trim() === query) return undefined;
+        const tm = setTimeout(() => setFilter('q', search.trim()), 350);
+        return () => clearTimeout(tm);
+    }, [search, query, setFilter]);
 
     const load = useCallback(async (p) => {
         const id = ++reqId.current;
         setLoading(true); setError(false);
         try {
-            const { data } = await api.get('/admin/all-posts', { params: { kind, category, flagged: flagged ? 1 : undefined, search: query, page: p, limit: 20 } });
+            const { data } = await api.get('/admin/all-posts', { params: { kind, category, status: status || undefined, flagged: flagged ? 1 : undefined, search: query, page: p, limit: 20 } });
             if (id !== reqId.current) return;
             setItems((prev) => (p === 1 ? data.items : [...prev, ...data.items]));
             setTotal(data.total); setHasMore(data.hasMore); setPage(p);
         } catch { if (id === reqId.current) setError(true); }
         finally { if (id === reqId.current) setLoading(false); }
-    }, [kind, category, flagged, query]);
+    }, [kind, category, status, flagged, query]);
 
     useEffect(() => { load(1); }, [load]);
-
-    const remove = async (p) => {
-        if (!window.confirm(`Delete "${p.title}"? This cannot be undone.`)) return;
-        setDeleting(p._id);
-        try {
-            await api.delete(p.kind === 'buy' ? `/admin/posts/${p._id}` : `/admin/listings/${p._id}`);
-            setItems((prev) => prev.filter((x) => x._id !== p._id));
-            setTotal((n) => n - 1);
-            toast.success('Post deleted');
-        } catch (e) {
-            toast.error(e.response?.data?.msg || 'Could not delete the post');
-        } finally { setDeleting(null); }
-    };
 
     return (
         <div className="space-y-4">
@@ -65,7 +62,7 @@ const AdminPosts = () => {
 
             <div className="grid grid-cols-2 p-1 rounded-lg bg-white border border-border max-w-sm" role="tablist">
                 {[['sell', 'Selling'], ['buy', 'Wants to buy']].map(([v, label]) => (
-                    <button key={v} type="button" role="tab" aria-selected={kind === v} onClick={() => setKind(v)}
+                    <button key={v} type="button" role="tab" aria-selected={kind === v} onClick={() => setFilter('kind', v === 'buy' ? v : '')}
                         className={`h-10 rounded-md text-sm font-semibold transition-colors ${kind === v ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}>
                         {label}
                     </button>
@@ -79,11 +76,17 @@ const AdminPosts = () => {
             </div>
 
             <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
-                <Chip selected={!category} onClick={() => setCategory('')}>All</Chip>
-                {CATEGORIES.map(({ id, icon: Icon, label, key }) => (
-                    <Chip key={id} selected={category === id} onClick={() => setCategory(id)}><Icon size={18} strokeWidth={1.75} /> {t[key] || label}</Chip>
+                <Chip selected={!status} onClick={() => setFilter('status', '')}>Any status</Chip>
+                {Object.entries(POST_STATUS).map(([value, { label }]) => (
+                    <Chip key={value} selected={status === value} onClick={() => setFilter('status', value)}>{label}</Chip>
                 ))}
-                <Chip selected={flagged} onClick={() => setFlagged((f) => !f)}><Flag size={16} strokeWidth={1.75} /> Flagged</Chip>
+                <Chip selected={flagged} onClick={() => setFilter('flagged', flagged ? '' : '1')}><Flag size={16} strokeWidth={1.75} /> Flagged</Chip>
+            </div>
+            <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar md:mx-0 md:px-0 md:flex-wrap">
+                <Chip selected={!category} onClick={() => setFilter('category', '')}>All items</Chip>
+                {CATEGORIES.map(({ id, icon: Icon, label, key }) => (
+                    <Chip key={id} selected={category === id} onClick={() => setFilter('category', id)}><Icon size={18} strokeWidth={1.75} /> {t[key] || label}</Chip>
+                ))}
             </div>
 
             {error ? (
@@ -94,32 +97,30 @@ const AdminPosts = () => {
                 <Card padded={false} className="overflow-hidden">
                     <ul className="divide-y divide-border">
                         {items.map((p) => (
-                            <li key={p._id} className="px-3 py-3 flex items-center gap-3">
-                                <img src={p.cover ? cdnImage(p.cover, 120) : placeholderFor(p.category)} alt="" width="56" height="56"
-                                    className="w-14 h-14 rounded-lg object-cover bg-surface-1 shrink-0" loading="lazy" />
-                                <div className="min-w-0 flex-1">
-                                    <p className="flex items-center gap-2 min-w-0">
-                                        <span className="font-semibold text-text-primary truncate">{p.title}</span>
-                                        {p.isFlagged && <span className="px-1.5 py-0.5 rounded bg-error-muted text-error text-xs font-semibold shrink-0">Flagged</span>}
-                                        {p.status !== 'approved' && <span className="px-1.5 py-0.5 rounded bg-accent-muted text-accent text-xs font-semibold shrink-0">{p.status}</span>}
-                                    </p>
-                                    <p className="text-sm text-text-secondary truncate">
-                                        ₹{nf.format(p.price || 0)}{p.priceUnit ? ` / ${unitLabel(t, unitFor(p.category, p.priceUnit))}` : ''} · {categoryLabel(t, p.category)}
-                                    </p>
-                                    <p className="text-sm text-text-tertiary truncate">
-                                        {[p.owner?.name, p.district || p.state, date(p.createdAt)].filter(Boolean).join(' · ')}
-                                    </p>
-                                </div>
-                                <div className="flex gap-1 shrink-0">
-                                    <Link to={postPath(p.kind, p._id)} aria-label={`View ${p.title}`}
-                                        className="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-1">
-                                        <ExternalLink size={20} strokeWidth={1.75} />
-                                    </Link>
-                                    <button type="button" onClick={() => remove(p)} disabled={deleting === p._id} aria-label={`Delete ${p.title}`}
-                                        className="w-11 h-11 rounded-lg flex items-center justify-center text-error hover:bg-error-muted disabled:opacity-50">
-                                        <Trash2 size={20} strokeWidth={1.75} />
-                                    </button>
-                                </div>
+                            <li key={p._id}>
+                                <Link to={adminPostPath(p.kind, p._id)} className="px-3 py-3 flex items-center gap-3 hover:bg-surface-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+                                    <img src={p.cover ? cdnImage(p.cover, 120) : placeholderFor(p.category)} alt="" width="56" height="56"
+                                        className="w-14 h-14 rounded-lg object-cover bg-surface-1 shrink-0" loading="lazy" />
+                                    <div className="min-w-0 flex-1">
+                                        <p className="flex items-center gap-1.5 min-w-0">
+                                            <span className="font-semibold text-text-primary truncate">{p.title}</span>
+                                            {p.isFlagged && <Pill className="bg-error-muted text-error">Flagged</Pill>}
+                                            {p.status !== 'approved' && <StatusPill of={POST_STATUS} status={p.status} />}
+                                            {p.owner?.accountStatus === 'suspended' && <Pill className="bg-error-muted text-error">User inactive</Pill>}
+                                        </p>
+                                        <p className="text-sm text-text-secondary truncate">
+                                            ₹{nf.format(p.price || 0)}{p.priceUnit ? ` / ${unitLabel(t, unitFor(p.category, p.priceUnit))}` : ''} · {categoryLabel(t, p.category)}
+                                        </p>
+                                        <p className="text-sm text-text-tertiary truncate">
+                                            {[p.owner?.name, p.district || p.state, date(p.createdAt)].filter(Boolean).join(' · ')}
+                                        </p>
+                                    </div>
+                                    <div className="shrink-0 flex flex-col sm:flex-row sm:gap-5 gap-1 text-sm text-text-secondary tabular-nums">
+                                        <span className="flex items-center gap-1.5" title="Views" aria-label={`${p.views} views`}><Eye size={16} strokeWidth={1.75} className="text-text-tertiary" /> {nf.format(p.views)}</span>
+                                        <span className="flex items-center gap-1.5" title="Call and WhatsApp taps" aria-label={`${p.contacts} contacts`}><PhoneCall size={16} strokeWidth={1.75} className="text-text-tertiary" /> {nf.format(p.contacts)}</span>
+                                    </div>
+                                    <ChevronRight size={18} strokeWidth={1.75} className="hidden sm:block text-text-tertiary shrink-0" />
+                                </Link>
                             </li>
                         ))}
                         {loading && Array.from({ length: items.length ? 2 : 6 }, (_, i) => (

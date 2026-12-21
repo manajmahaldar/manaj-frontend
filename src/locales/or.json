@@ -1599,5 +1599,13 @@
   "notFoundTitle": "ପୃଷ୍ଠା ମିଳିଲା ନାହିଁ",
   "notFoundText": "ଲିଙ୍କଟି ପୁରୁଣା କିମ୍ବା ଭୁଲ ହୋଇପାରେ।",
   "backHome": "ହୋମକୁ ଯାଆନ୍ତୁ",
-  "footerMoreLegal": "ଅନ୍ୟ ନୀତି"
+  "footerMoreLegal": "ଅନ୍ୟ ନୀତି",
+  "postContact": "ଯୋଗାଯୋଗ",
+  "postCallNumber": "କଲ୍ ନମ୍ବର",
+  "postWhatsappSame": "WhatsApp ନମ୍ବର ସମାନ",
+  "postWhatsappNumber": "WhatsApp ନମ୍ବର",
+  "postErrMobile": "ସଠିକ୍ ୧୦ ଅଙ୍କର ମୋବାଇଲ୍ ନମ୍ବର ଲେଖନ୍ତୁ।",
+  "postOnHold": "ସ୍ଥଗିତ",
+  "postInactive": "ନିଷ୍କ୍ରିୟ",
+  "postHiddenNote": "କ୍ରେତାମାନେ ଏବେ ଏହି ପୋଷ୍ଟ ଦେଖିପାରିବେ ନାହିଁ।"
 }
