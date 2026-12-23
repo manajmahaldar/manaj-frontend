@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <script>try{document.documentElement.lang=localStorage.getItem('language')||'en'}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Matsyalink</title>
+  <title>MatsyaLink – Fish, Fish Seed, Feed &amp; Aquaculture Marketplace India</title>
 
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,9 +19,69 @@
     rel="stylesheet"
   />
 
-  <meta name="description" content="Matsyalink - Buy and sell fresh fish, feed, and medicine directly from farmers. Zero commission marketplace.">
-  <meta name="keywords" content="fish market, aquaculture, west bengal, direct farmer, fish feed">
+  <meta name="description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman.">
+  <meta name="keywords" content="MatsyaLink, fish marketplace India, fish seed, fish feed, fish medicine, aquaculture equipment">
+  <meta name="robots" content="index, follow" id="meta-robots">
+  <link rel="canonical" href="https://www.matsyalink.com/" id="link-canonical">
   <meta name="theme-color" content="#0E6B68">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MatsyaLink">
+  <meta property="og:url" content="https://www.matsyalink.com/">
+  <meta property="og:title" content="MatsyaLink – Fish, Fish Seed, Feed &amp; Aquaculture Marketplace India">
+  <meta property="og:description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman.">
+  <meta property="og:image" content="https://www.matsyalink.com/logo512.png">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://www.matsyalink.com/">
+  <meta name="twitter:title" content="MatsyaLink – Fish, Fish Seed, Feed &amp; Aquaculture Marketplace India">
+  <meta name="twitter:description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman.">
+  <meta name="twitter:image" content="https://www.matsyalink.com/logo512.png">
+
+  <!-- Structured Data (Organization & WebSite) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.matsyalink.com/#organization",
+          "name": "MatsyaLink",
+          "url": "https://www.matsyalink.com/",
+          "logo": "https://www.matsyalink.com/logo512.png",
+          "description": "Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman.",
+          "areaServed": "IN"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.matsyalink.com/#website",
+          "name": "MatsyaLink",
+          "url": "https://www.matsyalink.com/",
+          "description": "Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman.",
+          "inLanguage": "en-IN",
+          "publisher": {
+            "@id": "https://www.matsyalink.com/#organization"
+          }
+        }
+      ]
+    }
+  </script>
+
+  <!-- Enforce homepage-only indexing before React mounts -->
+  <script>
+    (function () {
+      var isHome = window.location.pathname === '/';
+      if (!isHome) {
+        var robots = document.getElementById('meta-robots');
+        if (robots) robots.setAttribute('content', 'noindex, follow');
+        var canonical = document.getElementById('link-canonical');
+        if (canonical && canonical.parentNode) canonical.parentNode.removeChild(canonical);
+      }
+    })();
+  </script>
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/logo192.png">
 
