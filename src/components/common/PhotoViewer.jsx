@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import useBackToClose from '../../hooks/useBackToClose';
 import { cdnImage } from '../../utils/postOptions';
 
 const MAX_ZOOM = 5;
@@ -27,8 +28,6 @@ const PhotoViewer = ({ photos, start = 0, alt, onClose }) => {
     const lastTap = useRef({ time: 0, x: 0, y: 0 });
     const now = useRef(view);
     now.current = view;
-    const closeRef = useRef(onClose);
-    closeRef.current = onClose;
 
     // Keep the photo covering the middle of the screen: it cannot be dragged away
     const fit = useCallback(({ scale, x, y }) => {
@@ -56,24 +55,8 @@ const PhotoViewer = ({ photos, start = 0, alt, onClose }) => {
         setIndex((i) => clamp(i + step, 0, photos.length - 1));
     }, [photos.length]);
 
-    // Back button / back swipe closes the viewer instead of leaving the post
-    useEffect(() => {
-        const { state } = window.history;
-        if (!state?.photoViewer) window.history.pushState({ ...state, photoViewer: true }, '');
-        const onPop = () => closeRef.current();
-        window.addEventListener('popstate', onPop);
-        const overflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        box.current?.focus();
-        return () => {
-            window.removeEventListener('popstate', onPop);
-            document.body.style.overflow = overflow;
-        };
-    }, []);
-    const close = useCallback(() => {
-        if (window.history.state?.photoViewer) window.history.back(); // → popstate → onClose
-        else closeRef.current();
-    }, []);
+    const close = useBackToClose(onClose);
+    useEffect(() => { box.current?.focus(); }, []);
 
     useEffect(() => {
         const onKey = (e) => {

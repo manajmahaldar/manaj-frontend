@@ -26,6 +26,33 @@ const loadImage = async (file) => {
 
 const toBlob = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
 
+/** The canvas as a WebP file (JPEG where the browser cannot write WebP), or null. */
+const encode = async (canvas, fileName) => {
+    let blob = await toBlob(canvas, 'image/webp');
+    if (!blob || blob.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg');
+    if (!blob) return null;
+    const name = fileName.replace(/\.[^.]+$/, '') + (blob.type === 'image/webp' ? '.webp' : '.jpg');
+    return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+};
+
+/**
+ * Cut a square out of a photo that is on the page: { x, y, side } in photo pixels.
+ * The result is at most maxSide wide and ready to upload. Falls back to the whole file.
+ */
+export const cropSquare = async (img, file, { x, y, side }, maxSide) => {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(Math.min(side, maxSide)));
+        canvas.height = canvas.width;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, x, y, side, side, 0, 0, canvas.width, canvas.height);
+        return (await encode(canvas, file.name)) || file;
+    } catch {
+        return file;
+    }
+};
+
 export const compressImage = async (file, maxSide = MAX_SIDE) => {
     try {
         const img = await loadImage(file);
@@ -41,24 +68,9 @@ export const compressImage = async (file, maxSide = MAX_SIDE) => {
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         if (img.close) img.close();
 
-        let blob = await toBlob(canvas, 'image/webp');
-        let type = 'image/webp';
-        if (!blob || blob.type !== 'image/webp') {
-            blob = await toBlob(canvas, 'image/jpeg');
-            type = 'image/jpeg';
-        }
-        if (!blob || (blob.size >= file.size && sendable)) return file;
-
-        const name = file.name.replace(/\.[^.]+$/, '') + (type === 'image/webp' ? '.webp' : '.jpg');
-        return new File([blob], name, { type, lastModified: Date.now() });
+        const small = await encode(canvas, file.name);
+        return !small || (small.size >= file.size && sendable) ? file : small;
     } catch {
         return file;
     }
-};
-
-/** Several photos, one after the other: decoding many big photos at once can fail on phones with little memory. */
-export const compressImages = async (files) => {
-    const out = [];
-    for (const file of files) out.push(await compressImage(file));
-    return out;
 };

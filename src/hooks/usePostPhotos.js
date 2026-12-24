@@ -75,7 +75,8 @@ const usePostPhotos = () => {
         }
     }), [patch]);
 
-    const add = useCallback((files) => {
+    /** ready: the files were just cropped, so they are already small. */
+    const add = useCallback((files, { ready = false } = {}) => {
         const added = files.map((file) => ({ id: newKey(), url: '', status: 'preparing', file }));
         update((all) => [...all, ...added.map(({ file, ...photo }) => photo)]);
         added.forEach(({ id, file }) => {
@@ -83,7 +84,7 @@ const usePostPhotos = () => {
             jobs.current.set(id, job);
             job.promise = prepare.current(async () => {
                 if (!exists(id)) return;
-                job.file = await compressImage(file);
+                job.file = ready && file.size < 1024 * 1024 ? file : await compressImage(file);
                 // Windows gives iPhone photos no type; the server needs one
                 if (!job.file.type && /\.(heic|heif)$/i.test(file.name)) job.file = new File([job.file], file.name, { type: 'image/heic' });
                 if (exists(id)) patch(id, { url: URL.createObjectURL(job.file) });

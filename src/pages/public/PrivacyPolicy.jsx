@@ -30,7 +30,8 @@ const PrivacyPolicy = () => {
 3. KYC & Verification Records: Aadhaar card documents, business licenses, live video verification clips.
 4. Listings & Demands Data: Product photos, 10-second video clips, fish species, seed size, pricing, inventory.
 5. Technical Data: IP address, device model, operating system, browser type, network status, and access logs.
-6. Post Views & Contact Taps: When you open a post, or tap Call or WhatsApp on it, we record the post, the time and, if you are signed in, your account and mobile number. Our team uses this to see how posts are doing and to prevent misuse. The person who posted sees only the total number of views and contacts.`
+6. Post Views & Contact Taps: When you open a post, or tap Call or WhatsApp on it, we record the post, the time and, if you are signed in, your account and mobile number. Our team uses this to see how posts are doing and to prevent misuse. The person who posted sees only the total number of views and contacts.
+7. Profile Photo & Public Profile: Adding your photo is optional. While you have a live post, anyone can see your name, your photo if you added one, your district and state, the month you joined, and your live posts. Your mobile number is not shown on this profile.`
         },
         {
             id: 'purpose-basis',

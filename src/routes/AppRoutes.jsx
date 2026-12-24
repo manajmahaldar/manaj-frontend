@@ -22,6 +22,7 @@ const ProductDetails   = lazy(() => import('../features/product/pages/ProductDet
 const About            = lazy(() => import('../pages/public/About'));
 const Contact          = lazy(() => import('../pages/public/Contact'));
 const PrivacyPolicy    = lazy(() => import('../pages/public/PrivacyPolicy'));
+const UserProfile      = lazy(() => import('../pages/public/UserProfile'));
 const Terms            = lazy(() => import('../pages/public/Terms'));
 const Profile          = lazy(() => import('../pages/user/Profile'));
 const Verification     = lazy(() => import('../pages/user/Verification'));
@@ -64,6 +65,8 @@ const AppRoutes = () => {
           <Route path="/listings"            element={<Listings />} />
           <Route path="/posts"               element={<Navigate to="/listings?view=buy" replace />} />
           <Route path="/product/:type/:id"   element={<ProductDetails />} />
+
+          <Route path="/user/:id"            element={<UserProfile />} />
 
           <Route path="/about"               element={<About />} />
           <Route path="/contact"             element={<Contact />} />

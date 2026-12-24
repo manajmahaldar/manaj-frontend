@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext, useRef } from 'react';
-import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Share2, MapPin, Clock, Package, Edit2, ShoppingBag, BadgeCheck } from 'lucide-react';
+import { Link, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Share2, MapPin, Clock, Package, Edit2, ShoppingBag, BadgeCheck, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../../utils/api';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -8,6 +8,7 @@ import { AuthContext } from '../../../context/AuthContext';
 import SEO from '../../../components/common/SEO';
 import ContactButtons from '../../../components/common/ContactButtons';
 import PhotoViewer from '../../../components/common/PhotoViewer';
+import UserPhoto from '../../../components/common/UserPhoto';
 import OrderModal from '../components/OrderModal';
 import { SaveButton } from '../components/PostCard';
 import { PageLoaderSkeleton } from '../../../components/common/Skeletons';
@@ -17,9 +18,9 @@ import {
 } from '../../../utils/postOptions';
 
 /**
- * Swipeable photos (scroll-snap) in a fixed 4:3 box, so nothing jumps. A photo of any
- * shape (16:9, 1:1, portrait) is shown whole, over a blurred copy that fills the box.
- * Tap one to see it on the whole screen and zoom in.
+ * Swipeable photos (scroll-snap) in a square box, the shape new photos are cropped to.
+ * Older photos of another shape fill the box from their middle. Tap one to see all of
+ * it on the whole screen and zoom in.
  */
 const Gallery = ({ photos, video, category, alt }) => {
     const { t } = useLanguage();
@@ -39,7 +40,7 @@ const Gallery = ({ photos, video, category, alt }) => {
 
     return (
         <div className="relative bg-surface-2 md:rounded-xl md:overflow-hidden">
-            <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar aspect-[4/3]">
+            <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar aspect-square">
                 {media.map((m, i) => (
                     <div key={m.url} className="w-full h-full shrink-0 snap-center">
                         {m.type === 'video' ? (
@@ -48,18 +49,16 @@ const Gallery = ({ photos, video, category, alt }) => {
                             <img src={m.url} alt={alt} width={1200} height={900} className="w-full h-full object-cover" />
                         ) : (
                             <button type="button" onClick={() => setOpen(photos.indexOf(m.url))} aria-label={t.postPhotoBig || 'See photo'}
-                                className="relative block w-full h-full overflow-hidden cursor-zoom-in focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
-                            <img src={cdnImage(m.url, 80)} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'}
-                                className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60" />
+                                className="block w-full h-full cursor-zoom-in focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                             <img
                                 src={cdnImage(m.url, 1200)}
                                 alt={alt}
                                 width={1200}
-                                height={900}
+                                height={1200}
                                 loading={i === 0 ? 'eager' : 'lazy'}
                                 fetchpriority={i === 0 ? 'high' : 'auto'}
                                 decoding="async"
-                                className="relative w-full h-full object-contain"
+                                className="w-full h-full object-cover"
                             />
                             </button>
                         )}
@@ -143,6 +142,7 @@ const ProductDetails = () => {
     const owner = isSell ? product.sellerId : product.traderId;
     const ownerId = owner?._id || owner;
     const isOwner = Boolean(user) && String(user._id || user.id) === String(ownerId);
+    const isLive = !product.status || product.status === 'approved';
     const title = postTitle(t, product);
     const qty = formatQuantity(t, language, isSell ? product.quantity : product.requiredQuantity, product.quantityUnit, product.category);
     const price = isSell ? product.price : product.buyingPrice;
@@ -271,25 +271,31 @@ const ProductDetails = () => {
                         </div>
                     )}
 
-                    {/* Seller */}
-                    {owner?.name && (
-                        <div className="flex items-center gap-3 p-4 rounded-xl border border-border">
-                            <div className="w-12 h-12 rounded-full bg-primary-muted text-primary flex items-center justify-center text-lg font-bold overflow-hidden shrink-0">
-                                {owner.profilePicture
-                                    ? <img src={cdnImage(owner.profilePicture, 96)} alt="" width={48} height={48} className="w-full h-full object-cover" />
-                                    : owner.name.charAt(0).toUpperCase()}
+                    {/* The person who posted: tap the photo to see it big, the rest opens their profile */}
+                    {owner?.name && (() => {
+                        const who = (
+                            <>
+                                <span className="min-w-0 flex-1">
+                                    <span className="font-semibold text-text-primary flex items-center gap-1.5">
+                                        <span className="truncate">{owner.name}</span>
+                                        {owner.verifiedStatus === true && <BadgeCheck size={18} className="text-primary shrink-0" />}
+                                    </span>
+                                    {memberSince && (
+                                        <span className="block text-sm text-text-tertiary">{t.memberSince || 'Member since'} {memberSince}</span>
+                                    )}
+                                    {isLive && <span className="block text-sm font-semibold text-primary">{t.personSee || 'See profile'}</span>}
+                                </span>
+                                {isLive && <ChevronRight size={22} className="text-text-tertiary shrink-0" />}
+                            </>
+                        );
+                        const whoClass = 'min-w-0 flex-1 flex items-center gap-2';
+                        return (
+                            <div className="flex items-center gap-3 p-4 rounded-xl border border-border">
+                                <UserPhoto src={owner.profilePicture} name={owner.name} size={64} />
+                                {isLive ? <Link to={`/user/${ownerId}`} className={whoClass}>{who}</Link> : <div className={whoClass}>{who}</div>}
                             </div>
-                            <div className="min-w-0">
-                                <p className="font-semibold text-text-primary flex items-center gap-1.5 truncate">
-                                    {owner.name}
-                                    {owner.verifiedStatus === true && <BadgeCheck size={18} className="text-primary shrink-0" />}
-                                </p>
-                                {memberSince && (
-                                    <p className="text-sm text-text-tertiary">{t.memberSince || 'Member since'} {memberSince}</p>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                        );
+                    })()}
 
                     {isSell && !isOwner && user?.role === 'trader' && (
                         <button type="button" onClick={() => setOrdering(true)}

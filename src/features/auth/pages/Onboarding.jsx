@@ -1,16 +1,19 @@
-import { useState, useContext, useMemo } from 'react';
+import { useState, useContext, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MapPin, Check, Loader2, ChevronDown } from 'lucide-react';
+import { MapPin, Check, Loader2, ChevronDown, Camera } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { stateDistricts } from '../../../utils/districtsData';
 import { placeFromCoords, withCurrent } from '../../../utils/geocode';
+import { cdnImage } from '../../../utils/postOptions';
+import PhotoCropper from '../../../components/common/PhotoCropper';
 import api from '../../../utils/api';
 
 const STATES = Object.keys(stateDistricts);
 
 /**
- * Onboarding: full name + location. Shown once after the first OTP login
+ * Onboarding: photo (optional), full name + location. Shown once after the first OTP login
  * (or whenever the profile is missing these).
  */
 const Onboarding = () => {
@@ -27,6 +30,37 @@ const Onboarding = () => {
     const [choosing, setChoosing] = useState(false); // the person asked to pick the place by hand
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+
+    // The photo uploads in the background: it never holds up or stops the sign-up
+    const [cropping, setCropping] = useState(null);
+    const [preview, setPreview] = useState('');
+    const [photoBusy, setPhotoBusy] = useState(false);
+    const lastPhoto = useRef(0);
+    const photoUrl = useRef('');
+    useEffect(() => () => URL.revokeObjectURL(preview), [preview]);
+
+    const savePhoto = async (file) => {
+        const mine = ++lastPhoto.current;
+        setPreview(URL.createObjectURL(file));
+        setPhotoBusy(true);
+        const send = () => {
+            const body = new FormData();
+            body.append('image', file);
+            return api.post('/users/profile-picture', body, { headers: { 'Content-Type': 'multipart/form-data' } });
+        };
+        try {
+            const { data } = await send().catch(send); // one more try on a weak connection
+            if (mine !== lastPhoto.current) return;
+            photoUrl.current = data.profilePicture;
+            updateUser((prev) => (prev ? { ...prev, profilePicture: data.profilePicture } : prev));
+        } catch {
+            if (mine !== lastPhoto.current) return;
+            setPreview('');
+            toast.error(t.onbPhotoFailed || 'Your photo was not saved. You can add it later in your profile.');
+        } finally {
+            if (mine === lastPhoto.current) setPhotoBusy(false);
+        }
+    };
 
     const districts = useMemo(() => stateDistricts[state] || [], [state]);
 
@@ -70,7 +104,7 @@ const Onboarding = () => {
                 localDistrict: district,
                 ...(coords || {})
             });
-            updateUser(res.data.user);
+            updateUser(photoUrl.current ? { ...res.data.user, profilePicture: photoUrl.current } : res.data.user);
             navigate(location.state?.from?.pathname ? location.state.from.pathname + (location.state.from.search || '') : '/', { replace: true });
         } catch (err) {
             setError(err.response?.data?.msg || t.onbSaveFailed || 'Could not save. Please try again.');
@@ -81,11 +115,29 @@ const Onboarding = () => {
     const fieldClass = 'w-full h-14 rounded-lg border border-border-strong bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/15';
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
+        <div className="water-top min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
             <form onSubmit={submit} className="w-full max-w-sm" noValidate>
                 <h1 className="text-[1.75rem] leading-tight font-bold text-text-primary tracking-tight">
                     {t.onbTitle || 'Tell us about you'}
                 </h1>
+
+                <label className="mt-6 flex items-center gap-4 cursor-pointer">
+                    <input type="file" accept="image/*" className="sr-only peer"
+                        onChange={(e) => { if (e.target.files[0]) setCropping([e.target.files[0]]); e.target.value = ''; }} />
+                    <span className="relative w-24 h-24 shrink-0 rounded-full border-2 border-dashed border-border-strong bg-surface-1 text-primary flex items-center justify-center overflow-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                        <Camera size={32} strokeWidth={1.75} />
+                        {(preview || user?.profilePicture) && (
+                            <img key={preview || user.profilePicture} src={preview || cdnImage(user.profilePicture, 192)} alt=""
+                                onError={(e) => { e.target.style.display = 'none'; }} className="absolute inset-0 w-full h-full object-cover" />
+                        )}
+                        {photoBusy && <span className="absolute inset-0 bg-black/40 text-white flex items-center justify-center"><Loader2 size={24} className="animate-spin" /></span>}
+                    </span>
+                    <span className="min-w-0">
+                        <span className="block text-base font-semibold text-text-primary">{t.onbPhoto || 'Your photo'} <span className="font-normal text-text-tertiary">({t.optional || 'Optional'})</span></span>
+                        <span className="block mt-1 text-sm text-text-tertiary">{t.onbPhotoHint || 'Everyone can see it on your posts.'}</span>
+                    </span>
+                </label>
+                {cropping && <PhotoCropper files={cropping} round size={600} onPhoto={savePhoto} onClose={() => setCropping(null)} />}
 
                 <label htmlFor="fullName" className="block mt-8 mb-2 text-sm font-semibold text-text-secondary">
                     {t.onbName || 'Full name'}

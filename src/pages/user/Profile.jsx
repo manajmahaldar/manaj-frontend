@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import PhotoCropper from '../../components/common/PhotoCropper';
 import OptimizedImage from '../../components/common/OptimizedImage';
 import MyPosts from './MyPosts';
 
@@ -61,6 +62,7 @@ const Profile = () => {
         }
     };
 
+    const [cropping, setCropping] = useState(null); // the new profile photo, waiting to be cropped
     const handleImageUpload = async (file) => {
         if (!file) return;
         const formData = new FormData();
@@ -409,9 +411,10 @@ const Profile = () => {
                                         )}
                                     </div>
                                     <label className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-md cursor-pointer hover:bg-primary-dark transition-all border-2 border-white">
-                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e.target.files[0])} disabled={isUploading} />
+                                        <input type="file" className="hidden" accept="image/*" onChange={(e) => { if (e.target.files[0]) setCropping([e.target.files[0]]); e.target.value = ''; }} disabled={isUploading} />
                                         <Camera size={16} />
                                     </label>
+                                    {cropping && <PhotoCropper files={cropping} round size={600} onPhoto={handleImageUpload} onClose={() => setCropping(null)} />}
                                 </div>
                                 
                                 <div className="text-center sm:text-left space-y-2">

@@ -9,6 +9,7 @@ import {
     CATEGORIES, DEFAULT_UNIT, CATEGORY_UNITS, unitFor, QUICK_PICKS, SEED_FISH, isSeedStage, quickPickLabel, unitLabel, normalizeCategory, cdnImage
 } from '../../../utils/postOptions';
 import { placeFromCoords, withCurrent } from '../../../utils/geocode';
+import PhotoCropper from '../../../components/common/PhotoCropper';
 import usePostPhotos, { newKey } from '../../../hooks/usePostPhotos';
 import { mobileDigits, isMobile } from '../../../utils/phone';
 import api from '../../../utils/api';
@@ -43,6 +44,7 @@ const PostForm = ({ kind = 'sell' }) => {
     const [errors, setErrors] = useState({});
 
     const { photos, add: addToPost, remove: removePhoto, retry: retryPhoto, setExisting, settle } = usePostPhotos();
+    const [cropping, setCropping] = useState(null); // files waiting to be cropped
     const [category, setCategory] = useState('');
     const [subCategory, setSubCategory] = useState('');
     const [name, setName] = useState('');
@@ -151,7 +153,7 @@ const PostForm = ({ kind = 'sell' }) => {
         const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
         if (!files.length) return;
         if (files.length > room) toast(t.postMaxPhotos || `You can add up to ${MAX_PHOTOS} photos.`);
-        addToPost(files.slice(0, Math.max(0, room)));
+        if (room > 0) setCropping(files.slice(0, room));
         clearError('photos');
     };
 
@@ -277,7 +279,7 @@ const PostForm = ({ kind = 'sell' }) => {
     const border = (key) => (errors[key] ? 'border-error' : 'border-border-strong');
 
     return (
-        <form onSubmit={submit} noValidate className="min-h-screen bg-white pb-32">
+        <form onSubmit={submit} noValidate className="water-top min-h-screen bg-white pt-[22px] md:pt-0 pb-32">
             <div className="max-w-lg mx-auto px-5">
                 {/* Header */}
                 <div className="flex items-center gap-2 h-16">
@@ -559,6 +561,8 @@ const PostForm = ({ kind = 'sell' }) => {
                     />
                 </Section>
             </div>
+
+            {cropping && <PhotoCropper files={cropping} onPhoto={(file) => addToPost([file], { ready: true })} onClose={() => setCropping(null)} />}
 
             {/* Sticky action */}
             <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-border pb-safe">

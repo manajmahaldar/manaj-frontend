@@ -5,7 +5,8 @@ import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
 import { stateDistricts } from '../../utils/districtsData';
-import { compressImages } from '../../utils/imageCompress';
+import { compressImage } from '../../utils/imageCompress';
+import PhotoCropper from '../../components/common/PhotoCropper';
 import { mobileDigits, isMobile } from '../../utils/phone';
 import {
     CATEGORIES, CATEGORY_UNITS, DEFAULT_UNIT, QUICK_PICKS, cdnImage, isSeedStage, normalizeCategory, unitFor, unitLabel,
@@ -68,6 +69,7 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
     const [photos, setPhotos] = useState(() => (post.photos || []).map((url) => ({ url })));
     const [errors, setErrors] = useState({});
     const [saving, setSaving] = useState(false);
+    const [cropping, setCropping] = useState(null); // files waiting to be cropped
     const fileInput = useRef(null);
     const panel = useRef(null);
     const photosRef = useRef(photos);
@@ -105,12 +107,15 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
         set({ subCategory: slug, ...(pick && (!form.title || isPickName) && { title: pick[1] }) });
     };
 
-    const addPhotos = async (list) => {
+    const addPhotos = (list) => {
         const files = Array.from(list || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
         const room = MAX_PHOTOS - photos.length;
         if (files.length > room) toast(`Up to ${MAX_PHOTOS} photos.`);
-        const ready = await compressImages(files.slice(0, room));
-        setPhotos((prev) => [...prev, ...ready.map((file) => ({ url: URL.createObjectURL(file), file }))]);
+        if (files.length && room > 0) setCropping(files.slice(0, room));
+    };
+    const addCropped = async (cropped) => {
+        const file = cropped.size < 1024 * 1024 ? cropped : await compressImage(cropped);
+        setPhotos((prev) => [...prev, { url: URL.createObjectURL(file), file }]);
     };
     const removePhoto = (i) => setPhotos((prev) => {
         if (prev[i].file) URL.revokeObjectURL(prev[i].url);
@@ -270,6 +275,7 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
                     <Button type="submit" disabled={saving}>{saving && <Loader2 size={18} className="animate-spin" />} {saving ? 'Saving…' : 'Save changes'}</Button>
                 </div>
             </form>
+            {cropping && <PhotoCropper files={cropping} onPhoto={addCropped} onClose={() => setCropping(null)} />}
         </div>,
         document.body,
     );

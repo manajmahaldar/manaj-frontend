@@ -32,8 +32,12 @@ const Verification = () => {
 
     // Optional verification page - users can complete it anytime to earn Verified Badge
 
+    const [cropping, setCropping] = useState(null); // the new profile photo, waiting to be cropped
     const handleProfileChange = (e) => {
-        const file = e.target.files[0];
+        if (e.target.files[0]) setCropping([e.target.files[0]]);
+        e.target.value = '';
+    };
+    const setProfilePhoto = (file) => {
         if (file) {
             setProfileFile(file);
             const reader = new FileReader();
@@ -210,6 +214,7 @@ const Verification = () => {
                                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                                     accept="image/*"
                                 />
+                                {cropping && <PhotoCropper files={cropping} round size={600} onPhoto={setProfilePhoto} onClose={() => setCropping(null)} />}
                                 <div className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white pointer-events-none">
                                     <Camera size={24} />
                                 </div>
