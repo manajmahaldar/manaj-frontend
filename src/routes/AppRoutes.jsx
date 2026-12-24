@@ -4,6 +4,7 @@ import { ProtectedRoute, RoleRoute } from '../features/auth/components';
 
 import lazy from '../utils/lazyPage';
 import CookieConsentBanner from '../components/common/CookieConsentBanner';
+import RouteSEO from '../components/common/RouteSEO';
 import { PageLoaderSkeleton as PageLoader } from '../components/common/Skeletons';
 
 // Lazy-load all pages
@@ -46,6 +47,7 @@ const SecurityNotice      = legal('SecurityNotice');
 const AppRoutes = () => {
   return (
     <>
+      <RouteSEO />
       <CookieConsentBanner />
       <Suspense fallback={<PageLoader />}>
         <Routes>
