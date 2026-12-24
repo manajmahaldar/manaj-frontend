@@ -58,7 +58,7 @@ const GrievanceRedressal = () => {
                             <Mail className="text-purple-600 flex-shrink-0" size={18} />
                             <div>
                                 <span className="font-bold text-gray-900 block">{t.grievance?.emailLabel || 'Email Address'}</span>
-                                <a href={`mailto:${t.grievance?.email || 'grievance@matsyalink.com'}`} className="text-blue-600 underline">{t.grievance?.email || 'grievance@matsyalink.com'}</a>
+                                <a href={`mailto:${t.grievance?.email || 'matsyalink@gmail.com'}`} className="text-blue-600 underline">{t.grievance?.email || 'matsyalink@gmail.com'}</a>
                             </div>
                         </div>
 

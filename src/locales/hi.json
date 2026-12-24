@@ -137,7 +137,7 @@
     "officerName": "शिकायत निवारण डेस्क",
     "officerRole": "MatsyaLink डेटा संरक्षण अधिकारी",
     "emailLabel": "ईमेल पता",
-    "email": "grievance@matsyalink.com",
+    "email": "matsyalink@gmail.com",
     "phoneLabel": "हेल्पलाइन नंबर",
     "phone": "+91 9332176170 (सोम - शनि, 10 AM - 6 PM IST)",
     "responseTimelinesLabel": "प्रतिक्रिया समय-सीमा (SLA)",
@@ -352,7 +352,7 @@
       {
         "id": "grievance-officer",
         "title": "9. शिकायत निवारण तंत्र",
-        "content": "DPDP अधिनियम धारा 13 और आईटी नियमों के अनुपालन में:\n• शिकायत अधिकारी का नाम: गोपनीयता अधिकारी, मत्स्यलिंक अनुपालन डेस्क\n• ईमेल: grievance@matsyalink.com / matsyalink@gmail.com\n• प्रतिक्रिया SLA: 24 घंटे के भीतर पावती; 72 कार्य घंटों के भीतर समाधान।"
+        "content": "DPDP अधिनियम धारा 13 और आईटी नियमों के अनुपालन में:\n• शिकायत अधिकारी का नाम: गोपनीयता अधिकारी, मत्स्यलिंक अनुपालन डेस्क\n• ईमेल: matsyalink@gmail.com\n• प्रतिक्रिया SLA: 24 घंटे के भीतर पावती; 72 कार्य घंटों के भीतर समाधान।"
       }
     ]
   },

@@ -274,7 +274,7 @@
       {
         "id": "grievance-officer",
         "title": "9. Grievance Redressal Mechanism",
-        "content": "In compliance with DPDP Act Section 13 & IT Rules:\n• Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk\n• Email: grievance@matsyalink.com / matsyalink@gmail.com\n• Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours."
+        "content": "In compliance with DPDP Act Section 13 & IT Rules:\n• Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk\n• Email: matsyalink@gmail.com\n• Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours."
       }
     ]
   },
@@ -285,7 +285,7 @@
     "officerName": "Grievance Redressal Desk",
     "officerRole": "MatsyaLink Data Protection Officer",
     "emailLabel": "Email Address",
-    "email": "grievance@matsyalink.com",
+    "email": "matsyalink@gmail.com",
     "phoneLabel": "Helpline Number",
     "phone": "+91 9332176170 (Mon - Sat, 10 AM - 6 PM IST)",
     "responseTimelinesLabel": "Response Timelines (SLA)",

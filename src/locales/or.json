@@ -137,7 +137,7 @@
     "officerName": "ଅଭିଯୋଗ ନିରାକରଣ ଡେସ୍କ",
     "officerRole": "MatsyaLink ଡାଟା ସୁରକ୍ଷା ଅଧିକାରୀ",
     "emailLabel": "ଇମେଲ୍ ଠିକଣା",
-    "email": "grievance@matsyalink.com",
+    "email": "matsyalink@gmail.com",
     "phoneLabel": "ହେଲ୍ପଲାଇନ୍ ନମ୍ବର",
     "phone": "+91 9332176170 (ସୋମ - ଶନି, 10 AM - 6 PM IST)",
     "responseTimelinesLabel": "ପ୍ରତିକ୍ରିୟା ସମୟସୀମା (SLA)",
@@ -352,7 +352,7 @@
       {
         "id": "grievance-officer",
         "title": "୯. ଅଭିଯୋଗ ନିରାକରଣ ବ୍ୟବସ୍ଥା",
-        "content": "અଭିଯୋଗ ଅଧିକାରୀ: grievance@matsyalink.com | ୭୨ ଘଣ୍ଟା ମଧ୍ୟରେ ସମାଧାନ।"
+        "content": "અଭିଯୋଗ ଅଧିକାରୀ: matsyalink@gmail.com | ୭୨ ଘଣ୍ଟା ମଧ୍ୟରେ ସମାଧାନ।"
       }
     ]
   },

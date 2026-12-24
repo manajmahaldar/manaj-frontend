@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
             title: '9. Grievance Redressal Mechanism',
             content: `In compliance with DPDP Act Section 13 & IT Rules:
     • Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk
-    • Email: grievance@matsyalink.com / matsyalink@gmail.com
+    • Email: matsyalink@gmail.com
     • Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours.`
         }];
 

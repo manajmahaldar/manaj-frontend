@@ -228,8 +228,8 @@ const PendingApproval = () => {
                 {/* Footer note */}
                 <p className="text-center text-xs text-gray-400 mt-5 font-medium">
                     Need help? Contact us at{' '}
-                    <a href="mailto:support@matsyalink.com" className="text-primary hover:underline font-bold">
-                        support@matsyalink.com
+                    <a href="mailto:matsyalink@gmail.com" className="text-primary hover:underline font-bold">
+                        matsyalink@gmail.com
                     </a>
                 </p>
             </div>
