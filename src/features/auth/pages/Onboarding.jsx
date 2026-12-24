@@ -4,44 +4,10 @@ import { MapPin, Check, Loader2, ChevronDown } from 'lucide-react';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { stateDistricts } from '../../../utils/districtsData';
+import { placeFromCoords, withCurrent } from '../../../utils/geocode';
 import api from '../../../utils/api';
 
 const STATES = Object.keys(stateDistricts);
-
-// Compare place names loosely: "Purba Medinipur" ~ "purba-medinipur district"
-const norm = (s) => String(s || '').toLowerCase().replace(/district|division/g, '').replace(/[^a-z]/g, '');
-const findMatch = (options, candidates) => {
-    for (const candidate of candidates) {
-        const c = norm(candidate);
-        if (!c) continue;
-        const hit = options.find((o) => norm(o) === c) || options.find((o) => norm(o).includes(c) || c.includes(norm(o)));
-        if (hit) return hit;
-    }
-    return '';
-};
-
-/** Best-effort state/district from coordinates (OpenStreetMap). Returns {} on any failure. */
-const reverseGeocode = async (lat, lng) => {
-    try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${lat}&lon=${lng}`,
-            { signal: controller.signal }
-        );
-        clearTimeout(timer);
-        if (!res.ok) return {};
-        const { address = {} } = await res.json();
-        const state = findMatch(STATES, [address.state]);
-        if (!state) return {};
-        const district = findMatch(stateDistricts[state], [
-            address.state_district, address.county, address.city_district, address.district, address.city, address.town
-        ]);
-        return { state, district };
-    } catch {
-        return {};
-    }
-};
 
 /**
  * Onboarding: full name + location. Shown once after the first OTP login
@@ -57,7 +23,8 @@ const Onboarding = () => {
     const [state, setState] = useState(user?.district || '');
     const [district, setDistrict] = useState(user?.localDistrict || '');
     const [coords, setCoords] = useState(null);
-    const [locStatus, setLocStatus] = useState('idle'); // idle | locating | found | failed
+    const [locStatus, setLocStatus] = useState('idle'); // idle | locating | found | noplace | failed
+    const [choosing, setChoosing] = useState(false); // the person asked to pick the place by hand
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
@@ -74,12 +41,14 @@ const Onboarding = () => {
                 const lat = Number(c.latitude.toFixed(5));
                 const lng = Number(c.longitude.toFixed(5));
                 setCoords({ lat, lng });
-                const place = await reverseGeocode(lat, lng);
+                const place = await placeFromCoords(lat, lng);
                 if (place.state) {
                     setState(place.state);
-                    setDistrict(place.district || '');
+                    setDistrict(place.district);
+                    setError('');
                 }
-                setLocStatus('found');
+                setChoosing(false);
+                setLocStatus(place.state && place.district ? 'found' : 'noplace');
             },
             () => setLocStatus('failed'),
             { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
@@ -154,7 +123,18 @@ const Onboarding = () => {
                 {locStatus === 'failed' && (
                     <p className="mt-2 text-sm text-text-tertiary">{t.onbLocationDenied || 'Could not get your location. Choose below.'}</p>
                 )}
+                {locStatus === 'noplace' && (
+                    <p className="mt-2 text-sm text-text-tertiary">{t.onbLocationNoPlace || 'We found you, but not your district. Choose below.'}</p>
+                )}
 
+                {locStatus === 'found' && !choosing && state && district ? (
+                    <div className="mt-2 flex items-center justify-between gap-3 min-h-[3rem]">
+                        <span className="min-w-0 text-base font-medium text-text-primary">{t.districts?.[district] || district}, {t.districts?.[state] || state}</span>
+                        <button type="button" onClick={() => setChoosing(true)} className="h-12 px-2 -mr-2 font-semibold text-primary shrink-0">
+                            {t.postChange || 'Change'}
+                        </button>
+                    </div>
+                ) : (
                 <div className="mt-4 grid grid-cols-1 gap-3">
                     <SelectField
                         id="state"
@@ -162,7 +142,7 @@ const Onboarding = () => {
                         value={state}
                         onChange={(v) => { setState(v); setDistrict(''); setError(''); }}
                         placeholder={t.onbSelectState || 'Select state'}
-                        options={STATES}
+                        options={withCurrent(STATES, state)}
                         labelFor={(s) => t.districts?.[s] || s}
                         className={fieldClass}
                     />
@@ -172,12 +152,13 @@ const Onboarding = () => {
                         value={district}
                         onChange={(v) => { setDistrict(v); setError(''); }}
                         placeholder={t.onbSelectDistrict || 'Select district'}
-                        options={districts}
+                        options={withCurrent(districts, district)}
                         labelFor={(d) => t.districts?.[d] || d}
                         disabled={!state}
                         className={fieldClass}
                     />
                 </div>
+                )}
 
                 {error && <p role="alert" className="mt-4 text-sm text-error">{error}</p>}
 

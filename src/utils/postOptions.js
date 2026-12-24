@@ -88,15 +88,33 @@ export const categoryLabel = (t, id) => {
 /** Local placeholder art when a post has no photo. */
 export const placeholderFor = (category) => `/placeholders/${normalizeCategory(category)}.svg`;
 
+// Seed posts say which fish it is: these are the usual ones, the seller can type any other
+export const SEED_FISH = QUICK_PICKS.fish.filter(([slug]) => slug !== 'crab');
+
+/** Is this seed name only a size ("Fingerling")? Seed posts made before the fish was asked look like that. */
+export const isSeedStage = (name) =>
+    QUICK_PICKS.seed.some(([, label]) => label.toLowerCase() === String(name || '').trim().toLowerCase());
+
+/** A fish name in the current language when it is one of our quick picks. */
+const fishName = (t, name) => {
+    const pick = QUICK_PICKS.fish.find(([, label]) => label.toLowerCase() === name.trim().toLowerCase());
+    return pick ? quickPickLabel(t, pick[0], pick[1]) : name;
+};
+
 /**
  * Name to show for a post: the translated quick-pick name when the seller
  * picked one without changing it, otherwise what they typed.
+ * Fish seed: the fish and the size, e.g. "Rohu Fingerling".
  */
 export const postTitle = (t, item) => {
     const name = item.title || item.productName || item.fishName || '';
     const cat = normalizeCategory(item.category);
     const pick = (QUICK_PICKS[cat] || []).find(([slug]) => slug === String(item.subCategory || '').toLowerCase());
     if (pick && name.trim().toLowerCase() === pick[1].toLowerCase()) return quickPickLabel(t, pick[0], pick[1]);
+    if (cat === 'seed' && name) {
+        const fish = fishName(t, name);
+        return pick && !name.toLowerCase().includes(pick[1].toLowerCase()) ? `${fish} ${quickPickLabel(t, pick[0], pick[1])}` : fish;
+    }
     return name;
 };
 

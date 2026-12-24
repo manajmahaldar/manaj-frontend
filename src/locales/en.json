@@ -244,7 +244,7 @@
       {
         "id": "data-collected",
         "title": "3. Personal & Business Data We Collect",
-        "content": "We collect the following categories of data necessary to provide fish marketplace, verification, and learning services:\n1. User Registration Data: Full name, primary mobile number, email address, role (Farmer, Seller, Trader, Hatchery).\n2. Location & Address: District, local district, police station, physical address for delivery and verification.\n3. KYC & Verification Records: Aadhaar card documents, business licenses, live video verification clips.\n4. Listings & Demands Data: Product photos, 10-second video clips, fish species, seed size, pricing, inventory.\n5. Technical Data: IP address, device model, operating system, browser type, network status, and access logs."
+        "content": "We collect the following categories of data necessary to provide fish marketplace, verification, and learning services:\n1. User Registration Data: Full name, primary mobile number, email address, role (Farmer, Seller, Trader, Hatchery).\n2. Location & Address: District, local district, police station, physical address for delivery and verification.\n3. KYC & Verification Records: Aadhaar card documents, business licenses, live video verification clips.\n4. Listings & Demands Data: Product photos, 10-second video clips, fish species, seed size, pricing, inventory.\n5. Technical Data: IP address, device model, operating system, browser type, network status, and access logs.\n6. Post Views & Contact Taps: When you open a post, or tap Call or WhatsApp on it, we record the post, the time and, if you are signed in, your account and mobile number. Our team uses this to see how posts are doing and to prevent misuse. The person who posted sees only the total number of views and contacts."
       },
       {
         "id": "purpose-basis",
@@ -274,7 +274,7 @@
       {
         "id": "grievance-officer",
         "title": "9. Grievance Redressal Mechanism",
-        "content": "In compliance with DPDP Act Section 13 & IT Rules:\n• Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk\n• Email: grievance@matsyalink.com / support@machbazar.com\n• Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours."
+        "content": "In compliance with DPDP Act Section 13 & IT Rules:\n• Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk\n• Email: grievance@matsyalink.com / matsyalink@gmail.com\n• Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours."
       }
     ]
   },
@@ -287,7 +287,7 @@
     "emailLabel": "Email Address",
     "email": "grievance@matsyalink.com",
     "phoneLabel": "Helpline Number",
-    "phone": "+91 7432879256 (Mon - Sat, 10 AM - 6 PM IST)",
+    "phone": "+91 9332176170 (Mon - Sat, 10 AM - 6 PM IST)",
     "responseTimelinesLabel": "Response Timelines (SLA)",
     "responseTimelines": "Acknowledgment: Within 24 hours\nResolution: Within 72 business hours",
     "ticketSuccess": "Grievance ticket submitted successfully!",
@@ -1248,5 +1248,19 @@
   "postErrMobile": "Enter a valid 10-digit mobile number.",
   "postOnHold": "On hold",
   "postInactive": "Inactive",
-  "postHiddenNote": "Buyers cannot see this post right now."
+  "postHiddenNote": "Buyers cannot see this post right now.",
+  "postSeedFish": "Which fish?",
+  "postSeedFishPlaceholder": "Or type the fish name",
+  "postSeedStage": "Seed size",
+  "postErrSeedFish": "Choose which fish the seed is.",
+  "postErrSeedStage": "Choose the seed size.",
+  "postUploading": "Uploading photos…",
+  "postPhotoFailed": "Not uploaded",
+  "postPhotoRetry": "Try again",
+  "postPhotoTooLarge": "Too large (over 10 MB)",
+  "postPhotosFailed": "Some photos were not uploaded. Try them again or remove them.",
+  "postPhotoBig": "See photo",
+  "previousPhoto": "Previous photo",
+  "nextPhoto": "Next photo",
+  "onbLocationNoPlace": "We found you, but not your district. Choose below."
 }

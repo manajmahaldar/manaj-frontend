@@ -7,6 +7,7 @@
 const MAX_SIDE = 1600;
 const QUALITY = 0.8;
 const SMALL_ENOUGH = 300 * 1024; // skip files under 300 KB that are already small
+const SENDABLE = ['image/jpeg', 'image/png', 'image/webp']; // other types (GIF, BMP…) are always converted
 
 const loadImage = async (file) => {
     if ('createImageBitmap' in window) {
@@ -31,7 +32,8 @@ export const compressImage = async (file, maxSide = MAX_SIDE) => {
         const w = img.width;
         const h = img.height;
         const scale = Math.min(1, maxSide / Math.max(w, h));
-        if (scale === 1 && file.size <= SMALL_ENOUGH) return file;
+        const sendable = SENDABLE.includes(file.type);
+        if (scale === 1 && file.size <= SMALL_ENOUGH && sendable) return file;
 
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(w * scale);
@@ -45,11 +47,18 @@ export const compressImage = async (file, maxSide = MAX_SIDE) => {
             blob = await toBlob(canvas, 'image/jpeg');
             type = 'image/jpeg';
         }
-        if (!blob || blob.size >= file.size) return file;
+        if (!blob || (blob.size >= file.size && sendable)) return file;
 
         const name = file.name.replace(/\.[^.]+$/, '') + (type === 'image/webp' ? '.webp' : '.jpg');
         return new File([blob], name, { type, lastModified: Date.now() });
     } catch {
         return file;
     }
+};
+
+/** Several photos, one after the other: decoding many big photos at once can fail on phones with little memory. */
+export const compressImages = async (files) => {
+    const out = [];
+    for (const file of files) out.push(await compressImage(file));
+    return out;
 };

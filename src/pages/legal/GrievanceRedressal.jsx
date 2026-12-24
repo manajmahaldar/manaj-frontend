@@ -66,7 +66,7 @@ const GrievanceRedressal = () => {
                             <Phone className="text-purple-600 flex-shrink-0" size={18} />
                             <div>
                                 <span className="font-bold text-gray-900 block">{t.grievance?.phoneLabel || 'Helpline Number'}</span>
-                                <span>{t.grievance?.phone || '+91 7432879256 (Mon - Sat, 10 AM - 6 PM IST)'}</span>
+                                <span>{t.grievance?.phone || '+91 9332176170 (Mon - Sat, 10 AM - 6 PM IST)'}</span>
                             </div>
                         </div>
 

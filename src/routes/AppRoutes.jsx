@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute, RoleRoute } from '../features/auth/components';
 
+import lazy from '../utils/lazyPage';
 import CookieConsentBanner from '../components/common/CookieConsentBanner';
 import { PageLoaderSkeleton as PageLoader } from '../components/common/Skeletons';
 

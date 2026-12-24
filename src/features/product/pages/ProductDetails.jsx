@@ -7,6 +7,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { AuthContext } from '../../../context/AuthContext';
 import SEO from '../../../components/common/SEO';
 import ContactButtons from '../../../components/common/ContactButtons';
+import PhotoViewer from '../../../components/common/PhotoViewer';
 import OrderModal from '../components/OrderModal';
 import { SaveButton } from '../components/PostCard';
 import { PageLoaderSkeleton } from '../../../components/common/Skeletons';
@@ -15,9 +16,15 @@ import {
     categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem
 } from '../../../utils/postOptions';
 
-/** Swipeable photos (scroll-snap), fixed 4:3 box so nothing jumps. */
+/**
+ * Swipeable photos (scroll-snap) in a fixed 4:3 box, so nothing jumps. A photo of any
+ * shape (16:9, 1:1, portrait) is shown whole, over a blurred copy that fills the box.
+ * Tap one to see it on the whole screen and zoom in.
+ */
 const Gallery = ({ photos, video, category, alt }) => {
+    const { t } = useLanguage();
     const [index, setIndex] = useState(0);
+    const [open, setOpen] = useState(null); // number of the photo shown on the whole screen
     const track = useRef(null);
     const media = [
         ...(video ? [{ type: 'video', url: video }] : []),
@@ -37,17 +44,24 @@ const Gallery = ({ photos, video, category, alt }) => {
                     <div key={m.url} className="w-full h-full shrink-0 snap-center">
                         {m.type === 'video' ? (
                             <video src={m.url} controls playsInline className="w-full h-full object-cover" />
+                        ) : m.local ? (
+                            <img src={m.url} alt={alt} width={1200} height={900} className="w-full h-full object-cover" />
                         ) : (
+                            <button type="button" onClick={() => setOpen(photos.indexOf(m.url))} aria-label={t.postPhotoBig || 'See photo'}
+                                className="relative block w-full h-full overflow-hidden cursor-zoom-in focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+                            <img src={cdnImage(m.url, 80)} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'}
+                                className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60" />
                             <img
-                                src={m.local ? m.url : cdnImage(m.url, 1200)}
+                                src={cdnImage(m.url, 1200)}
                                 alt={alt}
                                 width={1200}
                                 height={900}
                                 loading={i === 0 ? 'eager' : 'lazy'}
                                 fetchpriority={i === 0 ? 'high' : 'auto'}
                                 decoding="async"
-                                className="w-full h-full object-cover"
+                                className="relative w-full h-full object-contain"
                             />
+                            </button>
                         )}
                     </div>
                 ))}
@@ -59,6 +73,7 @@ const Gallery = ({ photos, video, category, alt }) => {
                     ))}
                 </div>
             )}
+            {open !== null && <PhotoViewer photos={photos} start={open} alt={alt} onClose={() => setOpen(null)} />}
         </div>
     );
 };

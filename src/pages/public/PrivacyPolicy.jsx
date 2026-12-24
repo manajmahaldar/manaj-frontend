@@ -29,7 +29,8 @@ const PrivacyPolicy = () => {
 2. Location & Address: District, local district, police station, physical address for delivery and verification.
 3. KYC & Verification Records: Aadhaar card documents, business licenses, live video verification clips.
 4. Listings & Demands Data: Product photos, 10-second video clips, fish species, seed size, pricing, inventory.
-5. Technical Data: IP address, device model, operating system, browser type, network status, and access logs.`
+5. Technical Data: IP address, device model, operating system, browser type, network status, and access logs.
+6. Post Views & Contact Taps: When you open a post, or tap Call or WhatsApp on it, we record the post, the time and, if you are signed in, your account and mobile number. Our team uses this to see how posts are doing and to prevent misuse. The person who posted sees only the total number of views and contacts.`
         },
         {
             id: 'purpose-basis',
@@ -77,7 +78,7 @@ const PrivacyPolicy = () => {
             title: '9. Grievance Redressal Mechanism',
             content: `In compliance with DPDP Act Section 13 & IT Rules:
     • Grievance Officer Name: Privacy Officer, MatsyaLink Compliance Desk
-    • Email: grievance@matsyalink.com / support@machbazar.com
+    • Email: grievance@matsyalink.com / matsyalink@gmail.com
     • Response SLA: Acknowledgment within 24 hours; resolution within 72 business hours.`
         }];
 

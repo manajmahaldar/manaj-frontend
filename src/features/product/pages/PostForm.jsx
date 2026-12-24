@@ -1,14 +1,15 @@
 import { useState, useEffect, useContext, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { X, Camera, Plus, Loader2, MapPin, ChevronDown, LocateFixed, Check } from 'lucide-react';
+import { X, Camera, Plus, Loader2, MapPin, ChevronDown, LocateFixed, Check, RotateCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { stateDistricts } from '../../../utils/districtsData';
 import {
-    CATEGORIES, DEFAULT_UNIT, CATEGORY_UNITS, unitFor, QUICK_PICKS, quickPickLabel, unitLabel, normalizeCategory
+    CATEGORIES, DEFAULT_UNIT, CATEGORY_UNITS, unitFor, QUICK_PICKS, SEED_FISH, isSeedStage, quickPickLabel, unitLabel, normalizeCategory, cdnImage
 } from '../../../utils/postOptions';
-import { compressImage } from '../../../utils/imageCompress';
+import { placeFromCoords, withCurrent } from '../../../utils/geocode';
+import usePostPhotos, { newKey } from '../../../hooks/usePostPhotos';
 import { mobileDigits, isMobile } from '../../../utils/phone';
 import api from '../../../utils/api';
 
@@ -37,9 +38,11 @@ const PostForm = ({ kind = 'sell' }) => {
 
     const [loading, setLoading] = useState(isEdit);
     const [saving, setSaving] = useState(false);
+    const sending = useRef(false);        // set at once, so a fast double tap cannot send twice
+    const submitKey = useRef(newKey());   // the server makes one post per key, however often it is sent
     const [errors, setErrors] = useState({});
 
-    const [photos, setPhotos] = useState([]); // { url, file?, existing? }
+    const { photos, add: addToPost, remove: removePhoto, retry: retryPhoto, setExisting, settle } = usePostPhotos();
     const [category, setCategory] = useState('');
     const [subCategory, setSubCategory] = useState('');
     const [name, setName] = useState('');
@@ -70,8 +73,11 @@ const PostForm = ({ kind = 'sell' }) => {
         const fill = (d) => {
             const cat = normalizeCategory(d.category);
             setCategory(cat);
-            setSubCategory(d.subCategory || '');
-            setName(d.productName || d.fishName || '');
+            // Older seed posts have only the size as their name: leave the fish empty for those
+            const title = d.productName || d.fishName || '';
+            const onlyStage = cat === 'seed' && isSeedStage(title);
+            setSubCategory(d.subCategory || (onlyStage ? title.trim().toLowerCase() : ''));
+            setName(onlyStage ? '' : title);
             setPrice(numberFrom(d.price ?? d.buyingPrice));
             setPriceUnit(unitFor(cat, d.priceUnit));
             setQuantity(numberFrom(d.quantity ?? d.requiredQuantity));
@@ -94,7 +100,7 @@ const PostForm = ({ kind = 'sell' }) => {
                 setSameWhatsapp(wa === call);
                 setWhatsappNumber(wa === call ? '' : wa);
             }
-            if (Array.isArray(d.photos)) setPhotos(d.photos.map((url) => ({ url, existing: true })));
+            if (Array.isArray(d.photos)) setExisting(d.photos);
         };
 
         if (isEdit) {
@@ -108,14 +114,12 @@ const PostForm = ({ kind = 'sell' }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id, isSell]);
 
-    // Free object URLs of new photos when leaving the page
-    const photosRef = useRef(photos);
-    photosRef.current = photos;
-    useEffect(() => () => photosRef.current.forEach((p) => p.file && URL.revokeObjectURL(p.url)), []);
-
     const districts = useMemo(() => stateDistricts[state] || [], [state]);
-    const picks = QUICK_PICKS[category] || [];
-    const activePick = picks.find(([slug, english]) => slug === subCategory && english === name);
+    const isSeed = category === 'seed';
+    // Seed: the name is the fish and subCategory is the size. Everything else: one pick sets both.
+    const picks = isSeed ? SEED_FISH : (QUICK_PICKS[category] || []);
+    const isActivePick = ([slug, english]) => english === name && (isSeed || slug === subCategory);
+    const activePick = picks.find(isActivePick);
     const shownName = activePick ? quickPickLabel(t, activePick[0], activePick[1]) : name;
 
     const clearError = (key) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
@@ -132,7 +136,7 @@ const PostForm = ({ kind = 'sell' }) => {
     };
 
     const choosePick = (slug, label) => {
-        setSubCategory(slug);
+        if (!isSeed) setSubCategory(slug);
         setName(label);
         clearError('name');
     };
@@ -142,13 +146,12 @@ const PostForm = ({ kind = 'sell' }) => {
         if (!qtyUnitTouched) setQuantityUnit(u);
     };
 
-    const addPhotos = async (fileList) => {
+    const addPhotos = (fileList) => {
         const room = MAX_PHOTOS - photos.length;
         const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
         if (!files.length) return;
         if (files.length > room) toast(t.postMaxPhotos || `You can add up to ${MAX_PHOTOS} photos.`);
-        const compressed = await Promise.all(files.slice(0, room).map((f) => compressImage(f)));
-        setPhotos((prev) => [...prev, ...compressed.map((file) => ({ url: URL.createObjectURL(file), file }))]);
+        addToPost(files.slice(0, Math.max(0, room)));
         clearError('photos');
     };
 
@@ -156,23 +159,32 @@ const PostForm = ({ kind = 'sell' }) => {
         if (!navigator.geolocation) { toast.error(t.postGpsUnsupported || 'Location is not available on this device.'); return; }
         setLocating(true);
         navigator.geolocation.getCurrentPosition(
-            (pos) => { setCoords([pos.coords.longitude, pos.coords.latitude]); setLocating(false); },
+            async (pos) => {
+                const { latitude, longitude } = pos.coords;
+                const place = await placeFromCoords(latitude, longitude);
+                setCoords([longitude, latitude]);
+                if (place.state && place.district) {
+                    setState(place.state);
+                    setDistrict(place.district);
+                    setEditingPlace(false);
+                    clearError('place');
+                }
+                setLocating(false);
+            },
             () => { toast.error(t.postGpsDenied || 'Could not get your location. Please allow location and try again.'); setLocating(false); },
             { enableHighAccuracy: true, timeout: 15000 }
         );
     };
 
-    const removePhoto = (index) => setPhotos((prev) => {
-        const gone = prev[index];
-        if (gone?.file) URL.revokeObjectURL(gone.url);
-        return prev.filter((_, i) => i !== index);
-    });
-
     const validate = () => {
         const e = {};
         if (isSell && photos.length === 0) e.photos = t.postErrPhoto || 'Add at least one photo.';
         if (!category) e.category = t.postErrCategory || 'Choose what kind of item it is.';
-        if (name.trim().length < 2) e.name = t.postErrName || 'Write what it is.';
+        if (isSeed) {
+            // Editing an older seed post never forces the seller to fill in the new question
+            if (!isEdit && name.trim().length < 2) e.name = t.postErrSeedFish || 'Choose which fish the seed is.';
+            if (!subCategory && (!isEdit || !name.trim())) e.stage = t.postErrSeedStage || 'Choose the seed size.';
+        } else if (name.trim().length < 2) e.name = t.postErrName || 'Write what it is.';
         if (isSell && !(Number(price) > 0)) e.price = t.postErrPrice || 'Enter the price.';
         if (!(Number(quantity) > 0)) e.quantity = isSell ? (t.postErrQuantitySell || 'Enter how much you have.') : (t.postErrQuantity || 'Enter how much you need.');
         if (!state || !district) e.place = t.postErrPlace || 'Choose your state and district.';
@@ -182,6 +194,7 @@ const PostForm = ({ kind = 'sell' }) => {
 
     const submit = async (ev) => {
         ev.preventDefault();
+        if (sending.current) return;
         const e = validate();
         setErrors(e);
         const first = Object.keys(e)[0];
@@ -190,10 +203,24 @@ const PostForm = ({ kind = 'sell' }) => {
             return;
         }
 
+        sending.current = true;
+        setSaving(true);
+        const stop = (message) => { toast.error(message); sending.current = false; setSaving(false); };
+
+        // Usually finished long ago: photos upload while the form is being filled in
+        const ready = await settle();
+        if (ready.some((p) => p.status === 'failed')) {
+            document.getElementById('field-photos')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            stop(t.postPhotosFailed || 'Some photos were not uploaded. Try them again or remove them.');
+            return;
+        }
+
+        const stage = QUICK_PICKS.seed.find(([slug]) => slug === subCategory);
+        const title = name.trim() || (isSeed && stage ? stage[1] : '');
         const fd = new FormData();
         fd.append('category', category);
         fd.append('subCategory', subCategory);
-        fd.append(isSell ? 'productName' : 'fishName', name.trim());
+        fd.append(isSell ? 'productName' : 'fishName', title);
         fd.append(isSell ? 'price' : 'buyingPrice', price || '0');
         fd.append('priceUnit', priceUnit);
         if (quantity) fd.append(isSell ? 'quantity' : 'requiredQuantity', quantity);
@@ -216,19 +243,23 @@ const PostForm = ({ kind = 'sell' }) => {
             fd.append('lng', home[0]);
             fd.append('lat', home[1]);
         }
-        if (isEdit) fd.append('keepPhotos', JSON.stringify(photos.filter((p) => p.existing).map((p) => p.url)));
-        photos.filter((p) => p.file).forEach((p) => fd.append('photos', p.file));
+        fd.append('photoList', JSON.stringify(ready.map((p) => p.remote)));
+        if (!isEdit) fd.append('submitKey', submitKey.current);
 
-        setSaving(true);
+        const base = isSell ? '/listings' : '/posts';
+        const send = () => (isEdit ? api.put(`${base}/${id}`, fd, { timeout: 60_000 }) : api.post(base, fd, { timeout: 60_000 }));
         try {
-            const base = isSell ? '/listings' : '/posts';
-            const res = isEdit ? await api.put(`${base}/${id}`, fd) : await api.post(base, fd);
+            // No answer (connection dropped): send once more. The submitKey keeps it to one post.
+            const res = await send().catch(async (err) => {
+                if (err.response) throw err;
+                await new Promise((r) => { setTimeout(r, 2000); });
+                return send();
+            });
             updateUser((u) => ({ ...u, defaultCallNumber: contact.callNumber, defaultWhatsappNumber: contact.whatsappNumber }));
             toast.success(isEdit ? (t.postSaved || 'Saved') : (t.postLive || 'Your post is live'));
             navigate(`/product/${isSell ? 'selling' : 'buying'}/${res.data._id}`, { replace: true });
         } catch (err) {
-            toast.error(err.response?.data?.msg || t.postFailed || 'Could not post. Please try again.');
-            setSaving(false);
+            stop(err.response?.data?.msg || t.postFailed || 'Could not post. Please try again.');
         }
     };
 
@@ -284,16 +315,32 @@ const PostForm = ({ kind = 'sell' }) => {
                     ) : (
                         <div className="grid grid-cols-3 gap-2">
                             {photos.map((p, i) => (
-                                <div key={p.url} className="relative aspect-square rounded-lg overflow-hidden bg-surface-1">
-                                    <img src={p.url} alt="" className="w-full h-full object-cover" />
-                                    {i === 0 && (
+                                <div key={p.id} className="relative aspect-square rounded-lg overflow-hidden bg-surface-1">
+                                    <PhotoPreview photo={p} />
+                                    {p.status === 'failed' ? (
+                                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-end pb-1.5 px-1 text-center text-white">
+                                            <span className="text-xs font-semibold leading-tight">
+                                                {p.reason === 'too-large' ? (t.postPhotoTooLarge || 'Too large (over 10 MB)') : p.reason || t.postPhotoFailed || 'Not uploaded'}
+                                            </span>
+                                            {!p.reason && (
+                                                <button type="button" onClick={() => retryPhoto(p.id)} className="h-9 px-1 flex items-center gap-1 whitespace-nowrap text-sm font-semibold underline underline-offset-2">
+                                                    <RotateCw size={14} /> {t.postPhotoRetry || 'Try again'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    ) : p.status !== 'done' && (
+                                        <span role="status" aria-label={t.postUploading || 'Uploading photos…'} className="absolute right-1.5 bottom-1.5 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center">
+                                            <Loader2 size={16} className="animate-spin" />
+                                        </span>
+                                    )}
+                                    {i === 0 && p.status !== 'failed' && (
                                         <span className="absolute left-1.5 bottom-1.5 px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-semibold">
                                             {t.postCover || 'Cover'}
                                         </span>
                                     )}
                                     <button
                                         type="button"
-                                        onClick={() => removePhoto(i)}
+                                        onClick={() => removePhoto(p.id)}
                                         aria-label={t.postRemovePhoto || 'Remove photo'}
                                         className="absolute top-1 right-1 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center"
                                     >
@@ -340,10 +387,10 @@ const PostForm = ({ kind = 'sell' }) => {
 
                 {/* What is it */}
                 {category && (
-                    <Section id="name" label={t.postWhat || 'What is it?'} error={errors.name}>
+                    <Section id="name" label={isSeed ? (t.postSeedFish || 'Which fish?') : (t.postWhat || 'What is it?')} error={errors.name}>
                         <div className="flex flex-wrap gap-2 mb-3">
                             {picks.map(([slug, english]) => {
-                                const active = subCategory === slug;
+                                const active = isSeed ? isActivePick([slug, english]) : subCategory === slug;
                                 return (
                                     <button
                                         key={slug}
@@ -363,10 +410,31 @@ const PostForm = ({ kind = 'sell' }) => {
                             type="text"
                             maxLength={80}
                             value={shownName}
-                            onChange={(e) => { setName(e.target.value); setSubCategory(''); clearError('name'); }}
-                            placeholder={t.postWhatPlaceholder || 'Or type the name'}
+                            onChange={(e) => { setName(e.target.value); if (!isSeed) setSubCategory(''); clearError('name'); }}
+                            placeholder={isSeed ? (t.postSeedFishPlaceholder || 'Or type the fish name') : (t.postWhatPlaceholder || 'Or type the name')}
                             className={`w-full ${inputBase} ${border('name')} placeholder:text-text-disabled`}
                         />
+                    </Section>
+                )}
+
+                {/* Seed: spawn, fry, fingerling or yearling */}
+                {isSeed && (
+                    <Section id="stage" label={t.postSeedStage || 'Seed size'} error={errors.stage}>
+                        <div className="flex flex-wrap gap-2">
+                            {QUICK_PICKS.seed.map(([slug, english]) => (
+                                <button
+                                    key={slug}
+                                    type="button"
+                                    onClick={() => { setSubCategory(slug); clearError('stage'); }}
+                                    aria-pressed={subCategory === slug}
+                                    className={`h-12 px-4 rounded-full border text-base font-medium transition-colors ${
+                                        subCategory === slug ? 'border-primary bg-primary text-white' : 'border-border-strong text-text-primary hover:bg-surface-1'
+                                    }`}
+                                >
+                                    {quickPickLabel(t, slug, english)}
+                                </button>
+                            ))}
+                        </div>
                     </Section>
                 )}
 
@@ -446,9 +514,9 @@ const PostForm = ({ kind = 'sell' }) => {
                     ) : (
                         <div className="grid gap-2">
                             <PlaceSelect value={state} onChange={(v) => { setState(v); setDistrict(''); clearError('place'); }}
-                                placeholder={t.onbSelectState || 'Select state'} options={STATES} t={t} className={`${inputBase} ${border('place')}`} />
+                                placeholder={t.onbSelectState || 'Select state'} options={withCurrent(STATES, state)} t={t} className={`${inputBase} ${border('place')}`} />
                             <PlaceSelect value={district} onChange={(v) => { setDistrict(v); clearError('place'); }} disabled={!state}
-                                placeholder={t.onbSelectDistrict || 'Select district'} options={districts} t={t} className={`${inputBase} ${border('place')}`} />
+                                placeholder={t.onbSelectDistrict || 'Select district'} options={withCurrent(districts, district)} t={t} className={`${inputBase} ${border('place')}`} />
                         </div>
                     )}
                     <input type="text" maxLength={80} value={village} onChange={(e) => setVillage(e.target.value)}
@@ -501,12 +569,20 @@ const PostForm = ({ kind = 'sell' }) => {
                         className="w-full h-14 rounded-lg bg-primary text-white text-lg font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                         {saving && <Loader2 size={22} className="animate-spin" />}
-                        {saving ? (t.postSaving || 'Posting…') : isEdit ? (t.postSave || 'Save') : (t.postSubmit || 'Post')}
+                        {saving ? (photos.some((p) => p.status === 'preparing' || p.status === 'uploading') ? (t.postUploading || 'Uploading photos…') : (t.postSaving || 'Posting…')) : isEdit ? (t.postSave || 'Save') : (t.postSubmit || 'Post')}
                     </button>
                 </div>
             </div>
         </form>
     );
+};
+
+/** The chosen photo; one this browser cannot show (HEIC) appears once it is uploaded. */
+const PhotoPreview = ({ photo }) => {
+    const [broken, setBroken] = useState(false);
+    const src = (broken || !photo.url) ? photo.remote?.url : photo.url;
+    if (!src) return <div className="w-full h-full animate-pulse bg-surface-2" />;
+    return <img src={cdnImage(src, 400)} alt="" onError={() => setBroken(true)} className="w-full h-full object-cover" />;
 };
 
 const Section = ({ id, label, error, children }) => (

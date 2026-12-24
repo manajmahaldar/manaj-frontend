@@ -5,10 +5,10 @@ import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
 import { stateDistricts } from '../../utils/districtsData';
-import { compressImage } from '../../utils/imageCompress';
+import { compressImages } from '../../utils/imageCompress';
 import { mobileDigits, isMobile } from '../../utils/phone';
 import {
-    CATEGORIES, CATEGORY_UNITS, DEFAULT_UNIT, QUICK_PICKS, cdnImage, normalizeCategory, unitFor, unitLabel,
+    CATEGORIES, CATEGORY_UNITS, DEFAULT_UNIT, QUICK_PICKS, cdnImage, isSeedStage, normalizeCategory, unitFor, unitLabel,
 } from '../../utils/postOptions';
 import { Button, Field, Input, Select, fieldClass } from '../../components/ui';
 
@@ -99,7 +99,9 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
     const choosePick = (slug) => {
         const pick = picks.find(([s]) => s === slug);
         // Keep a title someone wrote; replace one that is just a quick-pick name
-        const isPickName = Object.values(QUICK_PICKS).flat().some(([, name]) => name === form.title);
+        // Keep a seed post's fish name ("Rohu") when only its size changes
+        const isPickName = form.category === 'seed' ? isSeedStage(form.title)
+            : Object.values(QUICK_PICKS).flat().some(([, name]) => name === form.title);
         set({ subCategory: slug, ...(pick && (!form.title || isPickName) && { title: pick[1] }) });
     };
 
@@ -107,7 +109,7 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
         const files = Array.from(list || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
         const room = MAX_PHOTOS - photos.length;
         if (files.length > room) toast(`Up to ${MAX_PHOTOS} photos.`);
-        const ready = await Promise.all(files.slice(0, room).map((f) => compressImage(f)));
+        const ready = await compressImages(files.slice(0, room));
         setPhotos((prev) => [...prev, ...ready.map((file) => ({ url: URL.createObjectURL(file), file }))]);
     };
     const removePhoto = (i) => setPhotos((prev) => {
@@ -219,8 +221,8 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
                         <Select label="Category" value={form.category} onChange={(e) => chooseCategory(e.target.value)}>
                             {CATEGORIES.map(({ id, key, label }) => <option key={id} value={id}>{t[key] || label}</option>)}
                         </Select>
-                        <Input label="Title" maxLength={80} {...bind('title')} />
-                        <Select label="Kind of item" value={form.subCategory} onChange={(e) => choosePick(e.target.value)}>
+                        <Input label={form.category === 'seed' ? 'Fish (e.g. Rohu)' : 'Title'} maxLength={80} {...bind('title')} />
+                        <Select label={form.category === 'seed' ? 'Seed size' : 'Kind of item'} value={form.subCategory} onChange={(e) => choosePick(e.target.value)}>
                             <option value="">Other</option>
                             {!knownPick && <option value={form.subCategory}>{form.subCategory}</option>}
                             {picks.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
