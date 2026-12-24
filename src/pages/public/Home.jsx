@@ -22,13 +22,8 @@ const CAT_TONES = {
     equipment: 'bg-[#E3EBF6] text-[#2F5C8A]',
 };
 
-const greetingKey = () => {
-    const h = new Date().getHours();
-    return h < 12 ? ['greetMorning', 'Good morning'] : h < 17 ? ['greetAfternoon', 'Good afternoon'] : ['greetEvening', 'Good evening'];
-};
-
 /**
- * Home, OLX style: one feed of things to buy. Greeting and place for signed-in
+ * Home, OLX style: one feed of things to buy. Name and place for signed-in
  * users, a short search, a rotating banner, round categories, what buyers want,
  * then fresh posts. Selling starts from "Post for free".
  */
@@ -41,7 +36,6 @@ const Home = () => {
 
     const place = user?.localDistrict || user?.district;
     const firstName = (user?.name || '').trim().split(/\s+/)[0];
-    const [gKey, gFallback] = greetingKey();
 
     const submitSearch = (e) => {
         e.preventDefault();
@@ -50,73 +44,68 @@ const Home = () => {
     };
 
     return (
-        <div className="bg-surface-1 min-h-screen pb-24 md:pb-12">
+        <div className="water-top bg-surface-1 min-h-screen pb-24 md:pb-12">
             <SEO
                 title={t.heroTitle}
                 description="Buy and sell fish, fish seed, feed, medicine and equipment directly with farmers and traders. No middlemen."
             />
 
-            <div className="max-w-[1180px] mx-auto px-4 pt-3 md:pt-6 space-y-5 md:space-y-7">
+            <div className="max-w-[1180px] mx-auto px-4 pt-8 md:pt-6 space-y-5 md:space-y-7">
                 {/* Greeting + search */}
-                <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-6">
                     <div className="flex items-center gap-3 min-w-0 md:flex-1">
                         {user ? (
                             <>
-                                <Link to="/profile/settings" className="shrink-0" aria-label={t.navProfile || 'Profile'}>
-                                    {user.profilePicture ? (
-                                        <img src={user.profilePicture} alt="" className="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-sm" />
-                                    ) : (
-                                        <span className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center text-lg font-bold ring-2 ring-white shadow-sm">
-                                            {(firstName[0] || 'M').toUpperCase()}
-                                        </span>
-                                    )}
-                                </Link>
-                                <div className="min-w-0">
-                                    <p className="text-xs text-text-tertiary">{t[gKey] || gFallback}</p>
-                                    <p className="text-lg md:text-xl font-bold text-text-primary truncate">
-                                        {(t.greetHi || 'Hi')}, {firstName || (t.friend || 'friend')}
-                                    </p>
-                                </div>
+                                <p className="min-w-0 text-xl font-bold text-text-primary truncate">
+                                    {(t.greetHi || 'Hi')}, {firstName || (t.friend || 'friend')}
+                                </p>
                                 {place && (
                                     <Link to="/profile/settings"
-                                        className="ml-auto md:ml-3 shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white border border-border text-xs font-semibold text-text-secondary hover:border-border-strong">
-                                        <MapPin size={14} strokeWidth={2} className="text-primary" />
+                                        className="ml-auto md:ml-3 shrink-0 inline-flex items-center gap-1.5 h-11 md:h-9 pl-3 pr-3.5 rounded-full bg-white border border-border text-[15px] font-semibold text-text-primary hover:border-border-strong">
+                                        <MapPin size={17} strokeWidth={2} className="text-primary" />
                                         <span className="max-w-[110px] truncate">{t.districts?.[place] || place}</span>
                                     </Link>
                                 )}
                             </>
                         ) : (
                             <div>
-                                <p className="text-lg md:text-2xl font-bold text-text-primary">{t.homeWelcome || 'Buy & sell fish, directly'}</p>
+                                <p className="text-xl md:text-2xl font-bold text-text-primary">{t.homeWelcome || 'Buy & sell fish, directly'}</p>
                                 <p className="text-sm text-text-secondary">{t.homeWelcomeSub || 'Farmers, hatcheries and traders near you'}</p>
                             </div>
                         )}
                     </div>
 
-                    <form onSubmit={submitSearch} role="search" className="relative md:w-[420px] shrink-0">
-                        <Search size={18} strokeWidth={2} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
+                    <div className="flex gap-2 md:w-[420px] shrink-0">
+                    <form onSubmit={submitSearch} role="search" className="relative flex-1 min-w-0">
+                        <Search size={20} strokeWidth={2} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
                         <input
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={t.homeSearch || 'Search fish, seed, feed…'}
                             aria-label={t.homeSearch || 'Search'}
-                            className="w-full h-12 rounded-full border border-border bg-white pl-11 pr-4 text-[15px] shadow-[0_1px_2px_rgba(11,60,73,0.06)] outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                            className="w-full h-12 rounded-lg md:rounded-full border border-border-strong md:border-border bg-white pl-11 pr-4 text-base placeholder:text-text-secondary shadow-[0_1px_2px_rgba(11,60,73,0.06)] outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                     </form>
+                    {/* Farming AI on phones: beside search, so it never covers the posts */}
+                    <button type="button" onClick={() => setIsFarmingAIOpen(true)} title="Ask Farming AI" aria-label="Ask Farming AI"
+                        className="md:hidden w-12 h-12 shrink-0 rounded-lg bg-ocean text-white flex items-center justify-center active:bg-ocean-light">
+                        <Bot size={24} strokeWidth={1.9} />
+                    </button>
+                    </div>
                 </div>
 
                 <HeroBanner />
 
                 {/* Categories */}
-                <nav aria-label="Categories" className="grid grid-cols-5 gap-1 md:flex md:gap-10 md:justify-center">
+                <nav aria-label="Categories" className="-mx-1.5 md:mx-0 grid grid-cols-5 md:flex md:gap-10 md:justify-center">
                     {CATEGORIES.map(({ id, icon: Icon, label, key }) => (
                         <Link key={id} to={`/listings?category=${id}`}
                             className="group flex flex-col items-center gap-1.5 text-center rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <span className={`w-14 h-14 md:w-[72px] md:h-[72px] rounded-full flex items-center justify-center ${CAT_TONES[id]} ring-1 ring-black/[0.04] transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95`}>
                                 <Icon size={26} strokeWidth={1.75} className="md:w-8 md:h-8" />
                             </span>
-                            <span className="text-xs md:text-sm font-semibold text-text-primary leading-tight">{t[key] || label}</span>
+                            <span className="text-[11.5px] min-[350px]:text-sm font-semibold text-text-primary leading-tight">{t[key] || label}</span>
                         </Link>
                     ))}
                 </nav>
@@ -126,7 +115,7 @@ const Home = () => {
                 {/* Fresh posts */}
                 <section className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-lg md:text-xl font-bold text-text-primary">{t.homeFresh || 'Fresh recommendations'}</h2>
+                        <h2 className="text-xl font-bold text-text-primary">{t.homeFresh || 'Fresh recommendations'}</h2>
                         <Link to="/listings" className="flex items-center text-sm font-semibold text-primary">
                             {t.seeAll || 'See all'} <ChevronRight size={16} />
                         </Link>
@@ -149,11 +138,11 @@ const Home = () => {
                 </section>
             </div>
 
-            {/* Farming AI assistant (unchanged feature) */}
+            {/* Farming AI assistant on wider screens (phones have it beside search) */}
             <button
                 onClick={() => setIsFarmingAIOpen(true)}
                 type="button"
-                className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-40 w-12 h-12 md:w-14 md:h-14 bg-ocean text-white rounded-full shadow-lg flex items-center justify-center hover:bg-ocean-light transition-colors"
+                className="hidden md:flex fixed bottom-8 right-8 z-40 w-14 h-14 bg-ocean text-white rounded-full shadow-lg items-center justify-center hover:bg-ocean-light transition-colors"
                 title="Ask Farming AI"
                 aria-label="Ask Farming AI"
             >

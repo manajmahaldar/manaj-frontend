@@ -9,6 +9,9 @@ export const MAIN_NAV = [
     { key: 'navProfile', fallback: 'Profile',  path: '/profile/settings', icon: User,       match: (p) => p.startsWith('/profile') && !/^\/profile\/(listings|posts)/.test(p) },
 ];
 
+/** Pages inside DashboardLayout have a Menu line below the header, so the wave goes under that line instead. */
+export const hasMenuLine = (path) => /^\/(profile|dashboard|learning|farming-ai|privacy-center|admin)(\/|$)/.test(path);
+
 /** Full-screen flows (posting, a post's own contact bar, sign-in) and admin hide the bottom bar. */
 export const hideBottomNav = (path) =>
     /^\/(post|product)(\/|$)/.test(path) || /^\/(login|onboarding|forgot-password|reset-password)(\/|$)/.test(path) || path.startsWith('/admin') || path.startsWith('/master-control-gate');

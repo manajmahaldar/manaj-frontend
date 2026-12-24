@@ -76,28 +76,29 @@ const ContactButtons = ({ kind, id, title, size = 'md', autoAction, onAutoDone }
     const h = size === 'lg' ? 'h-14 text-lg' : 'h-12 text-base';
     const stop = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
 
-    // Compact pair for cards in a grid: WhatsApp with its name, Call as an icon
+    // Compact pair for cards in a grid: icons only on phones (the words don't fit), with names on wider screens
     if (size === 'sm') {
         return (
-            <div className="flex gap-1 w-full">
+            <div className="grid grid-cols-2 gap-2 w-full">
                 <button
                     type="button"
                     onClick={stop(() => contact('whatsapp'))}
                     disabled={!!busy}
-                    className="flex-1 min-w-0 h-9 rounded-lg bg-whatsapp hover:bg-whatsapp-dark text-white text-[13px] font-semibold flex items-center justify-center gap-1 px-1.5 transition-colors disabled:opacity-70"
+                    aria-label={t.contactWhatsApp || 'WhatsApp'}
+                    className="min-w-0 h-11 md:h-10 rounded-lg bg-whatsapp-dark hover:bg-whatsapp text-white text-sm font-semibold flex items-center justify-center gap-1 px-1 transition-colors disabled:opacity-70"
                 >
-                    {busy === 'whatsapp' ? <Loader2 size={16} className="animate-spin" /> : <WhatsAppIcon size={16} />}
-                    <span className="truncate">{t.contactWhatsApp || 'WhatsApp'}</span>
+                    {busy === 'whatsapp' ? <Loader2 size={20} className="animate-spin" /> : <WhatsAppIcon size={20} />}
+                    <span className="hidden md:inline truncate">{t.contactWhatsApp || 'WhatsApp'}</span>
                 </button>
                 <button
                     type="button"
                     onClick={stop(() => contact('call'))}
                     disabled={!!busy}
                     aria-label={t.contactCall || 'Call'}
-                    title={t.contactCall || 'Call'}
-                    className="w-9 h-9 shrink-0 rounded-lg border border-primary/40 text-primary bg-white hover:bg-primary-muted flex items-center justify-center transition-colors disabled:opacity-70"
+                    className="min-w-0 h-11 md:h-10 rounded-lg border border-primary text-primary bg-white hover:bg-primary-muted text-sm font-semibold flex items-center justify-center gap-1 px-1 transition-colors disabled:opacity-70"
                 >
-                    {busy === 'call' ? <Loader2 size={16} className="animate-spin" /> : <Phone size={16} />}
+                    {busy === 'call' ? <Loader2 size={20} className="animate-spin" /> : <Phone size={19} />}
+                    <span className="hidden md:inline truncate">{t.contactCall || 'Call'}</span>
                 </button>
             </div>
         );

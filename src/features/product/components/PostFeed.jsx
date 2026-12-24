@@ -10,11 +10,11 @@ const PAGE_SIZE = 20;
 
 export const CardSkeleton = () => (
     <div className="bg-white rounded-2xl border border-border/80 overflow-hidden" aria-hidden="true">
-        <Skeleton className="aspect-square md:aspect-[4/3] w-full rounded-none" />
+        <Skeleton className="aspect-square w-full rounded-none" />
         <div className="p-3 space-y-2">
             <Skeleton className="h-4 w-1/2" />
             <Skeleton className="h-3 w-3/4" />
-            <Skeleton className="h-9 w-full rounded-lg" />
+            <Skeleton className="h-11 md:h-10 w-full rounded-lg" />
         </div>
     </div>
 );

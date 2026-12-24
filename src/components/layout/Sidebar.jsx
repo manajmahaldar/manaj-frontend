@@ -29,7 +29,8 @@ import { useState, useContext, useMemo, useCallback, memo } from 'react';
 import { AuthContext, AuthActionsContext } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getDashboardPath } from '../../utils/roleUtils';
-import logoImg from '../../assets/logo/logo.png';
+import logoImg from '../../assets/logo/logo-mark.webp';
+import wordImg from '../../assets/logo/logo-word.webp';
 import AIAssistantButton from '../ai/AIAssistantButton';
 
 const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAgent }) => {
@@ -127,8 +128,8 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
 
             {/* Sidebar Header */}
             <div className="lg:hidden flex items-center gap-2.5 px-5 h-14 border-b border-border flex-shrink-0">
-                <img src={logoImg} alt="MatsyaLink" className="h-7 w-auto object-contain" />
-                <span className="text-sm font-bold text-text-primary tracking-tight">MatsyaLink</span>
+                <img src={logoImg} alt="" className="h-10 w-auto object-contain" />
+                <img src={wordImg} alt="MatsyaLink" className="h-6 w-auto" />
             </div>
 
             {/* Navigation */}

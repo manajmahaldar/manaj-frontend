@@ -72,7 +72,7 @@ const PasswordLogin = () => {
     const field = 'w-full h-14 rounded-lg border bg-white px-4 text-lg text-text-primary outline-none focus-visible:!outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-text-disabled';
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-8 pb-16 sm:pt-16">
+        <div className="water-top min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-14 pb-16 sm:pt-16">
             <div className="w-full max-w-sm">
                 <Link to="/login" state={location.state} aria-label={t.back || 'Back'}
                     className="-ml-2 mb-6 inline-flex items-center h-12 px-2 text-text-secondary hover:text-text-primary">

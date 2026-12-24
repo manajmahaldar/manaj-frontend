@@ -29,7 +29,7 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
+        <div className="water-top min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
             <div className="w-full max-w-sm">
                 <h2 className="text-[1.75rem] leading-tight font-bold text-text-primary mb-2">{t.forgotPasswordTitle}</h2>
                 <p className="text-gray-600 text-center mb-6">{t.forgotPasswordDesc}</p>

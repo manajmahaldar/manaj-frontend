@@ -3,8 +3,8 @@
  * one column, comfortable line length, plain headings.
  */
 export const InfoPage = ({ title, intro, updated, children }) => (
-    <div className="bg-white min-h-screen">
-        <article className="max-w-2xl mx-auto px-5 pt-8 pb-16 md:pt-14">
+    <div className="water-top bg-white min-h-screen">
+        <article className="max-w-2xl mx-auto px-5 pt-14 pb-16 md:pt-14">
             <h1 className="text-[1.75rem] md:text-4xl leading-tight font-bold text-text-primary">{title}</h1>
             {intro && <p className="mt-3 text-lg text-text-secondary">{intro}</p>}
             {updated && <p className="mt-2 text-sm text-text-tertiary">{updated}</p>}

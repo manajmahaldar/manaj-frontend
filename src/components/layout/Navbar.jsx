@@ -3,18 +3,35 @@ import { useContext, useState, useEffect, useRef } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Languages, Check, Plus } from 'lucide-react';
-import logoImg from '../../assets/logo/logo.png';
-import { MAIN_NAV } from './navItems';
+import logoImg from '../../assets/logo/logo-mark.webp';
+import wordImg from '../../assets/logo/logo-word.webp';
+import { cdnImage } from '../../utils/postOptions';
+import WaterWave from './WaterWave';
+import { MAIN_NAV, hasMenuLine } from './navItems';
 
 const LANGS = [
-    { code: 'en', label: 'English' },
-    { code: 'bn', label: 'বাংলা' },
-    { code: 'hi', label: 'हिंदी' },
-    { code: 'or', label: 'ଓଡ଼ିଆ' },
+    { code: 'en', label: 'English', short: 'EN' },
+    { code: 'bn', label: 'বাংলা', short: 'বাং' },
+    { code: 'hi', label: 'हिंदी', short: 'हिं' },
+    { code: 'or', label: 'ଓଡ଼ିଆ', short: 'ଓଡ଼ି' },
 ];
 
 /** First letter of the user's name, for the small avatar circle. */
 const initial = (name = '') => (name.trim()[0] || '').toUpperCase();
+
+/** The user's photo when they added one, otherwise the first letter of their name. */
+const Avatar = ({ user }) => {
+    const [failedSrc, setFailedSrc] = useState('');
+    const src = user.profilePicture;
+    if (src && src !== failedSrc) {
+        return <img src={cdnImage(src, 96)} alt="" width="40" height="40" onError={() => setFailedSrc(src)} className="w-10 h-10 rounded-full object-cover bg-surface-2" />;
+    }
+    return (
+        <span className="w-10 h-10 rounded-full bg-primary text-white text-lg font-bold flex items-center justify-center">
+            {initial(user.name) || '•'}
+        </span>
+    );
+};
 
 /**
  * Top bar. Phones: logo, language, login/avatar.
@@ -37,25 +54,28 @@ const Navbar = () => {
     }, [langOpen]);
 
 
+    const activeLang = LANGS.find((l) => l.code === language);
+    const menuLine = hasMenuLine(location.pathname) && user;
     const links = MAIN_NAV.filter((item) => !item.prominent);
 
     return (
-        <header className="bg-white border-b border-border sticky top-0 z-50">
-            <div className="max-w-[1100px] mx-auto px-4 h-14 md:h-16 flex items-center gap-4">
-                <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="MatsyaLink home">
-                    <img src={logoImg} alt="" width="32" height="32" className="h-8 w-8 object-contain" fetchpriority="high" />
-                    <span className="text-base font-bold text-text-primary">MatsyaLink</span>
+        <header className={`sticky top-0 z-50 md:border-b md:border-border ${menuLine ? 'border-b border-border' : ''}`}>
+            <div className="bg-white">
+            <div className="max-w-[1100px] mx-auto px-4 h-[60px] md:h-16 flex items-center gap-1 lg:gap-4">
+                <Link to="/" className="flex items-center gap-1.5 shrink-0" aria-label="MatsyaLink home">
+                    <img src={logoImg} alt="" width="55" height="44" className="h-10 min-[380px]:h-11 w-auto" fetchpriority="high" />
+                    <img src={wordImg} alt="" width="128" height="26" className="h-6 min-[380px]:h-[26px] w-auto" fetchpriority="high" />
                 </Link>
 
                 {/* Main links — wider screens only; phones use the bottom bar */}
-                <nav className="hidden md:flex items-center gap-1 ml-4" aria-label="Main">
+                <nav className="hidden md:flex items-center gap-1 ml-2 lg:ml-4" aria-label="Main">
                     {links.map(({ key, fallback, path, match }) => (
                         <NavLink
                             key={path}
                             to={path}
                             className={() => {
                                 const active = match(location.pathname);
-                                return `h-10 px-3 rounded-lg inline-flex items-center text-sm font-semibold transition-colors duration-150 ${
+                                return `h-10 px-2.5 lg:px-3 rounded-lg inline-flex items-center whitespace-nowrap text-sm font-semibold transition-colors duration-150 ${
                                     active ? 'text-primary bg-primary-muted' : 'text-text-secondary hover:text-text-primary hover:bg-surface-1'
                                 }`;
                             }}
@@ -65,7 +85,7 @@ const Navbar = () => {
                     ))}
                 </nav>
 
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-1 md:gap-2">
                     <Link to="/post/new" className="hidden md:inline-flex h-10 px-4 rounded-lg bg-primary text-white text-sm font-semibold items-center gap-1.5 hover:bg-primary-dark transition-colors">
                         <Plus size={18} strokeWidth={2} /> {t.navPost || 'Post'}
                     </Link>
@@ -77,10 +97,11 @@ const Navbar = () => {
                             aria-haspopup="listbox"
                             aria-expanded={langOpen}
                             aria-label="Change Language"
-                            className="h-10 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-text-secondary hover:bg-surface-1 transition-colors"
+                            className="h-11 px-2 md:px-2.5 rounded-lg inline-flex items-center gap-1.5 text-text-secondary hover:bg-surface-1 transition-colors"
                         >
-                            <Languages size={20} strokeWidth={1.75} />
-                            <span className="text-sm font-semibold">{LANGS.find((l) => l.code === language)?.label}</span>
+                            <Languages size={20} strokeWidth={1.75} className="max-[349px]:hidden" />
+                            <span className="md:hidden text-base font-semibold">{activeLang?.short}</span>
+                            <span className="hidden md:inline text-sm font-semibold">{activeLang?.label}</span>
                         </button>
                         {langOpen && (
                             <ul role="listbox" aria-label="Language"
@@ -107,16 +128,18 @@ const Navbar = () => {
 
                     {user ? (
                         <Link to="/profile/settings" aria-label={t.navProfile || 'Profile'}
-                            className="w-10 h-10 rounded-full bg-primary-muted text-primary font-bold flex items-center justify-center">
-                            {initial(user.name) || '•'}
+                            className="w-11 h-11 -mr-0.5 rounded-full flex items-center justify-center">
+                            <Avatar user={user} />
                         </Link>
                     ) : (
-                        <Link to="/login" className="h-10 px-4 rounded-lg border border-border-strong text-text-primary text-sm font-semibold inline-flex items-center hover:bg-surface-1 transition-colors">
+                        <Link to="/login" className="h-10 px-4 rounded-lg bg-primary text-white text-base md:text-sm font-semibold inline-flex items-center hover:bg-primary-dark transition-colors">
                             {t.login || 'Login'}
                         </Link>
                     )}
                 </div>
             </div>
+            </div>
+            {!menuLine && <WaterWave />}
         </header>
     );
 };

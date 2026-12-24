@@ -55,6 +55,16 @@ export const SaveButton = ({ item, className = '' }) => {
     );
 };
 
+/** "₹200 / kg" with the number large and the unit small. */
+export const Price = ({ text, className = '' }) => {
+    const [amount, unit] = text.split(' / ');
+    return (
+        <span className={`font-bold text-text-primary ${className}`}>
+            {amount}{unit && <span className="text-sm font-medium text-text-secondary"> / {unit}</span>}
+        </span>
+    );
+};
+
 /**
  * One card for every grid of posts (home, search, saved, my posts).
  * Photo first, then price, title, place. Buyers get WhatsApp + Call;
@@ -74,7 +84,7 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
             <Link to={href} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                 <div className="relative">
                     <Cover src={item.cover} category={item.category} alt={title} width={480}
-                        className="aspect-square md:aspect-[4/3] [&_img]:group-hover:scale-[1.03]" />
+                        className="aspect-square [&_img]:group-hover:scale-[1.03]" />
                     {isBuy && (
                         <span className="absolute left-2 top-2 px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">
                             {t.wantsToBuy || 'Wants to buy'}
@@ -83,21 +93,19 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
                     {!isOwner && <SaveButton item={item} className="absolute right-2 top-2" />}
                 </div>
                 <div className="px-3 pt-2.5 pb-2 flex-1 flex flex-col min-w-0">
-                    <p className="text-[15px] md:text-base font-bold text-text-primary leading-tight">
-                        {formatPrice(t, language, item.price, item.priceUnit, item.category)}
-                    </p>
-                    <h3 className="mt-0.5 text-sm text-text-primary font-medium leading-snug line-clamp-2">{title}</h3>
+                    <Price className="text-lg leading-6" text={formatPrice(t, language, item.price, item.priceUnit, item.category)} />
+                    <h3 className="text-base text-text-primary font-medium leading-snug line-clamp-2">{title}</h3>
                     {qty && (
-                        <p className="mt-1 text-xs font-semibold text-primary truncate">
+                        <p className="mt-0.5 text-sm leading-snug font-semibold text-primary line-clamp-2">
                             {isBuy ? `${t.needs || 'Needs'} ${qty}` : `${qty} ${t.qtyAvailable || 'available'}`}
                         </p>
                     )}
                     {(item.size || minOrder) && (
-                        <p className="mt-0.5 text-[11px] text-text-tertiary truncate">
+                        <p className="text-xs text-text-secondary truncate">
                             {[item.size, minOrder && `${t.minOrderShort || 'Min'} ${minOrder}`].filter(Boolean).join(' · ')}
                         </p>
                     )}
-                    <p className="mt-auto pt-1.5 flex items-center gap-1 text-xs text-text-tertiary min-w-0">
+                    <p className="mt-auto pt-1 flex items-center gap-1 text-xs text-text-secondary min-w-0">
                         <MapPin size={12} strokeWidth={2} className="shrink-0" />
                         <span className="truncate">{place}</span>
                         <span className="shrink-0 ml-auto pl-1">{timeAgo(language, item.createdAt)}</span>

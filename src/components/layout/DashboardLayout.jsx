@@ -1,7 +1,8 @@
 import { useState, useContext, useCallback, lazy, Suspense } from 'react';
 import Sidebar from './Sidebar';
-import { Menu, Bot } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import WaterWave from './WaterWave';
+import { Menu, Bot, Plus } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -17,6 +18,8 @@ const DashboardLayout = ({ children }) => {
     const { user } = useContext(AuthContext);
     const { t } = useLanguage();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const onMyPosts = /^\/profile\/(listings|posts|saved)/.test(pathname);
 
     const handleLaunchFormFromAI = useCallback((data) => {
         navigate(data.actionType === 'buying' ? '/post/buy' : '/post', { state: { initialData: data } });
@@ -43,30 +46,48 @@ const DashboardLayout = ({ children }) => {
 
             <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
                 {/* Section menu (phones): opens the side menu with Learning, orders, saved… */}
-                <div className="lg:hidden bg-white border-b border-border px-2 h-12 flex items-center">
+                <div className="lg:hidden relative z-10 bg-white md:border-b md:border-border pl-1.5 pr-4 h-14 flex items-center">
                     <button
                         type="button"
                         onClick={() => setIsSidebarOpen(true)}
-                        className="h-10 px-2 rounded-lg inline-flex items-center gap-2 text-text-secondary font-semibold text-sm hover:bg-surface-1"
+                        className="h-11 px-2.5 rounded-lg inline-flex items-center gap-2 text-text-primary font-semibold text-base hover:bg-surface-1"
                         aria-label="Open navigation menu"
                     >
-                        <Menu size={20} strokeWidth={1.75} /> {t.navMenu || 'Menu'}
+                        <Menu size={22} strokeWidth={2} /> {t.navMenu || 'Menu'}
                     </button>
+                    {user.role !== 'admin' && (
+                        <button
+                            type="button"
+                            onClick={() => setIsFarmingAIAgentOpen(true)}
+                            className="ml-auto h-11 px-3 rounded-lg inline-flex items-center gap-1.5 text-text-primary font-semibold text-base hover:bg-surface-1"
+                            title="Ask Farming AI"
+                            aria-label="Ask Farming AI"
+                        >
+                            <Bot size={21} strokeWidth={1.9} /> {t.askAI || 'Ask AI'}
+                        </button>
+                    )}
+                    {onMyPosts && (
+                        <Link to="/post/new" className="h-10 pl-3 pr-4 rounded-lg bg-primary text-white font-semibold text-base inline-flex items-center gap-1 hover:bg-primary-dark">
+                            <Plus size={20} strokeWidth={2.4} /> {t.navPost || 'Post'}
+                        </Link>
+                    )}
                 </div>
+                <div className="md:hidden relative z-10"><WaterWave /></div>
 
                 {/* Main content */}
-                <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 lg:p-8 pb-24 md:pb-8">
+                <main className="water-top flex-1 overflow-x-hidden overflow-y-auto p-4 pt-9 md:p-6 lg:p-8 pb-24 md:pb-8">
                     <div className="max-w-[1100px] mx-auto">
                         {children}
                     </div>
                 </main>
             </div>
 
-            {/* Farming AI assistant (feature unchanged; not shown to admins, it's still in the menu) */}
+            {/* Farming AI assistant on wide screens; smaller screens have it on the Menu line above.
+                Not shown to admins, it's still in the menu. */}
             {user.role !== 'admin' && <button
                 onClick={() => setIsFarmingAIAgentOpen(true)}
                 type="button"
-                className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-40 w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:bg-primary-dark transition-colors"
+                className="hidden lg:flex fixed bottom-8 right-8 z-40 w-14 h-14 rounded-full bg-primary text-white shadow-lg items-center justify-center hover:bg-primary-dark transition-colors"
                 title="Ask Farming AI"
                 aria-label="Ask Farming AI"
             >

@@ -6,14 +6,15 @@ import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
 import useFavorites from '../../hooks/useFavorites';
 import PostCard from '../../features/product/components/PostCard';
+import OwnerPostRow from '../../features/product/components/OwnerPostRow';
 import { CardSkeleton, GRID } from '../../features/product/components/PostFeed';
 import { toCardItem, formatNumber } from '../../utils/postOptions';
 import { EmptyState, Button } from '../../components/ui';
 
 const Stat = ({ icon: Icon, label, value }) => (
-    <div className="bg-white rounded-2xl border border-border/80 p-3 md:p-4">
-        <p className="flex items-center gap-1.5 text-xs md:text-sm text-text-tertiary"><Icon size={15} strokeWidth={1.75} className="shrink-0" /> <span className="truncate first-letter:uppercase">{label}</span></p>
-        <p className="mt-1 text-2xl md:text-3xl font-bold text-text-primary tabular-nums">{value}</p>
+    <div className="min-w-0 flex flex-col-reverse items-center md:block md:bg-white md:rounded-2xl md:border md:border-border/80 md:p-4">
+        <p className="max-w-full flex items-center gap-1.5 text-sm text-text-secondary"><Icon size={15} strokeWidth={1.75} className="shrink-0" /> <span className="truncate first-letter:uppercase">{label}</span></p>
+        <p className="md:mt-1 text-2xl leading-7 md:text-3xl font-bold text-text-primary tabular-nums">{value}</p>
     </div>
 );
 
@@ -53,22 +54,25 @@ const MyPosts = ({ tab = 'mine' }) => {
         }
     };
 
+    const edit = (item) => navigate(item.kind === 'buy' ? `/post/buy/${item._id}/edit` : `/post/${item._id}/edit`);
+
     const live = posts?.filter((p) => p.status === 'approved') || [];
     const views = live.reduce((n, p) => n + (p.views || 0), 0);
     const contacts = live.reduce((n, p) => n + (p.contactTaps || 0), 0);
     const fmt = (n) => formatNumber(n, language);
 
     return (
-        <div className="space-y-5">
-            <div className="flex items-center justify-between gap-3">
+        <div className="space-y-3.5 md:space-y-5">
+            {/* Smaller screens have "+ Post" on the Menu line, and the tab is the title */}
+            <div className="sr-only lg:not-sr-only lg:flex items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-text-primary">{t.navMyPosts || 'My posts'}</h1>
-                <Button to="/post/new" size="sm"><Plus size={16} strokeWidth={2} /> {t.postForFree || 'Post for free'}</Button>
+                <Button to="/post/new" size="sm" className="hidden lg:inline-flex"><Plus size={16} strokeWidth={2} /> {t.postForFree || 'Post for free'}</Button>
             </div>
 
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-white border border-border max-w-sm" role="tablist">
+            <div className="max-lg:!mt-0 grid grid-cols-2 p-1 rounded-xl bg-[#DCE8E7] md:bg-white md:border md:border-border md:max-w-sm" role="tablist">
                 {[['mine', '/profile/listings', t.myAds || 'My posts'], ['saved', '/profile/saved', `${t.saved || 'Saved'}${saved.length ? ` (${fmt(saved.length)})` : ''}`]].map(([v, to, label]) => (
                     <Link key={v} to={to} role="tab" aria-selected={tab === v}
-                        className={`h-10 rounded-lg text-sm font-semibold flex items-center justify-center transition-colors ${tab === v ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'}`}>
+                        className={`h-11 md:h-10 rounded-lg text-[17px] md:text-sm font-semibold flex items-center justify-center transition-colors ${tab === v ? 'bg-white text-primary md:bg-primary md:text-white' : 'text-text-secondary hover:text-text-primary'}`}>
                         {label}
                     </Link>
                 ))}
@@ -97,13 +101,18 @@ const MyPosts = ({ tab = 'mine' }) => {
                         <EmptyState icon={Package} title={t.noSalesPost || 'You have not posted anything yet.'}
                             action={<Button to="/post/new">{t.postForFree || 'Post for free'}</Button>} />
                     ) : (
-                        <div className={GRID}>
-                            {posts.map((item) => (
-                                <PostCard key={`${item.kind}:${item._id}`} item={item} isOwner
-                                    onEdit={() => navigate(item.kind === 'buy' ? `/post/buy/${item._id}/edit` : `/post/${item._id}/edit`)}
-                                    onDelete={() => remove(item)} />
-                            ))}
-                        </div>
+                        <>
+                            <div className="md:hidden space-y-2.5">
+                                {posts.map((item) => (
+                                    <OwnerPostRow key={`${item.kind}:${item._id}`} item={item} onEdit={() => edit(item)} onDelete={() => remove(item)} />
+                                ))}
+                            </div>
+                            <div className={`max-md:!hidden ${GRID}`}>
+                                {posts.map((item) => (
+                                    <PostCard key={`${item.kind}:${item._id}`} item={item} isOwner onEdit={() => edit(item)} onDelete={() => remove(item)} />
+                                ))}
+                            </div>
+                        </>
                     )}
                 </>
             )}

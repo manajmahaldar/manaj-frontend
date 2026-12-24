@@ -126,7 +126,7 @@ const HeroBanner = () => {
             ref={root}
             aria-roledescription="carousel"
             aria-label={t.bnLabel || 'Highlights'}
-            className="group/banner relative overflow-hidden rounded-2xl bg-ocean-deep text-white h-[200px] md:h-[300px] select-none touch-pan-y"
+            className="group/banner relative overflow-hidden rounded-2xl bg-ocean-deep text-white h-[188px] md:h-[300px] select-none touch-pan-y"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => { onPointerUp(); setPaused(false); }}
             onPointerDown={onPointerDown}
@@ -173,14 +173,14 @@ const HeroBanner = () => {
                         )}
 
                         <div className={`relative h-full flex flex-col justify-center px-5 md:px-10 ${s.art ? 'max-w-full sm:max-w-[50%]' : 'max-w-[80%] sm:max-w-[52%]'} md:max-w-[46%]`}>
-                            <p className="text-[11px] md:text-xs font-semibold uppercase tracking-[0.14em] text-[#F3C969]">{s.eyebrow}</p>
-                            <h2 className="mt-1.5 text-xl leading-tight md:text-[34px] md:leading-[1.15] font-bold">{s.title}</h2>
+                            <p className="hidden md:block text-xs font-semibold uppercase tracking-[0.14em] text-[#F3C969]">{s.eyebrow}</p>
+                            <h2 className="md:mt-1.5 text-[22px] leading-[1.2] md:text-[34px] md:leading-[1.15] font-bold">{s.title}</h2>
                             {s.art && <div className="sm:hidden mt-3 mx-auto w-full max-w-[290px]">{i === index && <FarmerToFarmer t={t} />}</div>}
                             <Link
                                 to={s.to}
                                 tabIndex={i === index ? 0 : -1}
                                 draggable="false"
-                                className={`${s.art ? 'hidden sm:inline-flex' : 'inline-flex'} mt-3 md:mt-5 self-start items-center gap-1.5 h-9 md:h-11 px-4 md:px-5 rounded-full bg-white text-ocean text-sm md:text-base font-semibold hover:bg-[#F3C969] transition-colors`}
+                                className={`${s.art ? 'hidden sm:inline-flex' : 'inline-flex'} mt-3 md:mt-5 self-start items-center gap-1.5 h-11 px-[18px] md:px-5 rounded-lg md:rounded-full bg-white text-ocean text-base font-semibold hover:bg-[#F3C969] transition-colors`}
                             >
                                 {s.cta} <ArrowRight size={16} strokeWidth={2} />
                             </Link>

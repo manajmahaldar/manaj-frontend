@@ -115,7 +115,7 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
+        <div className="water-top min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
             <div className="w-full max-w-sm">
                 {step === 'phone' ? (
                     <form

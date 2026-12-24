@@ -11,28 +11,28 @@ const MobileBottomNav = () => {
 
     return (
         <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-border pb-safe">
-            <div className="flex items-stretch h-16">
+            <div className="flex items-stretch h-[66px]">
                 {MAIN_NAV.map(({ key, fallback, path, icon: Icon, match, prominent }) => {
                     const label = t[key] || fallback;
                     const active = match(pathname);
                     if (prominent) {
                         return (
                             <Link key={path} to={path} aria-label={label}
-                                className="flex-1 flex flex-col items-center justify-center gap-1">
-                                <span className="w-12 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
+                                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5">
+                                <span className="w-[50px] h-8 rounded-lg bg-primary text-white flex items-center justify-center">
                                     <Icon size={24} strokeWidth={2} />
                                 </span>
-                                <span className="text-xs font-semibold text-primary leading-none">{label}</span>
+                                <span className="text-xs font-semibold text-primary">{label}</span>
                             </Link>
                         );
                     }
                     return (
                         <Link key={path} to={path} aria-current={active ? 'page' : undefined}
-                            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 transition-colors ${
-                                active ? 'text-primary' : 'text-text-tertiary'
+                            className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                                active ? 'text-primary' : 'text-text-secondary'
                             }`}>
-                            <Icon size={22} strokeWidth={active ? 2 : 1.75} />
-                            <span className={`text-xs leading-none truncate max-w-full px-1 ${active ? 'font-semibold' : 'font-medium'}`}>{label}</span>
+                            <span className="h-8 flex items-center"><Icon size={24} strokeWidth={active ? 2.2 : 1.8} /></span>
+                            <span className={`text-xs truncate max-w-full tracking-tight ${active ? 'font-semibold' : 'font-medium'}`}>{label}</span>
                         </Link>
                     );
                 })}

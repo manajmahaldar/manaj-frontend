@@ -24,31 +24,30 @@ const BuyerRequests = () => {
     return (
         <section className="space-y-2.5">
             <div className="flex items-center justify-between">
-                <h2 className="text-lg md:text-xl font-bold text-text-primary">{t.homeBuyersLooking || 'Buyers are looking for'}</h2>
+                <h2 className="text-xl font-bold text-text-primary">{t.homeBuyersLooking || 'Buyers are looking for'}</h2>
                 <Link to="/listings?view=buy" className="flex items-center text-sm font-semibold text-primary">
                     {t.seeAll || 'See all'} <ChevronRight size={16} />
                 </Link>
             </div>
-            <div className="-mx-4 px-4 flex gap-2.5 overflow-x-auto no-scrollbar snap-x md:mx-0 md:px-0">
+            <div className="-mx-4 px-4 flex gap-2.5 overflow-x-auto no-scrollbar snap-x scroll-px-4 md:scroll-px-0 md:mx-0 md:px-0">
                 {items.map((item) => {
                     const title = postTitle(t, item);
                     const place = [item.district, item.state].filter(Boolean).map((p) => t.districts?.[p] || p)[0] || '';
                     return (
                         <Link key={item._id} to={postPath('buy', item._id)}
-                            className="snap-start shrink-0 w-[232px] bg-white rounded-xl border border-border/80 p-2.5 flex gap-2.5 hover:border-border-strong transition-colors">
+                            className="snap-start shrink-0 w-[240px] bg-white rounded-xl border border-border/80 p-3 flex gap-3 hover:border-border-strong transition-colors">
                             <img src={item.cover ? cdnImage(item.cover, 120) : placeholderFor(item.category)} alt="" width="56" height="56" loading="lazy"
                                 className="w-14 h-14 rounded-lg object-cover bg-surface-2 shrink-0" />
                             <span className="min-w-0 flex-1">
-                                <span className="block text-[11px] font-semibold text-accent">{t.wantsToBuy || 'Wants to buy'}</span>
-                                <span className="block text-sm font-semibold text-text-primary truncate">{title}</span>
+                                <span className="block text-base leading-snug font-semibold text-text-primary line-clamp-2">{title}</span>
                                 {(() => {
                                     const qty = formatQuantity(t, language, item.quantity, item.quantityUnit, item.category);
-                                    return qty && <span className="block text-xs font-semibold text-primary truncate">{t.needs || 'Needs'} {qty}</span>;
+                                    return qty && <span className="block text-sm font-semibold text-accent truncate">{t.needs || 'Needs'} {qty}</span>;
                                 })()}
-                                <span className="block text-xs text-text-secondary truncate">
+                                <span className="block text-sm text-text-secondary truncate">
                                     {formatPrice(t, language, item.price, item.priceUnit, item.category)}
                                 </span>
-                                {place && <span className="flex items-center gap-0.5 text-[11px] text-text-tertiary truncate"><MapPin size={10} />{place}</span>}
+                                {place && <span className="flex items-center gap-0.5 text-xs text-text-secondary truncate"><MapPin size={12} className="shrink-0" />{place}</span>}
                             </span>
                         </Link>
                     );

@@ -66,15 +66,15 @@ export default {
       },
 
       // ─── FONT FAMILY ────────────────────────────────────────────────────
-      // Inter for Latin; Noto Sans for Bengali, Devanagari and Odia.
+      // Anek: one family drawn for Latin, Bengali, Devanagari and Odia together.
       fontFamily: {
-        sans: ["Inter", "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans Oriya", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Anek Latin", "Anek Bangla", "Anek Devanagari", "Anek Odia", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
 
       // ─── FONT SIZE SCALE ────────────────────────────────────────────────
       fontSize: {
         "2xs": ["0.625rem", { lineHeight: "1rem" }],       // 10px
-        "xs":  ["0.75rem",  { lineHeight: "1.125rem" }],   // 12px
+        "xs":  ["0.8125rem", { lineHeight: "1.125rem" }],  // 13px
         "sm":  ["0.875rem", { lineHeight: "1.25rem" }],    // 14px
         "base":["1rem",     { lineHeight: "1.5rem" }],     // 16px
         "lg":  ["1.125rem", { lineHeight: "1.75rem" }],    // 18px
