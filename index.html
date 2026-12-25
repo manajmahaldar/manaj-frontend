@@ -19,11 +19,27 @@
     rel="stylesheet"
   />
 
-  <!-- Dynamic description, Open Graph, and Twitter Card tags are managed exclusively by React Helmet (src/components/common/SEO.jsx). -->
+  <meta name="description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman." data-rh="true">
   <meta name="keywords" content="MatsyaLink, fish marketplace India, fish seed, fish feed, fish medicine, aquaculture equipment">
   <meta name="robots" content="index, follow" id="meta-robots">
   <link rel="canonical" href="https://www.matsyalink.com/" id="link-canonical">
   <meta name="theme-color" content="#0E6B68">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" data-rh="true">
+  <meta property="og:site_name" content="MatsyaLink" data-rh="true">
+  <meta property="og:url" content="https://www.matsyalink.com/" data-rh="true">
+  <meta property="og:title" content="MatsyaLink – Fish, Fish Seed, Feed &amp; Aquaculture Marketplace India" data-rh="true">
+  <meta property="og:description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman." data-rh="true">
+  <meta property="og:image" content="https://www.matsyalink.com/logo512.png" data-rh="true">
+  <meta property="og:locale" content="en_IN" data-rh="true">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" data-rh="true">
+  <meta name="twitter:url" content="https://www.matsyalink.com/" data-rh="true">
+  <meta name="twitter:title" content="MatsyaLink – Fish, Fish Seed, Feed &amp; Aquaculture Marketplace India" data-rh="true">
+  <meta name="twitter:description" content="Buy and sell fish, fish seed, fish feed, fish medicine and aquaculture equipment on MatsyaLink. Connect directly with buyers and suppliers across India. No middleman." data-rh="true">
+  <meta name="twitter:image" content="https://www.matsyalink.com/logo512.png" data-rh="true">
 
   <!-- Structured Data (Organization & WebSite) -->
   <script type="application/ld+json">
@@ -68,18 +84,6 @@
   </script>
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/logo192.png">
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then(registration => {
-          console.log('SW registered: ', registration);
-        }).catch(registrationError => {
-          console.log('SW registration failed: ', registrationError);
-        });
-      });
-    }
-  </script>
 </head>
 <body>
   <div id="root"></div>
