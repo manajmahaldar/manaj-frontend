@@ -9,15 +9,55 @@ import SEO from '../../../components/common/SEO';
 import ContactButtons from '../../../components/common/ContactButtons';
 import OrderModal from '../components/OrderModal';
 import { SaveButton } from '../components/PostCard';
-import { PageLoaderSkeleton } from '../../../components/common/Skeletons';
+import { getProductCache, setProductCache } from '../../../utils/feedCache';
 import { translateText } from '../../learning/utils/autoTranslate';
 import {
-    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem
+    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, cdnSrcSet, timeAgo, toCardItem
 } from '../../../utils/postOptions';
+
+const previewToProduct = (preview, isSell) => {
+    if (!preview) return null;
+    const owner = preview.sellerName ? { name: preview.sellerName } : null;
+    return {
+        _id: preview._id,
+        category: preview.category,
+        subCategory: preview.subCategory || '',
+        [isSell ? 'productName' : 'fishName']: preview.title,
+        [isSell ? 'price' : 'buyingPrice']: preview.price,
+        priceUnit: preview.priceUnit,
+        [isSell ? 'quantity' : 'requiredQuantity']: preview.quantity,
+        quantityUnit: preview.quantityUnit,
+        size: preview.size || '',
+        minOrder: preview.minOrder || null,
+        photos: preview.cover ? [preview.cover] : [],
+        district: preview.state || '',
+        localDistrict: preview.district || '',
+        createdAt: preview.createdAt,
+        [isSell ? 'sellerId' : 'traderId']: owner,
+        _isPreview: true,
+    };
+};
+
+const ProductDetailSkeleton = () => (
+    <div className="bg-white min-h-screen pb-28 md:pb-16 animate-pulse">
+        <div className="max-w-[1100px] mx-auto md:px-4 md:pt-8 md:grid md:grid-cols-2 md:gap-10">
+            <div className="aspect-[4/3] bg-surface-2 md:rounded-xl" />
+            <div className="px-5 pt-5 md:px-0 md:pt-0 space-y-4">
+                <div className="h-6 w-24 rounded-md bg-surface-2" />
+                <div className="h-8 w-3/4 rounded-md bg-surface-2" />
+                <div className="h-7 w-1/3 rounded-md bg-surface-2" />
+                <div className="h-20 w-full rounded-xl bg-surface-2" />
+                <div className="h-12 w-full rounded-xl bg-surface-2" />
+            </div>
+        </div>
+    </div>
+);
 
 /** Swipeable photos (scroll-snap), fixed 4:3 box so nothing jumps. */
 const Gallery = ({ photos, video, category, alt }) => {
     const [index, setIndex] = useState(0);
+    const [failedUrls, setFailedUrls] = useState({});
+    const [hiResLoaded, setHiResLoaded] = useState({});
     const track = useRef(null);
     const media = [
         ...(video ? [{ type: 'video', url: video }] : []),
@@ -30,27 +70,50 @@ const Gallery = ({ photos, video, category, alt }) => {
         if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth));
     };
 
+    const markFailed = (url) => setFailedUrls((prev) => ({ ...prev, [url]: true }));
+
     return (
         <div className="relative bg-surface-2 md:rounded-xl md:overflow-hidden">
             <div ref={track} onScroll={onScroll} className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar aspect-[4/3]">
-                {media.map((m, i) => (
-                    <div key={m.url} className="w-full h-full shrink-0 snap-center">
-                        {m.type === 'video' ? (
-                            <video src={m.url} controls playsInline className="w-full h-full object-cover" />
-                        ) : (
-                            <img
-                                src={m.local ? m.url : cdnImage(m.url, 1200)}
-                                alt={alt}
-                                width={1200}
-                                height={900}
-                                loading={i === 0 ? 'eager' : 'lazy'}
-                                fetchpriority={i === 0 ? 'high' : 'auto'}
-                                decoding="async"
-                                className="w-full h-full object-cover"
-                            />
-                        )}
-                    </div>
-                ))}
+                {media.map((m, i) => {
+                    const failed = failedUrls[m.url];
+                    const useLocal = m.local || failed;
+                    const src = failed ? placeholderFor(category) : (m.local ? m.url : cdnImage(m.url, 800));
+                    const srcSet = useLocal ? undefined : cdnSrcSet(m.url, [480, 800, 1200]);
+                    const thumbSrc = !useLocal && i === 0 ? cdnImage(m.url, 480) : null;
+                    return (
+                        <div key={m.url} className="relative w-full h-full shrink-0 snap-center bg-surface-2">
+                            {m.type === 'video' ? (
+                                <video src={m.url} controls playsInline className="w-full h-full object-cover" />
+                            ) : (
+                                <>
+                                    {thumbSrc && !hiResLoaded[m.url] && (
+                                        <img
+                                            src={thumbSrc}
+                                            alt=""
+                                            aria-hidden="true"
+                                            className="absolute inset-0 w-full h-full object-cover"
+                                        />
+                                    )}
+                                    <img
+                                        src={src}
+                                        srcSet={srcSet}
+                                        sizes={srcSet ? '(max-width: 768px) 100vw, 540px' : undefined}
+                                        alt={alt}
+                                        width={1200}
+                                        height={900}
+                                        loading={i === 0 ? 'eager' : 'lazy'}
+                                        fetchPriority={i === 0 ? 'high' : 'auto'}
+                                        decoding="async"
+                                        onLoad={() => setHiResLoaded((prev) => ({ ...prev, [m.url]: true }))}
+                                        onError={() => markFailed(m.url)}
+                                        className="relative w-full h-full object-cover"
+                                    />
+                                </>
+                            )}
+                        </div>
+                    );
+                })}
             </div>
             {media.length > 1 && (
                 <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
@@ -73,7 +136,12 @@ const ProductDetails = () => {
     const isSell = type === 'selling';
     const kind = isSell ? 'sell' : 'buy';
 
-    const [product, setProduct] = useState(location.state?.product || null);
+    const [product, setProduct] = useState(() => (
+        location.state?.product
+        || getProductCache(kind, id)?.data
+        || previewToProduct(location.state?.preview, isSell)
+        || null
+    ));
     const [loading, setLoading] = useState(!product);
     const [error, setError] = useState(null);
     const [description, setDescription] = useState('');
@@ -82,9 +150,25 @@ const ProductDetails = () => {
 
     useEffect(() => {
         let alive = true;
+        const cached = getProductCache(kind, id);
+        const preview = previewToProduct(location.state?.preview, isSell);
+        if (cached?.data) {
+            setProduct(cached.data);
+            setLoading(false);
+        } else if (preview) {
+            setProduct(preview);
+            setLoading(false);
+        } else {
+            setLoading(true);
+        }
+        setError(null);
         api.get(isSell ? `/listings/${id}` : `/posts/${id}`)
-            .then((res) => { if (alive) setProduct(res.data); })
-            .catch(() => { if (alive) setError(t.noDataFound || 'Post not found'); })
+            .then((res) => {
+                if (!alive) return;
+                setProduct(res.data);
+                setProductCache(kind, id, res.data);
+            })
+            .catch(() => { if (alive && !cached?.data && !preview) setError(t.noDataFound || 'Post not found'); })
             .finally(() => { if (alive) setLoading(false); });
         return () => { alive = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,7 +197,7 @@ const ProductDetails = () => {
         return () => { alive = false; };
     }, [rawDescription, language]);
 
-    if (loading && !product) return <PageLoaderSkeleton />;
+    if (loading && !product) return <ProductDetailSkeleton />;
     if (error && !product) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">

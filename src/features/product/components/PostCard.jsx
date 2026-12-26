@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useState, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Pencil, Trash2, ShoppingBag, AlertCircle, Heart, Eye, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -6,27 +6,45 @@ import { useLanguage } from '../../../context/LanguageContext';
 import ContactButtons from '../../../components/common/ContactButtons';
 import useFavorites from '../../../hooks/useFavorites';
 import {
-    postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
+    postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, cdnSrcSet, timeAgo, postPath
 } from '../../../utils/postOptions';
 
 /** Cover photo with a fixed box, so cards never jump while images load. */
-export const Cover = ({ src, category, alt, width = 400, className = '' }) => {
+export const Cover = ({ src, category, alt, width = 480, priority = false, className = '' }) => {
+    const imgRef = useRef(null);
     const [loaded, setLoaded] = useState(false);
     const [failed, setFailed] = useState(false);
-    const url = !src || failed ? placeholderFor(category) : cdnImage(src, width);
+    const isPlaceholder = !src || failed;
+    const url = isPlaceholder ? placeholderFor(category) : cdnImage(src, width);
+    const srcSet = isPlaceholder ? undefined : cdnSrcSet(src, [320, 480, 720]);
+
+    useLayoutEffect(() => {
+        setFailed(false);
+        const el = imgRef.current;
+        if (el && el.complete && el.naturalWidth > 0) {
+            setLoaded(true);
+        } else {
+            setLoaded(false);
+        }
+    }, [url]);
+
     return (
         <div className={`relative overflow-hidden bg-surface-2 ${className}`}>
             {!loaded && <div className="absolute inset-0 animate-pulse bg-surface-2" />}
             <img
+                ref={imgRef}
                 src={url}
+                srcSet={srcSet}
+                sizes={srcSet ? '(max-width: 768px) 46vw, 260px' : undefined}
                 alt={alt}
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
                 decoding="async"
                 width={width}
                 height={width}
                 onLoad={() => setLoaded(true)}
                 onError={() => { setFailed(true); setLoaded(true); }}
-                className={`w-full h-full object-cover transition-[opacity,transform] duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+                className={`w-full h-full object-cover transition-[opacity,transform] duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
             />
         </div>
     );
@@ -60,7 +78,7 @@ export const SaveButton = ({ item, className = '' }) => {
  * Photo first, then price, title, place. Buyers get WhatsApp + Call;
  * owners see how the post is doing (views, contacts) with Edit / Delete.
  */
-const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
+const PostCard = ({ item, isOwner, priority = false, onEdit, onDelete, onOrder }) => {
     const { t, language } = useLanguage();
     const title = postTitle(t, item);
     const place = [item.district, item.state].filter(Boolean).map((p) => t.districts?.[p] || p)[0] || '';
@@ -71,9 +89,9 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
 
     return (
         <article className="group h-full bg-white rounded-2xl border border-border/80 overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-[0_6px_24px_-8px_rgba(11,60,73,0.18)]">
-            <Link to={href} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+            <Link to={href} state={{ preview: item }} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                 <div className="relative">
-                    <Cover src={item.cover} category={item.category} alt={title} width={480}
+                    <Cover src={item.cover} category={item.category} alt={title} width={480} priority={priority}
                         className="aspect-square md:aspect-[4/3] [&_img]:group-hover:scale-[1.03]" />
                     {isBuy && (
                         <span className="absolute left-2 top-2 px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">

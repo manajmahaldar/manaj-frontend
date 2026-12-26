@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, MapPin } from 'lucide-react';
 import api from '../../utils/api';
+import { getFeedCache, setFeedCache } from '../../utils/feedCache';
 import { useLanguage } from '../../context/LanguageContext';
 import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postPath } from '../../utils/postOptions';
 
@@ -9,14 +10,22 @@ import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postP
  * "Buyers are looking for": a small row of the latest want-to-buy posts, so
  * sellers see demand right on the home page. Hidden when there are none.
  */
+const BUYER_CACHE_KEY = 'home:buyer-requests';
+
 const BuyerRequests = () => {
     const { t, language } = useLanguage();
-    const [items, setItems] = useState(null);
+    const [items, setItems] = useState(() => getFeedCache(BUYER_CACHE_KEY)?.items || null);
 
     useEffect(() => {
+        const hit = getFeedCache(BUYER_CACHE_KEY);
+        if (hit && !hit.isStale) return;
         api.get('/feed', { params: { view: 'buy', limit: 10, page: 1 } })
-            .then(({ data }) => setItems(data.items || []))
-            .catch(() => setItems([]));
+            .then(({ data }) => {
+                const list = data.items || [];
+                setItems(list);
+                setFeedCache(BUYER_CACHE_KEY, { items: list, hasMore: false });
+            })
+            .catch(() => { if (!hit) setItems([]); });
     }, []);
 
     if (!items?.length) return null;
@@ -34,7 +43,7 @@ const BuyerRequests = () => {
                     const title = postTitle(t, item);
                     const place = [item.district, item.state].filter(Boolean).map((p) => t.districts?.[p] || p)[0] || '';
                     return (
-                        <Link key={item._id} to={postPath('buy', item._id)}
+                        <Link key={item._id} to={postPath('buy', item._id)} state={{ preview: item }}
                             className="snap-start shrink-0 w-[232px] bg-white rounded-xl border border-border/80 p-2.5 flex gap-2.5 hover:border-border-strong transition-colors">
                             <img src={item.cover ? cdnImage(item.cover, 120) : placeholderFor(item.category)} alt="" width="56" height="56" loading="lazy"
                                 className="w-14 h-14 rounded-lg object-cover bg-surface-2 shrink-0" />

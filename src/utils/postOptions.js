@@ -147,6 +147,12 @@ export const cdnImage = (url, width) => {
         : url.replace('/upload/', `/upload/${t}/`);
 };
 
+/** Responsive Cloudinary srcset for crisp, minimal-byte image delivery. */
+export const cdnSrcSet = (url, widths = [320, 480, 720]) => {
+    if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return undefined;
+    return widths.map((w) => `${cdnImage(url, w)} ${w}w`).join(', ');
+};
+
 /** "2 hours ago" in the reader's language (Intl handles Bengali/Hindi/Odia words and digits). */
 export const timeAgo = (language, date) => {
     if (!date) return '';

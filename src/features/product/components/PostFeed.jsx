@@ -3,6 +3,7 @@ import { SearchX, WifiOff } from 'lucide-react';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import api from '../../../utils/api';
+import { getFeedCache, setFeedCache } from '../../../utils/feedCache';
 import PostCard from './PostCard';
 import { Skeleton, EmptyState, Button } from '../../../components/ui';
 
@@ -30,23 +31,25 @@ export const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap
 const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
     const { t } = useLanguage();
     const { user } = useContext(AuthContext);
-    const [items, setItems] = useState([]);
-    const [page, setPage] = useState(1);
-    const [hasMore, setHasMore] = useState(false);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-    const sentinel = useRef(null);
-    const requestId = useRef(0);
-
     const params = JSON.stringify({
         ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v != null)),
         // Nearby posts first for signed-in users with a saved place
         ...(user?.district && !filters.sort ? { state: user.district, area: user.localDistrict || '' } : {})
     });
+    const cacheKey = `${params}|counts:${withCounts ? 1 : 0}`;
+    const initialHit = getFeedCache(cacheKey);
 
-    const load = useCallback(async (nextPage) => {
+    const [items, setItems] = useState(() => initialHit?.items || []);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(() => initialHit?.hasMore || false);
+    const [loading, setLoading] = useState(() => !initialHit);
+    const [error, setError] = useState(false);
+    const sentinel = useRef(null);
+    const requestId = useRef(0);
+
+    const load = useCallback(async (nextPage, { silent = false } = {}) => {
         const id = ++requestId.current;
-        setLoading(true);
+        if (!silent) setLoading(true);
         setError(false);
         try {
             const query = { ...JSON.parse(params), page: nextPage, limit: PAGE_SIZE };
@@ -56,17 +59,34 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
             setItems((prev) => (nextPage === 1 ? data.items : [...prev, ...data.items]));
             setHasMore(data.hasMore);
             setPage(nextPage);
+            if (nextPage === 1) {
+                setFeedCache(cacheKey, { items: data.items, hasMore: data.hasMore, counts: data.counts || null });
+            }
             if (data.counts) onCounts?.(data.counts);
         } catch {
-            if (id === requestId.current) setError(true);
+            if (id === requestId.current && !silent) setError(true);
         } finally {
             if (id === requestId.current) setLoading(false);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [params, withCounts]);
+    }, [params, cacheKey, withCounts]);
 
-    // New filters → start again from page 1
-    useEffect(() => { load(1); }, [load]);
+    // New filters → use cache immediately if present, otherwise show skeleton; always revalidate page 1
+    useEffect(() => {
+        const hit = getFeedCache(cacheKey);
+        if (hit) {
+            setItems(hit.items);
+            setHasMore(hit.hasMore);
+            setPage(1);
+            setLoading(false);
+            if (hit.counts) onCounts?.(hit.counts);
+            if (hit.isStale) load(1, { silent: true });
+        } else {
+            setItems([]);
+            load(1);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cacheKey, load]);
 
     // Load the next page when the bottom comes into view
     useEffect(() => {
@@ -86,7 +106,7 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
             <div className={GRID}>
                 {firstLoad
                     ? Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)
-                    : items.map((item) => <PostCard key={item._id} item={item} />)}
+                    : items.map((item, idx) => <PostCard key={item._id} item={item} priority={idx < 4} />)}
                 {!firstLoad && loading && Array.from({ length: 2 }, (_, i) => <CardSkeleton key={`more-${i}`} />)}
             </div>
 
