@@ -12,9 +12,11 @@ import UserPhoto from '../../../components/common/UserPhoto';
 import OrderModal from '../components/OrderModal';
 import { SaveButton } from '../components/PostCard';
 import { PageLoaderSkeleton } from '../../../components/common/Skeletons';
+import useNearby from '../../../hooks/useNearby';
+import { kmBetween } from '../../../utils/viewerLocation';
 import { translateText } from '../../learning/utils/autoTranslate';
 import {
-    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem
+    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem, distanceText
 } from '../../../utils/postOptions';
 
 /**
@@ -127,6 +129,8 @@ const ProductDetails = () => {
         return () => { alive = false; };
     }, [rawDescription, language]);
 
+    const { at: viewerAt } = useNearby();
+
     if (loading && !product) return <PageLoaderSkeleton />;
     if (error && !product) {
         return (
@@ -147,6 +151,11 @@ const ProductDetails = () => {
     const qty = formatQuantity(t, language, isSell ? product.quantity : product.requiredQuantity, product.quantityUnit, product.category);
     const price = isSell ? product.price : product.buyingPrice;
     const place = [product.village, product.localDistrict, product.district].filter(Boolean).map((p) => t.districts?.[p] || p).join(', ');
+    // How far: worked out from both positions, else what the card said
+    const [postLng, postLat] = product.location?.coordinates || [];
+    const away = isOwner ? '' : distanceText(t, language, viewerAt && Number.isFinite(postLat)
+        ? { km: kmBetween(viewerAt, { lat: postLat, lng: postLng }) }
+        : (location.state || {}));
     const memberSince = owner?.createdAt
         ? new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(owner.createdAt))
         : '';
@@ -254,6 +263,7 @@ const ProductDetails = () => {
                     {/* Place + time */}
                     <div className="flex flex-col gap-2 text-base text-text-secondary">
                         <p className="flex items-center gap-2 flex-wrap"><MapPin size={18} strokeWidth={1.75} className="text-text-tertiary shrink-0" /> {place}
+                            {away && <span className="font-semibold text-text-primary">· {away}</span>}
                             {product.location?.coordinates?.length === 2 && (
                                 <a href={`https://www.google.com/maps/search/?api=1&query=${product.location.coordinates[1]},${product.location.coordinates[0]}`}
                                     target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">

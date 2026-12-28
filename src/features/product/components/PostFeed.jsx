@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useContext } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { SearchX, WifiOff } from 'lucide-react';
-import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import api from '../../../utils/api';
+import useNearby from '../../../hooks/useNearby';
 import PostCard from './PostCard';
 import { Skeleton, EmptyState, Button } from '../../../components/ui';
 
@@ -24,12 +24,13 @@ export const GRID = 'grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap
 
 /**
  * Infinite list of posts from GET /api/feed.
+ * Nearest first when we know where the visitor is, unless filters.sort says otherwise.
  * filters: { view: 'sell'|'buy', category, subCategory, search, minPrice, maxPrice, sort }
  * withCounts: also ask for per-category counts (returned through onCounts) on the first page.
  */
 const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
     const { t } = useLanguage();
-    const { user } = useContext(AuthContext);
+    const { params: near } = useNearby();
     const [items, setItems] = useState([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
@@ -40,8 +41,7 @@ const PostFeed = ({ filters, withCounts = false, onCounts, emptyAction }) => {
 
     const params = JSON.stringify({
         ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v != null)),
-        // Nearby posts first for signed-in users with a saved place
-        ...(user?.district && !filters.sort ? { state: user.district, area: user.localDistrict || '' } : {})
+        ...near
     });
 
     const load = useCallback(async (nextPage) => {

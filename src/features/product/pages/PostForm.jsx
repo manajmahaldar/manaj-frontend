@@ -63,6 +63,8 @@ const PostForm = ({ kind = 'sell' }) => {
     const [village, setVillage] = useState(user?.policeStation || '');
     const [coords, setCoords] = useState(null);   // [lng, lat] from "Use my exact location"
     const [locating, setLocating] = useState(false);
+    const [fromGoogle, setFromGoogle] = useState(false); // place names came from Google Maps
+    const pinWithoutPlace = useRef(false);               // GPS worked but its district was not found
     // Numbers for the Call / WhatsApp buttons: those used on the last post, else the login phone
     const usualCall = mobileDigits(user?.defaultCallNumber || user?.phone);
     const usualWhatsapp = mobileDigits(user?.defaultWhatsappNumber) || usualCall;
@@ -165,6 +167,10 @@ const PostForm = ({ kind = 'sell' }) => {
                 const { latitude, longitude } = pos.coords;
                 const place = await placeFromCoords(latitude, longitude);
                 setCoords([longitude, latitude]);
+                pinWithoutPlace.current = !(place.state && place.district);
+                setFromGoogle(Boolean(place.fromGoogle));
+                // Never replace a village the seller typed
+                if (place.village) setVillage((v) => (!v.trim() || v === user?.policeStation ? place.village.slice(0, 80) : v));
                 if (place.state && place.district) {
                     setState(place.state);
                     setDistrict(place.district);
@@ -176,6 +182,13 @@ const PostForm = ({ kind = 'sell' }) => {
             () => { toast.error(t.postGpsDenied || 'Could not get your location. Please allow location and try again.'); setLocating(false); },
             { enableHighAccuracy: true, timeout: 15000 }
         );
+    };
+
+    // Another place chosen by hand: the old pin would give a wrong distance
+    const placeChanged = () => {
+        if (!pinWithoutPlace.current) setCoords(null);
+        setFromGoogle(false);
+        clearError('place');
     };
 
     const validate = () => {
@@ -244,6 +257,8 @@ const PostForm = ({ kind = 'sell' }) => {
         } else if (home?.length === 2 && state === user?.district && district === user?.localDistrict) {
             fd.append('lng', home[0]);
             fd.append('lat', home[1]);
+        } else if (isEdit) {
+            fd.append('clearLocation', '1');
         }
         fd.append('photoList', JSON.stringify(ready.map((p) => p.remote)));
         if (!isEdit) fd.append('submitKey', submitKey.current);
@@ -515,9 +530,9 @@ const PostForm = ({ kind = 'sell' }) => {
                         </div>
                     ) : (
                         <div className="grid gap-2">
-                            <PlaceSelect value={state} onChange={(v) => { setState(v); setDistrict(''); clearError('place'); }}
+                            <PlaceSelect value={state} onChange={(v) => { setState(v); setDistrict(''); placeChanged(); }}
                                 placeholder={t.onbSelectState || 'Select state'} options={withCurrent(STATES, state)} t={t} className={`${inputBase} ${border('place')}`} />
-                            <PlaceSelect value={district} onChange={(v) => { setDistrict(v); clearError('place'); }} disabled={!state}
+                            <PlaceSelect value={district} onChange={(v) => { setDistrict(v); placeChanged(); }} disabled={!state}
                                 placeholder={t.onbSelectDistrict || 'Select district'} options={withCurrent(districts, district)} t={t} className={`${inputBase} ${border('place')}`} />
                         </div>
                     )}
@@ -530,6 +545,7 @@ const PostForm = ({ kind = 'sell' }) => {
                         {locating ? <Loader2 size={18} className="animate-spin" /> : coords ? <Check size={18} /> : <LocateFixed size={18} />}
                         {coords ? (t.postGpsSaved || 'Exact location added') : (t.postGpsUse || 'Use my exact location')}
                     </button>
+                    {fromGoogle && <p translate="no" className="mt-1.5 text-xs text-text-tertiary">Google Maps</p>}
                 </Section>
 
                 {/* Contact */}

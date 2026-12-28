@@ -209,5 +209,14 @@ export const toCardItem = (raw, kind) => {
     };
 };
 
+/** "12 km", "~12 km" when a place is known only by its district, '' when unknown. */
+export const distanceText = (t, language, { km, kmApprox } = {}) => {
+    if (!Number.isFinite(km)) return '';
+    if (kmApprox && km < 10) return t.nearbyShort || 'Nearby';
+    const unit = t.kmUnit || 'km';
+    if (km < 1) return `< ${formatNumber(1, language)} ${unit}`;
+    return `${kmApprox ? '~' : ''}${formatNumber(Math.round(km), language)} ${unit}`;
+};
+
 /** Path of a post's detail page. */
 export const postPath = (kind, id) => `/product/${kind === 'buy' ? 'buying' : 'selling'}/${id}`;

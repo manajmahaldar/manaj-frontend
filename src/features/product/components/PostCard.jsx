@@ -4,6 +4,7 @@ import { MapPin, Pencil, Trash2, ShoppingBag, AlertCircle, Heart, Eye, MessageCi
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../../context/LanguageContext';
 import ContactButtons from '../../../components/common/ContactButtons';
+import DistanceBadge from '../../../components/common/DistanceBadge';
 import useFavorites from '../../../hooks/useFavorites';
 import {
     postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
@@ -67,7 +68,8 @@ export const Price = ({ text, className = '' }) => {
 
 /**
  * One card for every grid of posts (home, search, saved, my posts).
- * Photo first, then price, title, place. Buyers get WhatsApp + Call;
+ * Photo first with how far away it is, then price and title. The place itself is on
+ * the post's own page; only owners see it here. Buyers get WhatsApp + Call;
  * owners see how the post is doing (views, contacts) with Edit / Delete.
  */
 const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
@@ -81,15 +83,18 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
 
     return (
         <article className="group h-full bg-white rounded-2xl border border-border/80 overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-[0_6px_24px_-8px_rgba(11,60,73,0.18)]">
-            <Link to={href} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+            <Link to={href} state={{ km: item.km, kmApprox: item.kmApprox }} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                 <div className="relative">
                     <Cover src={item.cover} category={item.category} alt={title} width={480}
                         className="aspect-square [&_img]:group-hover:scale-[1.03]" />
+                    <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
+                    {!isOwner && <DistanceBadge item={item} />}
                     {isBuy && (
-                        <span className="absolute left-2 top-2 px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">
+                        <span className="px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">
                             {t.wantsToBuy || 'Wants to buy'}
                         </span>
                     )}
+                    </div>
                     {!isOwner && <SaveButton item={item} className="absolute right-2 top-2" />}
                 </div>
                 <div className="px-3 pt-2.5 pb-2 flex-1 flex flex-col min-w-0">
@@ -106,9 +111,13 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
                         </p>
                     )}
                     <p className="mt-auto pt-1 flex items-center gap-1 text-xs text-text-secondary min-w-0">
-                        <MapPin size={12} strokeWidth={2} className="shrink-0" />
-                        <span className="truncate">{place}</span>
-                        <span className="shrink-0 ml-auto pl-1">{timeAgo(language, item.createdAt)}</span>
+                        {isOwner && (
+                            <>
+                                <MapPin size={12} strokeWidth={2} className="shrink-0" />
+                                <span className="truncate mr-auto pr-1">{place}</span>
+                            </>
+                        )}
+                        <span className="shrink-0">{timeAgo(language, item.createdAt)}</span>
                     </p>
                 </div>
             </Link>

@@ -62,6 +62,9 @@ const Onboarding = () => {
         }
     };
 
+    // Another place chosen by hand: the GPS position no longer fits it
+    const placeChanged = () => { if (locStatus === 'found') { setCoords(null); setLocStatus('idle'); } setError(''); };
+
     const districts = useMemo(() => stateDistricts[state] || [], [state]);
 
     const detectLocation = () => {
@@ -192,7 +195,7 @@ const Onboarding = () => {
                         id="state"
                         label={t.onbState || 'State'}
                         value={state}
-                        onChange={(v) => { setState(v); setDistrict(''); setError(''); }}
+                        onChange={(v) => { setState(v); setDistrict(''); placeChanged(); }}
                         placeholder={t.onbSelectState || 'Select state'}
                         options={withCurrent(STATES, state)}
                         labelFor={(s) => t.districts?.[s] || s}
@@ -202,7 +205,7 @@ const Onboarding = () => {
                         id="district"
                         label={t.onbDistrict || 'District'}
                         value={district}
-                        onChange={(v) => { setDistrict(v); setError(''); }}
+                        onChange={(v) => { setDistrict(v); placeChanged(); }}
                         placeholder={t.onbSelectDistrict || 'Select district'}
                         options={withCurrent(districts, district)}
                         labelFor={(d) => t.districts?.[d] || d}

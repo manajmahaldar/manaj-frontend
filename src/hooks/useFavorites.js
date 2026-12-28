@@ -35,7 +35,7 @@ export default function useFavorites() {
     const toggle = useCallback((item) => {
         const list = read();
         const exists = list.some((x) => keyOf(x) === keyOf(item));
-        write(exists ? list.filter((x) => keyOf(x) !== keyOf(item)) : [{ ...item, savedAt: Date.now() }, ...list]);
+        write(exists ? list.filter((x) => keyOf(x) !== keyOf(item)) : [{ ...item, km: undefined, savedAt: Date.now() }, ...list]);
         return !exists;
     }, []);
     return { items, isSaved, toggle };

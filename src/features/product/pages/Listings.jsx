@@ -11,6 +11,8 @@ import { Chip, Select, fieldClass } from '../../../components/ui';
 const AIMarketplaceAgentModal = lazy(() => import('../../../components/ai/AIMarketplaceAgentModal'));
 const SpeechInputModal = lazy(() => import('../../../components/common/SpeechInputModal'));
 import PostFeed from '../components/PostFeed';
+import useNearby from '../../../hooks/useNearby';
+import NearbyPrompt from '../../../components/common/NearbyPrompt';
 import { CATEGORIES, QUICK_PICKS, quickPickLabel } from '../../../utils/postOptions';
 
 const read = (sp) => ({
@@ -27,6 +29,7 @@ const read = (sp) => ({
 const Listings = () => {
     const { t, language } = useLanguage();
     const { user } = useContext(AuthContext);
+    const { known: nearKnown } = useNearby();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const filters = read(searchParams);
@@ -110,7 +113,8 @@ const Listings = () => {
                             onChange={(e) => update({ maxPrice: e.target.value.replace(/\D/g, '') })}
                             placeholder={t.filterMax || 'Max ₹'} aria-label={t.filterMax || 'Max price'} className={field} />
                         <Select value={filters.sort} onChange={(e) => update({ sort: e.target.value })} aria-label={t.sortBy || 'Sort'}>
-                            <option value="">{t.sortNewest || 'Newest'}</option>
+                            {nearKnown && <option value="">{t.sortNearest || 'Nearest'}</option>}
+                            <option value={nearKnown ? 'newest' : ''}>{t.sortNewest || 'Newest'}</option>
                             <option value="price_asc">{t.sortPriceLow || 'Price: low to high'}</option>
                             <option value="price_desc">{t.sortPriceHigh || 'Price: high to low'}</option>
                         </Select>
@@ -148,7 +152,7 @@ const Listings = () => {
                     </div>
                 )}
 
-                <div className="pt-2"><PostFeed filters={filters} /></div>
+                <div className="pt-2 space-y-3"><NearbyPrompt /><PostFeed filters={filters} /></div>
             </div>
 
             <Suspense fallback={null}>

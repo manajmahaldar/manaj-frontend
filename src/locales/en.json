@@ -1271,5 +1271,10 @@
   "personFailed": "Could not load this profile.",
   "onbPhoto": "Your photo",
   "onbPhotoHint": "Everyone can see it on your posts.",
-  "onbPhotoFailed": "Your photo was not saved. You can add it later in your profile."
+  "onbPhotoFailed": "Your photo was not saved. You can add it later in your profile.",
+  "homeNear": "Posts near you",
+  "sortNearest": "Nearest",
+  "nearbyTurnOn": "Turn on location to see the nearest posts first",
+  "nearbyShort": "Nearby",
+  "kmUnit": "km"
 }

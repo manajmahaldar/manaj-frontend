@@ -1,4 +1,5 @@
 import { stateDistricts } from './districtsData';
+import api from './api';
 
 const STATES = Object.keys(stateDistricts);
 
@@ -42,12 +43,27 @@ const lookUp = async (lat, lng) => {
     }
 };
 
+/** Google, through our server (the key stays there). Null when it is not set up or fails. */
+const placeFromGoogle = async (lat, lng) => {
+    try {
+        const { data } = await api.post('/places/lookup', { lat, lng }, { timeout: 8000 });
+        if (data.country && data.country !== 'IN') return { state: '', district: '' };
+        if (!data.state) return null;
+        const state = findMatch(STATES, [data.state]);
+        const district = state ? findMatch(stateDistricts[state], [data.district]) : data.district;
+        return district ? { state: state || data.state, district, village: data.village || '', fromGoogle: true } : null;
+    } catch { return null; }
+};
+
 /**
- * State and district for a GPS position (OpenStreetMap, free, no key). Tries twice.
+ * State, district and village for a GPS position. Google first, then OpenStreetMap
+ * (free, no key, no village), which is tried twice.
  * Places outside the states in our list keep the names from the map, so nobody has
  * to pick a state that is not theirs. Returns { state: '', district: '' } on failure.
  */
 export const placeFromCoords = async (lat, lng) => {
+    const google = await placeFromGoogle(lat, lng);
+    if (google) return google;
     let address = null;
     for (let attempt = 0; attempt < 2 && !address; attempt += 1) {
         try {
