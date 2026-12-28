@@ -155,11 +155,13 @@ export const formatQuantity = (t, language, quantity, unit, category) => {
 
 /**
  * Cloudinary URL resized on the fly (w_400 for cards, w_1200 for the detail
- * page). Other URLs are returned unchanged.
+ * page), with a light and colour fix for post photos. Clean covers (another
+ * folder) already have it. Other URLs are returned unchanged.
  */
 export const cdnImage = (url, width) => {
     if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
-    const t = `f_auto,q_auto,c_limit,w_${width}`;
+    const fix = url.includes('/fish_marketplace/listings/') ? 'e_improve,' : '';
+    const t = `${fix}f_auto,q_auto,c_limit,w_${width}`;
     return url.includes('/upload/f_auto,q_auto/')
         ? url.replace('/upload/f_auto,q_auto/', `/upload/${t}/`)
         : url.replace('/upload/', `/upload/${t}/`);

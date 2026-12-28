@@ -42,6 +42,7 @@ const initialForm = (post) => {
         whatsappNumber: mobileDigits(post.whatsappNumber) || call,
         keepPin: Boolean(post.location?.coordinates?.length),
         keepVideo: Boolean(post.video),
+        cleanCover: true,
     };
 };
 
@@ -165,6 +166,7 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
             ...(isSell && { mrp: form.mrp, minOrder: form.minOrder }),
             ...(!form.keepPin && { clearLocation: '1' }),
             ...(post.video && !form.keepVideo && { removeVideo: '1' }),
+            ...(!form.cleanCover && { originalCover: '1' }),
             keepPhotos: JSON.stringify(photos.filter((p) => !p.file).map((p) => p.url)),
         };
         Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
@@ -214,6 +216,9 @@ const AdminPostEditor = ({ post, onClose, onSaved }) => {
                             )}
                             <input ref={fileInput} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
                         </div>
+                        {post.photos?.includes(post.cleanCover?.url) && (
+                            <Toggle checked={form.cleanCover} onChange={(cleanCover) => set({ cleanCover })}>Use the clean first photo (untick to put the seller&apos;s own photo back)</Toggle>
+                        )}
                         {post.video && isSell && <Toggle checked={form.keepVideo} onChange={(keepVideo) => set({ keepVideo })}>Keep the video</Toggle>}
                     </Group>
 
