@@ -209,6 +209,9 @@ export const toCardItem = (raw, kind) => {
     };
 };
 
+/** Posted in the last 24 hours. */
+export const isNewPost = (item) => Date.now() - new Date(item.createdAt).getTime() < 24 * 3600 * 1000;
+
 /** "12 km", "~12 km" when a place is known only by its district, '' when unknown. */
 export const distanceText = (t, language, { km, kmApprox } = {}) => {
     if (!Number.isFinite(km)) return '';

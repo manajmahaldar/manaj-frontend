@@ -126,6 +126,7 @@ const Home = () => {
                     <NearbyPrompt />
                     <PostFeed
                         filters={{ view: 'sell' }}
+                        ownFirst
                         emptyAction={<Button to="/post/new">{t.postForFree || 'Post for free'}</Button>}
                     />
                 </section>

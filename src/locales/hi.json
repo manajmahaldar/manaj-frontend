@@ -1636,5 +1636,6 @@
   "sortNearest": "पास वाले पहले",
   "nearbyTurnOn": "पास की पोस्ट पहले देखने के लिए location चालू करें",
   "nearbyShort": "पास में",
-  "kmUnit": "किमी"
+  "kmUnit": "किमी",
+  "newTag": "नया"
 }

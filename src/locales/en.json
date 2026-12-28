@@ -1276,5 +1276,6 @@
   "sortNearest": "Nearest",
   "nearbyTurnOn": "Turn on location to see the nearest posts first",
   "nearbyShort": "Nearby",
-  "kmUnit": "km"
+  "kmUnit": "km",
+  "newTag": "New"
 }

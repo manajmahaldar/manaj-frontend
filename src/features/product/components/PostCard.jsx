@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '../../../context/LanguageContext';
 import ContactButtons from '../../../components/common/ContactButtons';
 import DistanceBadge from '../../../components/common/DistanceBadge';
+import NewBadge from '../../../components/common/NewBadge';
 import useFavorites from '../../../hooks/useFavorites';
 import {
     postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
@@ -89,6 +90,7 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
                         className="aspect-square [&_img]:group-hover:scale-[1.03]" />
                     <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
                     {!isOwner && <DistanceBadge item={item} />}
+                    <NewBadge item={item} />
                     {isBuy && (
                         <span className="px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">
                             {t.wantsToBuy || 'Wants to buy'}

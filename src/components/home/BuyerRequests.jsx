@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Navigation } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
+import { AuthContext } from '../../context/AuthContext';
+import NewBadge from '../common/NewBadge';
 import useNearby from '../../hooks/useNearby';
 import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postPath, distanceText } from '../../utils/postOptions';
 
@@ -13,15 +15,17 @@ import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postP
 const BuyerRequests = () => {
     const { t, language } = useLanguage();
     const { params: near } = useNearby();
+    const { user } = useContext(AuthContext);
+    const me = user?._id || user?.id;
     const [items, setItems] = useState(null);
 
     useEffect(() => {
         let alive = true;
-        api.get('/feed', { params: { view: 'buy', limit: 10, page: 1, ...near } })
+        api.get('/feed', { params: { view: 'buy', limit: 10, page: 1, ...near, ...(me && { me }) } })
             .then(({ data }) => { if (alive) setItems(data.items || []); })
             .catch(() => { if (alive) setItems([]); });
         return () => { alive = false; };
-    }, [near]);
+    }, [near, me]);
 
     if (!items?.length) return null;
 
@@ -51,7 +55,10 @@ const BuyerRequests = () => {
                                 <span className="block text-sm text-text-secondary truncate">
                                     {formatPrice(t, language, item.price, item.priceUnit, item.category)}
                                 </span>
-                                {away && <span className="flex items-center gap-1 text-xs text-text-secondary truncate"><Navigation size={11} className="shrink-0" aria-hidden="true" />{away}</span>}
+                                <span className="mt-0.5 flex items-center gap-2 text-xs text-text-secondary">
+                                    {away && <span className="flex items-center gap-1 truncate"><Navigation size={11} className="shrink-0" aria-hidden="true" />{away}</span>}
+                                    <NewBadge item={item} className="!h-5" />
+                                </span>
                             </span>
                         </Link>
                     );
