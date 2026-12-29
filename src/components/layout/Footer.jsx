@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { hideBottomNav } from './navItems';
+import { infoLinks } from './infoLinks';
 
 /** Minimal footer: one line about us, the main info links, the legal links, and ©. */
 const Footer = () => {
@@ -11,21 +12,7 @@ const Footer = () => {
     // Full-screen flows and dashboards have their own layout
     if (/^\/(post|product)(\/|$)/.test(pathname) || /^\/(profile|learning|farming-ai|dashboard|admin|privacy-center)/.test(pathname)) return null;
 
-    const main = [
-        { label: t.about || 'About', path: '/about' },
-        { label: t.contact || 'Contact', path: '/contact' },
-        { label: t.privacyPolicy || 'Privacy', path: '/privacy-policy' },
-        { label: t.terms || 'Terms', path: '/terms' },
-        { label: t.grievanceOfficer || (t.grievance && t.grievance.title) || 'Grievance', path: '/grievance' },
-    ];
-    const more = [
-        { label: (t.cookiePolicy && t.cookiePolicy.title) || t.cookies || 'Cookies', path: '/cookie-policy' },
-        { label: t.dataDeletionPolicy || t.dataDeletionTitle || 'Data deletion', path: '/data-deletion-policy' },
-        { label: t.refundPolicy || t.refundPolicyTitle || 'Refunds', path: '/refund-policy' },
-        { label: t.shippingPolicy || t.shippingPolicyTitle || 'Shipping', path: '/shipping-policy' },
-        { label: t.communityGuidelines || t.communityGuidelinesTitle || 'Community guidelines', path: '/community-guidelines' },
-        { label: t.securityNotice || t.securityNoticeTitle || 'Security', path: '/security-notice' },
-    ];
+    const { main, more } = infoLinks(t);
 
     return (
         <footer className={`bg-white border-t border-border ${hideBottomNav(pathname) ? '' : 'pb-20 md:pb-0'}`}>

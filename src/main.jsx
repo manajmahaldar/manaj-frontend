@@ -21,6 +21,11 @@ if (import.meta.env.VITE_SENTRY_DSN) {
   }));
 }
 
+// Fetch the opened page's code together with the language file, not after it
+const { pathname } = window.location;
+if (pathname === '/') import('./pages/public/Home').catch(() => {});
+else if (pathname.startsWith('/product/')) import('./features/product/pages/ProductDetails').catch(() => {});
+
 const lang = getInitialLanguage();
 document.documentElement.lang = lang;
 loadLanguage(lang).finally(() => ReactDOM.createRoot(document.getElementById('root')).render(

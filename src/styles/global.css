@@ -1,3 +1,13 @@
+/* Just the ₹ sign (about 1 KB). Without it, one ₹ makes phones download the whole
+   156 KB Bengali font. If this address ever stops working, that is what happens again. */
+@font-face {
+  font-family: 'Anek Rupee';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('https://fonts.gstatic.com/l/font?kit=co3WmWZulTRoU4a8dqrWiajBS5ByUkvdrluH-w-IxBSL_gV62PFX&skey=c69f5e527d1f2728&v=v11') format('woff2');
+  unicode-range: U+20B9;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -64,7 +74,7 @@ html, body {
 }
 
 body {
-  font-family: 'Anek Latin', 'Anek Bangla', 'Anek Devanagari', 'Anek Odia', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Anek Rupee', 'Anek Latin', 'Anek Bangla', 'Anek Devanagari', 'Anek Odia', system-ui, -apple-system, 'Segoe UI', sans-serif;
   background-color: var(--surface-1);
   -webkit-tap-highlight-color: transparent;
   color: var(--text-primary);

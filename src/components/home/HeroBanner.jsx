@@ -51,7 +51,7 @@ const HeroBanner = () => {
     const { t } = useLanguage();
     const slides = [
         {
-            img: '/about-hero-1.png',
+            img: '/about-hero-1.webp',
             eyebrow: t.bnEyebrow1b || 'Direct from farmers & hatcheries',
             title: t.bnTitle1b || 'Buy & sell fish, seed and feed in bulk',
             cta: t.bnCta1 || 'Explore now',
@@ -76,6 +76,9 @@ const HeroBanner = () => {
     const count = slides.length;
 
     const [index, setIndex] = useState(0);
+    // The second photo waits until just before its turn, so posts load first
+    const [later, setLater] = useState(false);
+    useEffect(() => { const id = setTimeout(() => setLater(true), AUTO_MS - 1500); return () => clearTimeout(id); }, []);
     const [paused, setPaused] = useState(false);
     const [drag, setDrag] = useState(0);          // px moved while swiping
     const start = useRef(null);
@@ -149,7 +152,7 @@ const HeroBanner = () => {
                     >
                         {s.img ? (
                             <>
-                                <img
+                                {(i === 0 || later || i === index) && <img
                                     src={s.img}
                                     srcSet={s.srcSet}
                                     sizes="(min-width: 768px) 760px, 100vw"
@@ -158,7 +161,7 @@ const HeroBanner = () => {
                                     fetchpriority={i === 0 ? 'high' : 'low'}
                                     loading={i === 0 ? 'eager' : 'lazy'}
                                     draggable="false"
-                                />
+                                />}
                                 <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/95 via-ocean-deep/65 to-ocean-deep/5 md:from-ocean-deep md:from-[34%] md:via-ocean-deep/35 md:via-[56%] md:to-transparent" />
                             </>
                         ) : (

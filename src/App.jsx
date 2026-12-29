@@ -2,7 +2,6 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { HelmetProvider } from 'react-helmet-async';
 import AppRoutes from './routes/AppRoutes';
 import Navbar from './components/layout/Navbar';
@@ -14,10 +13,7 @@ import NetworkStatus from './components/common/NetworkStatus';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 
 function App() {
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "613301631751-4m4t7be6u5cc37j651lco62j2p57564n.apps.googleusercontent.com";
-
   return (
-    <GoogleOAuthProvider clientId={googleClientId}>
       <HelmetProvider>
         <GlobalErrorBoundary>
           <LanguageProvider>
@@ -49,7 +45,6 @@ function App() {
           </LanguageProvider>
         </GlobalErrorBoundary>
       </HelmetProvider>
-    </GoogleOAuthProvider>
   );
 }
 

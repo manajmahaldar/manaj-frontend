@@ -7,7 +7,8 @@ import useNearby from '../../../hooks/useNearby';
 import PostCard from './PostCard';
 import { Skeleton, EmptyState, Button } from '../../../components/ui';
 
-const PAGE_SIZE = 20;
+// Small pages: on a slow connection the phone starts loading the photos of the whole page at once
+const PAGE_SIZE = 12;
 
 export const CardSkeleton = () => (
     <div className="bg-white rounded-2xl border border-border/80 overflow-hidden" aria-hidden="true">
@@ -83,6 +84,14 @@ const PostFeed = ({ filters, ownFirst = false, withCounts = false, onCounts, emp
         observer.observe(el);
         return () => observer.disconnect();
     }, [hasMore, loading, page, load]);
+
+    // Have the post page's code ready before the first tap
+    const ready = items.length > 0;
+    useEffect(() => {
+        if (!ready) return undefined;
+        const id = setTimeout(() => import('../pages/ProductDetails').catch(() => {}), 1500);
+        return () => clearTimeout(id);
+    }, [ready]);
 
     const firstLoad = loading && page === 1 && items.length === 0;
 

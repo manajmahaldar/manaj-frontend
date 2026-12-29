@@ -8,7 +8,7 @@ import DistanceBadge from '../../../components/common/DistanceBadge';
 import NewBadge from '../../../components/common/NewBadge';
 import useFavorites from '../../../hooks/useFavorites';
 import {
-    postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath
+    postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, timeAgo, postPath, CARD_WIDTH
 } from '../../../utils/postOptions';
 
 /** Cover photo with a fixed box, so cards never jump while images load. */
@@ -84,9 +84,9 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
 
     return (
         <article className="group h-full bg-white rounded-2xl border border-border/80 overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-[0_6px_24px_-8px_rgba(11,60,73,0.18)]">
-            <Link to={href} state={{ km: item.km, kmApprox: item.kmApprox }} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+            <Link to={href} state={{ km: item.km, kmApprox: item.kmApprox, card: isOwner ? undefined : item }} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                 <div className="relative">
-                    <Cover src={item.cover} category={item.category} alt={title} width={480}
+                    <Cover src={item.cover} category={item.category} alt={title} width={CARD_WIDTH}
                         className="aspect-square [&_img]:group-hover:scale-[1.03]" />
                     <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
                     {!isOwner && <DistanceBadge item={item} />}

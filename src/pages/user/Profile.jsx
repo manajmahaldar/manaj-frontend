@@ -14,6 +14,7 @@ import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useLanguage } from '../../context/LanguageContext';
 import PhotoCropper from '../../components/common/PhotoCropper';
 import OptimizedImage from '../../components/common/OptimizedImage';
+import HelpSection from '../../components/common/HelpSection';
 import MyPosts from './MyPosts';
 
 const Profile = () => {
@@ -443,6 +444,8 @@ const Profile = () => {
                                 ))}
                             </div>
                         </section>
+
+                        <HelpSection />
 
                         {/* Logout button — mobile only */}
                         <div className="lg:hidden">

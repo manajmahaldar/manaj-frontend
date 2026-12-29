@@ -68,7 +68,7 @@ export default {
       // ─── FONT FAMILY ────────────────────────────────────────────────────
       // Anek: one family drawn for Latin, Bengali, Devanagari and Odia together.
       fontFamily: {
-        sans: ["Anek Latin", "Anek Bangla", "Anek Devanagari", "Anek Odia", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Anek Rupee", "Anek Latin", "Anek Bangla", "Anek Devanagari", "Anek Odia", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
 
       // ─── FONT SIZE SCALE ────────────────────────────────────────────────

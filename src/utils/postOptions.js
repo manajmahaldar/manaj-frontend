@@ -153,6 +153,9 @@ export const formatQuantity = (t, language, quantity, unit, category) => {
     return `${formatNumber(amount, language)} ${unitText(t, unit, amount !== 1)}`;
 };
 
+/** Width of the photo on a post card. The post page shows this same file first, already on the phone. */
+export const CARD_WIDTH = 480;
+
 /**
  * Cloudinary URL resized on the fly (w_400 for cards, w_1200 for the detail
  * page), with a light and colour fix for post photos. Clean covers (another

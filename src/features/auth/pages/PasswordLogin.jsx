@@ -1,13 +1,16 @@
 import { useState, useContext } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { GoogleLogin } from '@react-oauth/google';
+import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../../../context/AuthContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { isProfileComplete } from '../../../utils/roleUtils';
 import { PASSWORD_LOGIN_ENABLED } from '../../../utils/authConfig';
 import api from '../../../utils/api';
+
+// Google's script is large, so it loads only on this page
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '613301631751-4m4t7be6u5cc37j651lco62j2p57564n.apps.googleusercontent.com';
 
 /**
  * Temporary: existing users log in with email/mobile + password, or Google,
@@ -121,8 +124,10 @@ const PasswordLogin = () => {
                     <span className="flex-1 h-px bg-surface-2" />{t.pwdOr || 'or'}<span className="flex-1 h-px bg-surface-2" />
                 </div>
                 <div className="flex justify-center">
-                    <GoogleLogin onSuccess={google} onError={() => setError(t.loginFail || 'Could not log in.')}
-                        size="large" width="320" text="signin_with" shape="rectangular" />
+                    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                        <GoogleLogin onSuccess={google} onError={() => setError(t.loginFail || 'Could not log in.')}
+                            size="large" width="320" text="signin_with" shape="rectangular" />
+                    </GoogleOAuthProvider>
                 </div>
 
                 <Link to="/forgot-password" className="mt-6 block text-center text-base font-semibold text-primary h-12 leading-[3rem]">

@@ -23,7 +23,8 @@ import {
     TrendingUp,
     Fish,
     Sparkles,
-    Bot
+    Bot,
+    Phone
 } from 'lucide-react';
 import { useState, useContext, useMemo, useCallback, memo } from 'react';
 import { AuthContext, AuthActionsContext } from '../../context/AuthContext';
@@ -109,6 +110,7 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
             icon: <Settings size={18} />, 
             roles: ['farmer', 'seller', 'trader', 'hatchery', 'admin'] 
         },
+        { name: t.helpTitle || 'Contact & help', path: '/contact', icon: <Phone size={18} />, roles: ['farmer', 'seller', 'trader', 'hatchery'] },
     ], [user.role, t]);
 
     const filteredItems = useMemo(

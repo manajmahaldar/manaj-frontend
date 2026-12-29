@@ -1720,5 +1720,7 @@
   "nearbyTurnOn": "কাছের পোস্ট আগে দেখতে location চালু করুন",
   "nearbyShort": "কাছেই",
   "kmUnit": "কিমি",
-  "newTag": "নতুন"
+  "newTag": "নতুন",
+  "helpTitle": "যোগাযোগ ও সাহায্য",
+  "helpText": "সাহায্য দরকার? ফোন বা WhatsApp করুন।"
 }

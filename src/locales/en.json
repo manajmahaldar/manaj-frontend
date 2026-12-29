@@ -1277,5 +1277,7 @@
   "nearbyTurnOn": "Turn on location to see the nearest posts first",
   "nearbyShort": "Nearby",
   "kmUnit": "km",
-  "newTag": "New"
+  "newTag": "New",
+  "helpTitle": "Contact & help",
+  "helpText": "Need help? Call or WhatsApp us."
 }

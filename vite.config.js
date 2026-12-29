@@ -9,7 +9,19 @@ export default defineConfig({
     react(),
     viteCompression({ algorithm: 'brotliCompress' }),
     viteCompression({ algorithm: 'gzip' }),
-    VitePWA({ registerType: 'autoUpdate' })
+    // First visit: only the app's core is stored in the background, so on a slow phone it
+    // does not compete with the photos. Every other page's files are kept once they are used.
+    VitePWA({
+      registerType: 'autoUpdate',
+      workbox: {
+        globPatterns: ['index.html', 'assets/index-*.{js,css}', 'assets/vendor-*.js'],
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+          handler: 'CacheFirst',
+          options: { cacheName: 'app-files', expiration: { maxEntries: 150 }, cacheableResponse: { statuses: [200] } },
+        }],
+      },
+    })
   ],
   server: {
     headers: {

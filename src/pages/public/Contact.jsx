@@ -2,9 +2,8 @@ import { Mail, Phone, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import InfoPage from '../../components/layout/InfoPage';
 import SEO from '../../components/common/SEO';
+import { PHONE, EMAIL, CALL_LINK, WHATSAPP_LINK } from '../../utils/contact';
 
-const PHONE = '9332176170';
-const EMAIL = 'matsyalink@gmail.com';
 
 const WhatsAppIcon = () => (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -17,8 +16,8 @@ const Contact = () => {
     const { t, formatDigit } = useLanguage();
 
     const rows = [
-        { href: `tel:+91${PHONE}`, icon: <Phone size={22} strokeWidth={1.75} />, label: t.callUs || 'Call us', value: formatDigit(`+91 ${PHONE}`), note: t.officeHours, tone: 'text-primary' },
-        { href: `https://wa.me/91${PHONE}`, icon: <WhatsAppIcon />, label: 'WhatsApp', value: formatDigit(`+91 ${PHONE}`), tone: 'text-whatsapp', external: true },
+        { href: CALL_LINK, icon: <Phone size={22} strokeWidth={1.75} />, label: t.callUs || 'Call us', value: formatDigit(`+91 ${PHONE}`), note: t.officeHours, tone: 'text-primary' },
+        { href: WHATSAPP_LINK, icon: <WhatsAppIcon />, label: 'WhatsApp', value: formatDigit(`+91 ${PHONE}`), tone: 'text-whatsapp', external: true },
         { href: `mailto:${EMAIL}`, icon: <Mail size={22} strokeWidth={1.75} />, label: t.emailUs || 'Email us', value: EMAIL, tone: 'text-primary' },
     ];
 

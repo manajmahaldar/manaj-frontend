@@ -1637,5 +1637,7 @@
   "nearbyTurnOn": "पास की पोस्ट पहले देखने के लिए location चालू करें",
   "nearbyShort": "पास में",
   "kmUnit": "किमी",
-  "newTag": "नया"
+  "newTag": "नया",
+  "helpTitle": "संपर्क और मदद",
+  "helpText": "मदद चाहिए? फ़ोन या WhatsApp करें।"
 }

@@ -16,8 +16,50 @@ import useNearby from '../../../hooks/useNearby';
 import { kmBetween } from '../../../utils/viewerLocation';
 import { translateText } from '../../learning/utils/autoTranslate';
 import {
-    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem, distanceText
+    categoryLabel, placeholderFor, postTitle, formatPrice, formatQuantity, formatNumber, cdnImage, timeAgo, toCardItem, distanceText, CARD_WIDTH
 } from '../../../utils/postOptions';
+
+// Sharp enough for a phone's width; the whole-screen viewer loads a bigger one for zooming
+const FULL_WIDTH = typeof window !== 'undefined' && window.innerWidth < 768 ? 800 : 1200;
+
+/**
+ * One photo of the gallery. The small card photo shows first (at once when coming
+ * from a card), then the sharp one loads and covers it.
+ */
+const Photo = ({ url, alt, first, onSharp }) => {
+    const [previewDone, setPreviewDone] = useState(false);
+    const [sharp, setSharp] = useState(false);
+    const fill = 'absolute inset-0 w-full h-full object-cover';
+    return (
+        <span className="relative block w-full h-full">
+            <img src={cdnImage(url, CARD_WIDTH)} alt={sharp ? '' : alt} aria-hidden={sharp} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'}
+                onLoad={() => setPreviewDone(true)} onError={() => setPreviewDone(true)} className={fill} />
+            {previewDone && (
+                <img src={cdnImage(url, FULL_WIDTH)} alt={sharp ? alt : ''} aria-hidden={!sharp} decoding="async"
+                    onLoad={() => { setSharp(true); onSharp?.(); }} onError={onSharp} className={`${fill} transition-opacity duration-200 ${sharp ? 'opacity-100' : 'opacity-0'}`} />
+            )}
+        </span>
+    );
+};
+
+/** What the card already knows, shown while the full post is on its way. */
+const Opening = ({ card }) => {
+    const { t, language } = useLanguage();
+    return (
+        <div className="bg-white min-h-screen" aria-busy="true">
+            <div className="max-w-[1100px] mx-auto md:px-4 md:pt-8 md:grid md:grid-cols-2 md:gap-10 md:items-start">
+                <div className="aspect-square bg-surface-2 md:rounded-xl overflow-hidden">
+                    <img src={card.cover ? cdnImage(card.cover, CARD_WIDTH) : placeholderFor(card.category)} alt="" className="w-full h-full object-cover" />
+                </div>
+                <div className="px-5 pt-5 md:px-0 md:pt-0">
+                    <span className="inline-block mb-2 px-2.5 py-1 rounded-md bg-primary-muted text-primary text-xs font-semibold">{categoryLabel(t, card.category)}</span>
+                    <h1 className="text-2xl md:text-3xl font-bold text-text-primary">{postTitle(t, card)}</h1>
+                    <p className="mt-2 text-3xl font-bold text-text-primary">{formatPrice(t, language, card.price, card.priceUnit, card.category)}</p>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 /**
  * Swipeable photos (scroll-snap) in a square box, the shape new photos are cropped to.
@@ -28,6 +70,7 @@ const Gallery = ({ photos, video, category, alt }) => {
     const { t } = useLanguage();
     const [index, setIndex] = useState(0);
     const [open, setOpen] = useState(null); // number of the photo shown on the whole screen
+    const [firstDone, setFirstDone] = useState(Boolean(video)); // the other photos wait for the first one, or for a swipe
     const track = useRef(null);
     const media = [
         ...(video ? [{ type: 'video', url: video }] : []),
@@ -52,16 +95,7 @@ const Gallery = ({ photos, video, category, alt }) => {
                         ) : (
                             <button type="button" onClick={() => setOpen(photos.indexOf(m.url))} aria-label={t.postPhotoBig || 'See photo'}
                                 className="block w-full h-full cursor-zoom-in focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
-                            <img
-                                src={cdnImage(m.url, 1200)}
-                                alt={alt}
-                                width={1200}
-                                height={1200}
-                                loading={i === 0 ? 'eager' : 'lazy'}
-                                fetchpriority={i === 0 ? 'high' : 'auto'}
-                                decoding="async"
-                                className="w-full h-full object-cover"
-                            />
+                                {(i === 0 || firstDone || index > 0) && <Photo url={m.url} alt={alt} first={i === 0} onSharp={i === 0 ? () => setFirstDone(true) : undefined} />}
                             </button>
                         )}
                     </div>
@@ -131,7 +165,7 @@ const ProductDetails = () => {
 
     const { at: viewerAt } = useNearby();
 
-    if (loading && !product) return <PageLoaderSkeleton />;
+    if (loading && !product) return location.state?.card ? <Opening card={location.state.card} /> : <PageLoaderSkeleton />;
     if (error && !product) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-6 text-center">

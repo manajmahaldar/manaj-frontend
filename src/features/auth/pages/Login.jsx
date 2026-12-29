@@ -7,6 +7,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { isProfileComplete } from '../../../utils/roleUtils';
 import api from '../../../utils/api';
 import { PASSWORD_LOGIN_ENABLED } from '../../../utils/authConfig';
+import { HelpButtons } from '../../../components/common/HelpSection';
 
 const RESEND_SECONDS = 30;
 const isValidMobile = (value) => /^[6-9]\d{9}$/.test(value);
@@ -173,6 +174,11 @@ const Login = () => {
                                 {t.pwdLink || 'Existing user? Log in with password'}
                             </Link>
                         )}
+                        {/* The Profile tab brings signed-out people here, so help is here too */}
+                        <div className="mt-8 pt-6 border-t border-border">
+                            <p className="mb-3 text-base text-text-secondary">{t.helpText || 'Need help? Call or WhatsApp us.'}</p>
+                            <HelpButtons />
+                        </div>
                     </form>
                 ) : (
                     <div>
