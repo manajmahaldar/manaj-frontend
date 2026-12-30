@@ -1,4 +1,24 @@
 {
+  "headers": [
+    {
+      "source": "/((?!api/|assets/|robots\\.txt$|sitemap\\.xml$|manifest\\.json$|sw\\.js$|registerSW\\.js$|workbox-.*\\.js$|google[a-z0-9]+\\.html$|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|webp|ico|woff2?|json|xml|txt|gz|br)$).+)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/(sw\\.js|registerSW\\.js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

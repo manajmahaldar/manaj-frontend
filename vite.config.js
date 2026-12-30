@@ -14,17 +14,31 @@ export default defineConfig({
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,ico,png,svg,webp,woff2}'],
-        navigateFallback: undefined,
+        globIgnores: ['**/registerSW.js'],
+        navigateFallback: null,
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         runtimeCaching: [
           {
-            urlPattern: ({ request }) => request.mode === 'navigate',
+            urlPattern: ({ request, url }) => {
+              if (request.mode !== 'navigate') return false;
+              const p = url.pathname;
+              if (p.startsWith('/api/')) return false;
+              if (p === '/robots.txt' || p === '/sitemap.xml') return false;
+              if (/^\/google[a-z0-9]+\.html$/i.test(p)) return false;
+              return true;
+            },
             handler: 'NetworkFirst',
             options: {
               cacheName: 'html-navigation',
               networkTimeoutSeconds: 3,
+              cacheableResponse: {
+                statuses: [200],
+              },
               expiration: {
-                maxEntries: 10,
+                maxEntries: 5,
+                maxAgeSeconds: 24 * 60 * 60,
               },
             },
           },
