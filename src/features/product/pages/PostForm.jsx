@@ -144,10 +144,15 @@ const PostForm = ({ kind = 'sell' }) => {
 
     const addPhotos = async (fileList) => {
         const room = MAX_PHOTOS - photos.length;
-        const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
-        if (!files.length) return;
-        if (files.length > room) toast(t.postMaxPhotos || `You can add up to ${MAX_PHOTOS} photos.`);
-        const compressed = await Promise.all(files.slice(0, room).map((f) => compressImage(f)));
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const all = Array.from(fileList || []);
+        const validFiles = all.filter((f) => allowedTypes.includes(f.type));
+        if (validFiles.length < all.length) {
+            toast.error('Only JPG, JPEG, PNG, and WebP images are supported.');
+        }
+        if (!validFiles.length) return;
+        if (validFiles.length > room) toast(t.postMaxPhotos || `You can add up to ${MAX_PHOTOS} photos.`);
+        const compressed = await Promise.all(validFiles.slice(0, room).map((f) => compressImage(f)));
         setPhotos((prev) => [...prev, ...compressed.map((file) => ({ url: URL.createObjectURL(file), file }))]);
         clearError('photos');
     };
@@ -266,7 +271,7 @@ const PostForm = ({ kind = 'sell' }) => {
                     <input
                         ref={fileInput}
                         type="file"
-                        accept="image/*,.heic,.heif"
+                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                         multiple
                         hidden
                         onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }}

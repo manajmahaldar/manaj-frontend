@@ -4,7 +4,7 @@ import { ChevronRight, MapPin } from 'lucide-react';
 import api from '../../utils/api';
 import { getFeedCache, setFeedCache } from '../../utils/feedCache';
 import { useLanguage } from '../../context/LanguageContext';
-import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postPath } from '../../utils/postOptions';
+import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, cdnSrcSet, postPath } from '../../utils/postOptions';
 
 /**
  * "Buyers are looking for": a small row of the latest want-to-buy posts, so
@@ -45,8 +45,22 @@ const BuyerRequests = () => {
                     return (
                         <Link key={item._id} to={postPath('buy', item._id)} state={{ preview: item }}
                             className="snap-start shrink-0 w-[232px] bg-white rounded-xl border border-border/80 p-2.5 flex gap-2.5 hover:border-border-strong transition-colors">
-                            <img src={item.cover ? cdnImage(item.cover, 120) : placeholderFor(item.category)} alt="" width="56" height="56" loading="lazy"
-                                className="w-14 h-14 rounded-lg object-cover bg-surface-2 shrink-0" />
+                            <img
+                                src={item.cover ? cdnImage(item.cover, 'thumbnail') : placeholderFor(item.category)}
+                                srcSet={item.cover ? cdnSrcSet(item.cover, ['thumbnail', 'card']) : undefined}
+                                sizes={item.cover ? '56px' : undefined}
+                                alt=""
+                                width="56"
+                                height="56"
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => {
+                                    e.currentTarget.onerror = null;
+                                    e.currentTarget.srcset = '';
+                                    e.currentTarget.src = placeholderFor(item.category);
+                                }}
+                                className="w-14 h-14 rounded-lg object-cover bg-surface-2 shrink-0"
+                            />
                             <span className="min-w-0 flex-1">
                                 <span className="block text-[11px] font-semibold text-accent">{t.wantsToBuy || 'Wants to buy'}</span>
                                 <span className="block text-sm font-semibold text-text-primary truncate">{title}</span>

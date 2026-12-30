@@ -78,9 +78,9 @@ const Gallery = ({ photos, video, category, alt }) => {
                 {media.map((m, i) => {
                     const failed = failedUrls[m.url];
                     const useLocal = m.local || failed;
-                    const src = failed ? placeholderFor(category) : (m.local ? m.url : cdnImage(m.url, 800));
-                    const srcSet = useLocal ? undefined : cdnSrcSet(m.url, [480, 800, 1200]);
-                    const thumbSrc = !useLocal && i === 0 ? cdnImage(m.url, 480) : null;
+                    const src = failed ? placeholderFor(category) : (m.local ? m.url : cdnImage(m.url, 'detail'));
+                    const srcSet = useLocal ? undefined : cdnSrcSet(m.url, ['card', 'detail', 'highRes']);
+                    const thumbSrc = !useLocal && i === 0 ? cdnImage(m.url, 'thumbnail') : null;
                     return (
                         <div key={m.url} className="relative w-full h-full shrink-0 snap-center bg-surface-2">
                             {m.type === 'video' ? (
@@ -92,7 +92,7 @@ const Gallery = ({ photos, video, category, alt }) => {
                                             src={thumbSrc}
                                             alt=""
                                             aria-hidden="true"
-                                            className="absolute inset-0 w-full h-full object-cover"
+                                            className="absolute inset-0 w-full h-full object-cover blur-[2px] scale-[1.01]"
                                         />
                                     )}
                                     <img
@@ -100,8 +100,8 @@ const Gallery = ({ photos, video, category, alt }) => {
                                         srcSet={srcSet}
                                         sizes={srcSet ? '(max-width: 768px) 100vw, 540px' : undefined}
                                         alt={alt}
-                                        width={1200}
-                                        height={900}
+                                        width={800}
+                                        height={600}
                                         loading={i === 0 ? 'eager' : 'lazy'}
                                         fetchPriority={i === 0 ? 'high' : 'auto'}
                                         decoding="async"

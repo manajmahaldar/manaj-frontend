@@ -8,20 +8,21 @@ import useFavorites from '../../../hooks/useFavorites';
 import {
     postTitle, formatPrice, formatQuantity, formatNumber, placeholderFor, cdnImage, cdnSrcSet, timeAgo, postPath
 } from '../../../utils/postOptions';
+import { isImageElementCached } from '../../../utils/cloudinaryImage';
 
 /** Cover photo with a fixed box, so cards never jump while images load. */
-export const Cover = ({ src, category, alt, width = 480, priority = false, className = '' }) => {
+export const Cover = ({ src, category, alt, width = 400, priority = false, className = '' }) => {
     const imgRef = useRef(null);
     const [loaded, setLoaded] = useState(false);
     const [failed, setFailed] = useState(false);
     const isPlaceholder = !src || failed;
     const url = isPlaceholder ? placeholderFor(category) : cdnImage(src, width);
-    const srcSet = isPlaceholder ? undefined : cdnSrcSet(src, [320, 480, 720]);
+    const srcSet = isPlaceholder ? undefined : cdnSrcSet(src, [200, 400, 800]);
 
     useLayoutEffect(() => {
         setFailed(false);
         const el = imgRef.current;
-        if (el && el.complete && el.naturalWidth > 0) {
+        if (isImageElementCached(el)) {
             setLoaded(true);
         } else {
             setLoaded(false);
@@ -91,7 +92,7 @@ const PostCard = ({ item, isOwner, priority = false, onEdit, onDelete, onOrder }
         <article className="group h-full bg-white rounded-2xl border border-border/80 overflow-hidden flex flex-col transition-shadow duration-200 hover:shadow-[0_6px_24px_-8px_rgba(11,60,73,0.18)]">
             <Link to={href} state={{ preview: item }} className="flex flex-col flex-1 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
                 <div className="relative">
-                    <Cover src={item.cover} category={item.category} alt={title} width={480} priority={priority}
+                    <Cover src={item.cover} category={item.category} alt={title} width={400} priority={priority}
                         className="aspect-square md:aspect-[4/3] [&_img]:group-hover:scale-[1.03]" />
                     {isBuy && (
                         <span className="absolute left-2 top-2 px-2 py-0.5 rounded-md bg-accent text-white text-[11px] font-semibold tracking-wide">

@@ -4,6 +4,7 @@
  * (keys below) with English fallbacks.
  */
 import { Fish, Sprout, Wheat, Pill, Wrench } from 'lucide-react';
+import { getCloudinaryUrl, getCloudinarySrcSet } from './cloudinaryImage';
 
 export const CATEGORIES = [
     { id: 'fish',      icon: Fish,   label: 'Fish',      key: 'catFish' },
@@ -136,22 +137,13 @@ export const formatQuantity = (t, language, quantity, unit, category) => {
 };
 
 /**
- * Cloudinary URL resized on the fly (w_400 for cards, w_1200 for the detail
- * page). Other URLs are returned unchanged.
+ * Cloudinary URL resized on the fly (400 for cards, 800/1200 for detail).
+ * Delegates to utils/cloudinaryImage.js to avoid duplicated transformation logic.
  */
-export const cdnImage = (url, width) => {
-    if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
-    const t = `f_auto,q_auto,c_limit,w_${width}`;
-    return url.includes('/upload/f_auto,q_auto/')
-        ? url.replace('/upload/f_auto,q_auto/', `/upload/${t}/`)
-        : url.replace('/upload/', `/upload/${t}/`);
-};
+export const cdnImage = (url, width = 'detail') => getCloudinaryUrl(url, width);
 
 /** Responsive Cloudinary srcset for crisp, minimal-byte image delivery. */
-export const cdnSrcSet = (url, widths = [320, 480, 720]) => {
-    if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return undefined;
-    return widths.map((w) => `${cdnImage(url, w)} ${w}w`).join(', ');
-};
+export const cdnSrcSet = (url, widths = [200, 400, 800]) => getCloudinarySrcSet(url, widths);
 
 /** "2 hours ago" in the reader's language (Intl handles Bengali/Hindi/Odia words and digits). */
 export const timeAgo = (language, date) => {

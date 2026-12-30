@@ -1,42 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { getCloudinaryUrl, getCloudinarySrcSet, isImageElementCached } from '../../utils/cloudinaryImage';
 
 /**
- * Transforms a Cloudinary URL to add optimization flags (f_auto, q_auto, width, c_limit).
- * Safely handles URLs with existing transformations, non-Cloudinary URLs, and missing URLs.
+ * Transforms a Cloudinary URL to add optimization flags (f_auto, q_auto, width, c_limit, e_sharpen).
+ * Delegates to utils/cloudinaryImage.js.
  */
 export const getOptimizedCloudinaryUrl = (url, targetWidth = 800) => {
-  if (!url || typeof url !== 'string') return url;
-  if (!url.includes('res.cloudinary.com')) return url;
-
-  // Match /upload/ and any subsequent transformation segment or path
-  const uploadRegex = /\/upload\/(?:([^\/]+)\/)?(v\d+\/.*|[^\/]+)$/;
-  const match = url.match(uploadRegex);
-
-  if (!match) return url;
-
-  let existingTransform = match[1] || '';
-  const restOfPath = match[2];
-
-  // Build desired transformation options
-  const newParams = [];
-  
-  if (!existingTransform.includes('f_')) newParams.push('f_auto');
-  if (!existingTransform.includes('q_')) newParams.push('q_auto');
-  
-  if (targetWidth && !existingTransform.includes('w_')) {
-    newParams.push(`w_${targetWidth}`);
-    if (!existingTransform.includes('c_')) {
-      newParams.push('c_limit');
-    }
-  }
-
-  if (newParams.length === 0) return url; // Already fully specified
-
-  let combinedTransform = existingTransform
-    ? `${existingTransform},${newParams.join(',')}`
-    : newParams.join(',');
-
-  return url.replace(uploadRegex, `/upload/${combinedTransform}/${restOfPath}`);
+  return getCloudinaryUrl(url, targetWidth);
 };
 
 /**
@@ -68,18 +38,23 @@ const OptimizedImage = ({
   const [error, setError] = useState(false);
   const imgRef = useRef(null);
 
-  // Compute optimized Cloudinary URL
+  // Compute optimized Cloudinary URL and responsive srcSet
   const optimizedSrc = useMemo(() => {
     return getOptimizedCloudinaryUrl(src, targetWidth);
   }, [src, targetWidth]);
+
+  const srcSet = useMemo(() => {
+    if (error || !src) return undefined;
+    const widths = targetWidth <= 400 ? [200, 400] : [400, 800, 1200];
+    return getCloudinarySrcSet(src, widths);
+  }, [src, targetWidth, error]);
 
   // Sync load state whenever src changes
   useEffect(() => {
     if (!optimizedSrc) return;
 
     // If the browser already has this image in cache, mark it loaded immediately
-    // (happens when coming back from ProductDetails or re-rendering a cached image)
-    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth !== 0) {
+    if (isImageElementCached(imgRef.current)) {
       setIsLoaded(true);
       setError(false);
       return;
@@ -126,10 +101,12 @@ const OptimizedImage = ({
       <img
         ref={imgRef}
         src={error ? fallbackSrc : (optimizedSrc || fallbackSrc)}
+        srcSet={srcSet}
+        sizes={srcSet ? (props.sizes || '(max-width: 768px) 100vw, 800px') : undefined}
         alt={alt || 'Product image'}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        fetchpriority={priority ? 'high' : 'auto'}
+        fetchPriority={priority ? 'high' : 'auto'}
         onLoad={handleLoad}
         onError={handleError}
         className={`w-full h-full block transition-opacity duration-300 ease-in-out ${
