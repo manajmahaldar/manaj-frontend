@@ -1282,5 +1282,7 @@
   "favourites": "favourites",
   "newTag": "New",
   "helpTitle": "Contact & help",
-  "helpText": "Need help? Call or WhatsApp us."
+  "helpText": "Need help? Call or WhatsApp us.",
+  "authUseCode": "No need to wait for an SMS. Type this code.",
+  "authYourNumber": "Your number:"
 }

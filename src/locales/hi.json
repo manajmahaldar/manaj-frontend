@@ -1643,5 +1643,7 @@
   "favourites": "पसंद",
   "newTag": "नया",
   "helpTitle": "संपर्क और मदद",
-  "helpText": "मदद चाहिए? फ़ोन या WhatsApp करें।"
+  "helpText": "मदद चाहिए? फ़ोन या WhatsApp करें।",
+  "authUseCode": "SMS का इंतज़ार न करें। यही कोड लिखें।",
+  "authYourNumber": "आपका नंबर:"
 }

@@ -7,6 +7,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { isProfileComplete } from '../../../utils/roleUtils';
 import api from '../../../utils/api';
 import { PASSWORD_LOGIN_ENABLED } from '../../../utils/authConfig';
+import AuthBackground from '../components/AuthBackground';
 import { HelpButtons } from '../../../components/common/HelpSection';
 
 const RESEND_SECONDS = 30;
@@ -30,6 +31,7 @@ const Login = () => {
     const [phone, setPhone] = useState('');
     const [otp, setOtp] = useState('');
     const [otpLength, setOtpLength] = useState(4);
+    const [testCode, setTestCode] = useState(''); // from the server, only while SMS is not connected
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [secondsLeft, setSecondsLeft] = useState(0);
@@ -52,6 +54,7 @@ const Login = () => {
         try {
             const res = await api.post('/auth/send-otp', { mobile: phone });
             setOtpLength(res.data?.otpLength || 4);
+            setTestCode(res.data?.testCode || '');
             setOtp('');
             setStep('otp');
             setSecondsLeft(RESEND_SECONDS);
@@ -116,8 +119,9 @@ const Login = () => {
     };
 
     return (
-        <div className="water-top min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-16 sm:pt-20">
-            <div className="w-full max-w-sm">
+        <div className="water-top relative min-h-[calc(100vh-4rem)] bg-white flex justify-center px-5 pt-12 pb-32 lg:pb-16 sm:pt-20">
+            <AuthBackground />
+            <div className="relative w-full max-w-sm">
                 {step === 'phone' ? (
                     <form
                         onSubmit={(e) => { e.preventDefault(); requestOtp(); }}
@@ -190,11 +194,19 @@ const Login = () => {
                         >
                             <ArrowLeft size={22} />
                         </button>
-                        <h1 className="text-[1.75rem] leading-tight font-bold text-text-primary tracking-tight">
-                            {t.authOtpTitle || 'Enter the code'}
-                        </h1>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <h1 className="text-[1.75rem] leading-tight font-bold text-text-primary tracking-tight">
+                                {t.authOtpTitle || 'Enter the code'}
+                            </h1>
+                            {testCode && (
+                                <span className="inline-flex items-center h-10 px-3.5 rounded-lg bg-[#1E9E4F] text-white text-lg font-bold tracking-wider">
+                                    OTP: {testCode}
+                                </span>
+                            )}
+                        </div>
+                        {testCode && <p className="mt-2 text-base font-medium text-text-primary">{t.authUseCode || 'No need to wait for an SMS. Type this code.'}</p>}
                         <p className="mt-2 text-base text-text-secondary">
-                            {t.authOtpSentTo || 'Sent to'} <span className="font-semibold text-text-primary">+91 {phone.slice(0, 5)} {phone.slice(5)}</span>
+                            {testCode ? (t.authYourNumber || 'Your number:') : (t.authOtpSentTo || 'Sent to')} <span className="font-semibold text-text-primary">+91 {phone.slice(0, 5)} {phone.slice(5)}</span>
                         </p>
 
                         <OtpInput
@@ -206,12 +218,9 @@ const Login = () => {
                             label={t.authOtpTitle || 'Enter the code'}
                         />
                         {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
-                        {import.meta.env.DEV && (
-                            <p className="mt-3 text-sm text-text-tertiary">{t.authTestCode || 'Test code'}: 1234</p>
-                        )}
 
                         <div className="mt-8 flex items-center justify-between text-base">
-                            {secondsLeft > 0 ? (
+                            {testCode ? <span /> : secondsLeft > 0 ? (
                                 <span className="text-text-tertiary">
                                     {t.authResendIn || 'Resend code in'} 0:{String(secondsLeft).padStart(2, '0')}
                                 </span>
@@ -272,7 +281,7 @@ const OtpInput = ({ length, value, onChange, disabled, hasError, label }) => {
                     return (
                         <div
                             key={i}
-                            className={`flex-1 max-w-[4rem] h-16 rounded-lg border-2 flex items-center justify-center text-2xl font-bold text-text-primary transition-colors ${
+                            className={`flex-1 max-w-[4rem] h-16 rounded-lg border-2 bg-white flex items-center justify-center text-2xl font-bold text-text-primary transition-colors ${
                                 hasError ? 'border-error' : active ? 'border-primary' : value[i] ? 'border-border-strong' : 'border-border'
                             }`}
                         >

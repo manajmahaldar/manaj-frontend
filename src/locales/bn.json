@@ -1725,5 +1725,7 @@
   "favourites": "পছন্দ",
   "newTag": "নতুন",
   "helpTitle": "যোগাযোগ ও সাহায্য",
-  "helpText": "সাহায্য দরকার? ফোন বা WhatsApp করুন।"
+  "helpText": "সাহায্য দরকার? ফোন বা WhatsApp করুন।",
+  "authUseCode": "SMS-এর জন্য অপেক্ষা করতে হবে না। এই কোডটি লিখুন।",
+  "authYourNumber": "আপনার নম্বর:"
 }
