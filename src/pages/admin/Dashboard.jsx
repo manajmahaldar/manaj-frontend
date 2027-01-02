@@ -17,6 +17,7 @@ const AdminUsers     = lazy(() => import('./AdminUsers'));
 const AdminPosts     = lazy(() => import('./AdminPosts'));
 const AdminPostDetail = lazy(() => import('./AdminPostDetail'));
 const AdminUserDetail = lazy(() => import('./AdminUserDetail'));
+const AdminBanner    = lazy(() => import('./AdminBanner'));
 const MediaManager   = lazy(() => import('./MediaManager'));
 const UserManagement = lazy(() => import('./UserManagement'));
 const AdminAnalytics = lazy(() => import('./AdminAnalytics'));
@@ -56,9 +57,9 @@ const AdminDashboard = () => {
     const [reviewRejectReason, setReviewRejectReason] = useState("");
     const location = useLocation();
 
-    // The new Overview / Users / Posts screens load their own data; the older
+    // The new Overview / Users / Posts / Home banner screens load their own data; the older
     // review screens below need this bundle, fetched the first time one opens.
-    const onNewScreen = /^\/admin\/dashboard\/?((users|posts)(\/.*)?)?$/.test(location.pathname);
+    const onNewScreen = /^\/admin\/dashboard\/?((users|posts|banner)(\/.*)?)?$/.test(location.pathname);
     const [legacyLoaded, setLegacyLoaded] = useState(false);
     useEffect(() => {
         if (onNewScreen || legacyLoaded) return;
@@ -956,6 +957,7 @@ const AdminDashboard = () => {
                     />
                 } />
                 <Route path="/user-verification" element={<UserVerificationView />} />
+                <Route path="/banner" element={<AdminBanner />} />
                 <Route path="/media" element={<MediaManager />} />
                 <Route path="/user-management" element={<UserManagement />} />
                 <Route path="/analytics" element={<AdminAnalytics />} />

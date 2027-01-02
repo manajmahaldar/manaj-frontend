@@ -10,6 +10,7 @@ import MobileBottomNav from './components/layout/MobileBottomNav';
 import ScrollToTop from './components/common/ScrollToTop';
 import InstallPrompt from './components/common/InstallPrompt';
 import NetworkStatus from './components/common/NetworkStatus';
+import { FavoritesSync } from './hooks/useFavorites';
 import GlobalErrorBoundary from './components/common/GlobalErrorBoundary';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
         <GlobalErrorBoundary>
           <LanguageProvider>
             <AuthProvider>
+              <FavoritesSync />
               <Router>
                 <ScrollToTop />
                 <div className="flex flex-col min-h-screen font-sans">

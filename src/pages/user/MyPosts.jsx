@@ -13,14 +13,14 @@ import { EmptyState, Button } from '../../components/ui';
 
 const Stat = ({ icon: Icon, label, value }) => (
     <div className="min-w-0 flex flex-col-reverse items-center md:block md:bg-white md:rounded-2xl md:border md:border-border/80 md:p-4">
-        <p className="max-w-full flex items-center gap-1.5 text-sm text-text-secondary"><Icon size={15} strokeWidth={1.75} className="shrink-0" /> <span className="truncate first-letter:uppercase">{label}</span></p>
+        <p className="max-w-full flex items-center gap-1.5 text-sm text-text-secondary"><Icon size={15} strokeWidth={1.75} className="hidden md:block shrink-0" /> <span className="truncate first-letter:uppercase">{label}</span></p>
         <p className="md:mt-1 text-2xl leading-7 md:text-3xl font-bold text-text-primary tabular-nums">{value}</p>
     </div>
 );
 
 /**
  * "My posts": what I'm selling or looking for, with how each post is doing
- * (views and WhatsApp/Call contacts), plus the posts I saved with the heart.
+ * (views, favourites and WhatsApp/Call contacts), plus the posts I saved with the heart.
  */
 const MyPosts = ({ tab = 'mine' }) => {
     const { t, language } = useLanguage();
@@ -58,6 +58,7 @@ const MyPosts = ({ tab = 'mine' }) => {
 
     const live = posts?.filter((p) => p.status === 'approved') || [];
     const views = live.reduce((n, p) => n + (p.views || 0), 0);
+    const favourites = live.reduce((n, p) => n + (p.favorites || 0), 0);
     const contacts = live.reduce((n, p) => n + (p.contactTaps || 0), 0);
     const fmt = (n) => formatNumber(n, language);
 
@@ -90,9 +91,10 @@ const MyPosts = ({ tab = 'mine' }) => {
                 <EmptyState icon={WifiOff} title={t.feedError || 'Could not load posts.'} action={<Button variant="secondary" onClick={load}>{t.tryAgain || 'Try again'}</Button>} />
             ) : (
                 <>
-                    <div className="grid grid-cols-3 gap-2 md:gap-3">
+                    <div className="grid grid-cols-4 gap-2 md:gap-3">
                         <Stat icon={Package} label={t.livePosts || 'Live posts'} value={posts ? fmt(live.length) : '–'} />
                         <Stat icon={Eye} label={t.views || 'Views'} value={posts ? fmt(views) : '–'} />
+                        <Stat icon={Heart} label={t.favourites || 'Favourites'} value={posts ? fmt(favourites) : '–'} />
                         <Stat icon={MessageCircle} label={t.contacts || 'Contacts'} value={posts ? fmt(contacts) : '–'} />
                     </div>
                     {!posts ? (

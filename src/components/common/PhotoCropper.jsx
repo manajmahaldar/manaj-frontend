@@ -3,14 +3,14 @@ import { createPortal } from 'react-dom';
 import { X, Move, Check, Loader2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import useBackToClose from '../../hooks/useBackToClose';
-import { cropSquare } from '../../utils/imageCompress';
+import { cropPhoto } from '../../utils/imageCompress';
 
 const MAX_ZOOM = 4;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const START = { zoom: 1, x: 0, y: 0 };
 
 /**
- * Choose the part of each photo to use. The square stays still and the photo moves
+ * Choose the part of each photo to use. The frame stays still and the photo moves
  * under it (drag; pinch, wheel or slider to zoom), so every photo has the same shape.
  * The middle is already chosen: one tap on the button is enough.
  *
@@ -18,14 +18,16 @@ const START = { zoom: 1, x: 0, y: 0 };
  * @param {(file: File) => void} onPhoto  called for each photo as soon as it is cropped
  * @param {() => void} onClose            after the last one, or when closed early
  * @param {boolean} round    show the square as a circle (profile photo)
- * @param {number} size      longest side of the result in pixels
+ * @param {number} size      width of the result in pixels
+ * @param {number} aspect    width / height of the frame (1 = square)
+ * @param {node} overlay     shown over the frame, e.g. the words that will be on the photo
  */
-const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200 }) => {
+const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200, aspect = 1, overlay = null }) => {
     const { t } = useLanguage();
     const [index, setIndex] = useState(0);
     const [url, setUrl] = useState('');
     const [natural, setNatural] = useState(null); // { w, h } once the photo is loaded
-    const [frame, setFrame] = useState(0);        // side of the square on screen
+    const [frame, setFrame] = useState(0);        // width of the frame on screen
     const [view, setView] = useState(START);
     const [busy, setBusy] = useState(false);
     const close = useBackToClose(onClose);
@@ -54,17 +56,18 @@ const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200 }) =
         return () => watch.disconnect();
     }, []);
 
-    // At zoom 1 the short side of the photo exactly fills the square
-    const base = natural && frame ? frame / Math.min(natural.w, natural.h) : 0;
+    const frameH = frame / aspect;
+    // At zoom 1 the photo just covers the frame
+    const base = natural && frame ? Math.max(frame / natural.w, frameH / natural.h) : 0;
 
-    /** The square is always completely covered by the photo. */
+    /** The frame is always completely covered by the photo. */
     const fit = useCallback(({ zoom, x, y }) => {
         const z = clamp(zoom, 1, MAX_ZOOM);
         if (!natural) return START;
         const mx = Math.max(0, (natural.w * base * z - frame) / 2);
-        const my = Math.max(0, (natural.h * base * z - frame) / 2);
+        const my = Math.max(0, (natural.h * base * z - frameH) / 2);
         return { zoom: z, x: clamp(x, -mx, mx), y: clamp(y, -my, my) };
-    }, [natural, base, frame]);
+    }, [natural, base, frame, frameH]);
     const zoomTo = useCallback((from, zoom) => {
         const k = clamp(zoom, 1, MAX_ZOOM) / from.zoom;
         return fit({ zoom, x: from.x * k, y: from.y * k });
@@ -98,11 +101,13 @@ const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200 }) =
         setBusy(true);
         const { zoom, x, y } = now.current;
         const shown = base * zoom;               // screen pixels per photo pixel
-        const side = frame / shown;
-        const result = await cropSquare(image.current, file, {
-            side,
-            x: (natural.w - side) / 2 - x / shown,
-            y: (natural.h - side) / 2 - y / shown
+        const w = frame / shown;
+        const h = frameH / shown;
+        const result = await cropPhoto(image.current, file, {
+            w,
+            h,
+            x: (natural.w - w) / 2 - x / shown,
+            y: (natural.h - h) / 2 - y / shown
         }, size);
         onPhoto(result);
         next();
@@ -151,7 +156,7 @@ const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200 }) =
 
             <div className="relative flex-1 min-h-0 flex items-center justify-center touch-none cursor-move"
                 onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-                <div ref={square} className="relative aspect-square" style={{ width: 'min(100vw - 32px, 100dvh - 260px, 520px)' }}>
+                <div ref={square} className="relative" style={{ aspectRatio: aspect, width: `min(100vw - 32px, (100dvh - 260px) * ${aspect}, ${aspect > 1 ? 760 : 520}px)` }}>
                     {url && (
                         <img ref={image} src={url} alt="" draggable={false} onError={cannotShow}
                             onLoad={(e) => {
@@ -167,6 +172,7 @@ const PhotoCropper = ({ files, onPhoto, onClose, round = false, size = 1200 }) =
                             } : { visibility: 'hidden' }} />
                     )}
                     {!natural && <Loader2 size={32} className="absolute inset-0 m-auto animate-spin" />}
+                    {natural && overlay && <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none">{overlay}</div>}
                     <div className={`absolute inset-0 border-2 border-white pointer-events-none shadow-[0_0_0_200vmax_rgba(0,0,0,0.65)] ${round ? 'rounded-full' : 'rounded-lg'}`} />
                 </div>
             </div>

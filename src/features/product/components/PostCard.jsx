@@ -34,7 +34,7 @@ export const Cover = ({ src, category, alt, width = 400, className = '' }) => {
     );
 };
 
-/** Heart on the photo: saves the post on this device. */
+/** Heart on the photo: saves the post for this person. */
 export const SaveButton = ({ item, className = '' }) => {
     const { t } = useLanguage();
     const { isSaved, toggle } = useFavorites();
@@ -71,7 +71,7 @@ export const Price = ({ text, className = '' }) => {
  * One card for every grid of posts (home, search, saved, my posts).
  * Photo first with how far away it is, then price and title. The place itself is on
  * the post's own page; only owners see it here. Buyers get WhatsApp + Call;
- * owners see how the post is doing (views, contacts) with Edit / Delete.
+ * owners see how the post is doing (views, favourites, contacts) with Edit / Delete.
  */
 const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
     const { t, language } = useLanguage();
@@ -127,6 +127,7 @@ const PostCard = ({ item, isOwner, onEdit, onDelete, onOrder }) => {
             {isOwner && (
                 <div className="px-3 pb-2 flex items-center gap-3 text-xs text-text-secondary">
                     <span className="flex items-center gap-1" title={t.views || 'views'} aria-label={`${formatNumber(item.views || 0, language)} ${t.views || 'views'}`}><Eye size={14} strokeWidth={1.75} /> {formatNumber(item.views || 0, language)}</span>
+                    <span className="flex items-center gap-1" title={t.favourites || 'favourites'} aria-label={`${formatNumber(item.favorites || 0, language)} ${t.favourites || 'favourites'}`}><Heart size={14} strokeWidth={1.75} /> {formatNumber(item.favorites || 0, language)}</span>
                     <span className="flex items-center gap-1" title={t.contacts || 'contacts'} aria-label={`${formatNumber(item.contactTaps || 0, language)} ${t.contacts || 'contacts'}`}><MessageCircle size={14} strokeWidth={1.75} /> {formatNumber(item.contactTaps || 0, language)}</span>
                 </div>
             )}

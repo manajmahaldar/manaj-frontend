@@ -208,7 +208,8 @@ export const toCardItem = (raw, kind) => {
         size: raw.size || '',
         minOrder: raw.minOrder || null,
         views: raw.views || 0,
-        contactTaps: raw.contactTaps || 0
+        contactTaps: raw.contactTaps || 0,
+        favorites: raw.favorites || 0
     };
 };
 

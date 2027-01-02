@@ -1,13 +1,13 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Eye, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react';
+import { AlertCircle, Eye, Heart, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Cover, Price } from './PostCard';
 import { postTitle, formatPrice, formatQuantity, formatNumber, timeAgo, postPath } from '../../../utils/postOptions';
 
 /**
  * My posts on phones: one post per row, photo on the left, details on the
- * right, then views, contacts, Edit and Delete. Wider screens use PostCard.
+ * right, then views, favourites, contacts, Edit and Delete. Wider screens use PostCard.
  */
 const OwnerPostRow = ({ item, onEdit, onDelete }) => {
     const { t, language } = useLanguage();
@@ -53,6 +53,9 @@ const OwnerPostRow = ({ item, onEdit, onDelete }) => {
             <div className="pl-3 pr-1.5 pb-1.5 flex items-center gap-3.5 text-[15px] font-semibold text-text-primary">
                 <span className="flex items-center gap-1.5" aria-label={`${formatNumber(item.views || 0, language)} ${t.views || 'views'}`}>
                     <Eye size={18} className="text-text-secondary" /> {formatNumber(item.views || 0, language)}
+                </span>
+                <span className="flex items-center gap-1.5" aria-label={`${formatNumber(item.favorites || 0, language)} ${t.favourites || 'favourites'}`}>
+                    <Heart size={17} className="text-text-secondary" /> {formatNumber(item.favorites || 0, language)}
                 </span>
                 <span className="flex items-center gap-1.5" aria-label={`${formatNumber(item.contactTaps || 0, language)} ${t.contacts || 'contacts'}`}>
                     <MessageCircle size={17} className="text-text-secondary" /> {formatNumber(item.contactTaps || 0, language)}

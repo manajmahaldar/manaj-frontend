@@ -12,6 +12,7 @@ import {
     ArrowUpRight,
     Package,
     Images,
+    GalleryHorizontalEnd,
     Filter,
     BarChart3,
     Wrench,
@@ -93,10 +94,11 @@ const Sidebar = memo(({ isOpen, toggleSidebar, onOpenAIAgent, onOpenFarmingAIAge
             icon: <ArrowUpRight size={18} />, 
             roles: ['trader'] 
         },
-        // Admin: the three everyday screens first…
+        // Admin: the everyday screens first…
         { name: 'Overview', path: '/admin/dashboard', icon: <LayoutDashboard size={18} />, roles: ['admin'] },
         { name: 'Users', path: '/admin/dashboard/users', icon: <Users size={18} />, roles: ['admin'] },
         { name: 'Posts', path: '/admin/dashboard/posts', icon: <Package size={18} />, roles: ['admin'] },
+        { name: 'Home banner', path: '/admin/dashboard/banner', icon: <GalleryHorizontalEnd size={18} />, roles: ['admin'] },
         // …older admin tools stay reachable under "More"
         { name: 'Verification', path: '/admin/dashboard/user-verification', icon: <ShieldCheck size={18} />, roles: ['admin'], more: true },
         { name: 'Buying posts review', path: '/admin/dashboard/buying-approvals', icon: <PlusCircle size={18} />, roles: ['admin'], more: true },

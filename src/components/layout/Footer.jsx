@@ -36,7 +36,7 @@ const Footer = () => {
                         ))}
                     </div>
                 </details>
-                <p className="text-xs text-text-tertiary">© {formatDigit(new Date().getFullYear())} MatsyaLink</p>
+                <p className="text-xs text-text-tertiary">© {formatDigit(Math.max(2027, new Date().getFullYear()))} MatsyaLink</p>
             </div>
         </footer>
     );

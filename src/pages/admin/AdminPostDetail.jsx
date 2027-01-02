@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Eye, UsersRound, Phone, Pencil, ExternalLink, Trash2, WifiOff, Flag } from 'lucide-react';
+import { Eye, Heart, UsersRound, Phone, Pencil, ExternalLink, Trash2, WifiOff, Flag } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -150,6 +150,7 @@ const AdminPostDetail = () => {
             <Figures items={[
                 { label: 'Views', value: stats.views, icon: Eye, note: stats.guestViews > 0 && `${plural(stats.guestViews, 'guest view', 'guest views')}` },
                 { label: 'People who viewed', value: stats.uniqueViewers, icon: UsersRound, note: 'signed in' },
+                { label: 'Favourites', value: stats.favorites || 0, icon: Heart, note: 'people who saved it' },
                 { label: 'Call taps', value: stats.call, icon: Phone },
                 { label: 'WhatsApp taps', value: stats.whatsapp, icon: () => <WhatsAppIcon size={15} />, note: stats.uniqueContacts > 0 && `${plural(stats.uniqueContacts, 'person', 'people')} contacted` },
             ]} />

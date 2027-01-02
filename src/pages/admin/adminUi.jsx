@@ -47,7 +47,7 @@ export const BackLink = ({ to, children }) => (
 /** A row of numbers divided by hairlines. */
 export const Figures = ({ items }) => (
     <Card padded={false} className="overflow-hidden">
-        <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+        <dl className={`grid grid-cols-2 gap-px bg-border ${items.length === 5 ? 'md:grid-cols-5 max-md:[&>:first-child]:col-span-2' : 'md:grid-cols-4'}`}>
             {items.map(({ label, value, note, icon: Icon }) => (
                 <div key={label} className="bg-white px-4 py-3.5">
                     <dt className="flex items-center gap-1.5 text-sm text-text-tertiary">{Icon && <Icon size={16} strokeWidth={1.75} />} {label}</dt>

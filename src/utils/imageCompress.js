@@ -36,17 +36,17 @@ const encode = async (canvas, fileName) => {
 };
 
 /**
- * Cut a square out of a photo that is on the page: { x, y, side } in photo pixels.
- * The result is at most maxSide wide and ready to upload. Falls back to the whole file.
+ * Cut a part out of a photo that is on the page: { x, y, w, h } in photo pixels.
+ * The result is at most maxWidth wide and ready to upload. Falls back to the whole file.
  */
-export const cropSquare = async (img, file, { x, y, side }, maxSide) => {
+export const cropPhoto = async (img, file, { x, y, w, h }, maxWidth) => {
     try {
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(Math.min(side, maxSide)));
-        canvas.height = canvas.width;
+        canvas.width = Math.max(1, Math.round(Math.min(w, maxWidth)));
+        canvas.height = Math.max(1, Math.round(canvas.width * (h / w)));
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, x, y, side, side, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
         return (await encode(canvas, file.name)) || file;
     } catch {
         return file;

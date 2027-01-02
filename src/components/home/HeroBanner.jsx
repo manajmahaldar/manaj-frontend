@@ -2,11 +2,36 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Fish, Sprout, UserRound, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import api from '../../utils/api';
+import { cdnImage } from '../../utils/postOptions';
+import { ORIGINAL_PHOTOS } from '../../utils/homeBanner';
 
 const AUTO_MS = 5000;
 
-// Bulk catch being unloaded, Chennai — photo by Naveena V on Unsplash (see /CREDITS.md)
-const BULK_PHOTO = 'https://images.unsplash.com/photo-1766998112401-9d1edf2180ff?auto=format&fit=crop&q=70';
+/**
+ * What the admin changed: { [slide]: { hidden, photo } }. The last answer is kept on
+ * the phone, so the banner is right from the first moment of the next visit.
+ */
+const KEY = 'homeBanner';
+const readSaved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const useBannerSettings = () => {
+    const [settings, setSettings] = useState(readSaved);
+    useEffect(() => {
+        let alive = true;
+        api.get('/home-banner').then(({ data }) => {
+            const next = Object.fromEntries((data.slides || []).map(({ slide, hidden, photo }) => [slide, { hidden, photo }]));
+            const text = JSON.stringify(next);
+            if (!alive || text === JSON.stringify(readSaved())) return;
+            try { localStorage.setItem(KEY, text); } catch { /* storage full or blocked */ }
+            setSettings(next);
+        }).catch(() => { /* keep what we have */ });
+        return () => { alive = false; };
+    }, []);
+    return settings;
+};
+
+/** The year in gold, in any of the app's digits. */
+const GoldYear = ({ text }) => text.split(/([0-9০-৯୦-୯]{4})/).map((part, i) => (i % 2 ? <span key={part} className="text-[#F3C969]">{part}</span> : part));
 
 /**
  * Farmer ⇄ farmer: stock goes over the top, money comes back below, straight
@@ -46,36 +71,51 @@ const FarmerToFarmer = ({ t }) => (
 /**
  * Home banner: slides move sideways every 5 seconds, can be swiped (touch or
  * mouse drag), and have arrows on desktop. Pauses while the pointer is on it.
+ * An admin can change the photos and hide slides (Admin > Home banner).
  */
 const HeroBanner = () => {
     const { t } = useLanguage();
+    const settings = useBannerSettings();
     const slides = [
         {
-            img: '/about-hero-1.webp',
+            id: 'newyear',
+            eyebrow: t.bnNyEyebrow || 'To every fish farmer',
+            title: t.bnNyTitle || 'Happy New Year 2027',
+            text: t.bnNyText || 'May your nets be full and your prices fair.',
+            cta: t.bnCta2b || 'Sell now',
+            to: '/post',
+        },
+        {
+            id: 'market',
             eyebrow: t.bnEyebrow1b || 'Direct from farmers & hatcheries',
             title: t.bnTitle1b || 'Buy & sell fish, seed and feed in bulk',
             cta: t.bnCta1 || 'Explore now',
             to: '/listings',
         },
         {
-            img: `${BULK_PHOTO}&w=1600`,
-            srcSet: `${BULK_PHOTO}&w=800 800w, ${BULK_PHOTO}&w=1600 1600w`,
+            id: 'bulk',
             eyebrow: t.bnEyebrow2b || 'Have stock to sell?',
             title: t.bnTitle2b || 'Post 2,000 kg or 10,000 pcs for free',
             cta: t.bnCta2b || 'Sell now',
             to: '/post',
         },
         {
+            id: 'direct',
             art: true,
             eyebrow: t.bnEyebrow3b || 'Buy & sell directly',
             title: t.bnTitle3b || 'Farmer to farmer. No middleman.',
             cta: t.bnCta3b || 'Post a buy request',
             to: '/post/buy',
         },
-    ];
+    ].filter((s) => !settings[s.id]?.hidden).map((s) => {
+        const photo = settings[s.id]?.photo;
+        if (!photo) return { ...s, ...ORIGINAL_PHOTOS[s.id] };
+        return { ...s, img: cdnImage(photo, 1600), srcSet: `${cdnImage(photo, 800)} 800w, ${cdnImage(photo, 1600)} 1600w` };
+    });
     const count = slides.length;
 
-    const [index, setIndex] = useState(0);
+    const [at, setIndex] = useState(0);
+    const index = Math.min(at, Math.max(0, count - 1)); // a slide may have just been hidden
     // The second photo waits until just before its turn, so posts load first
     const [later, setLater] = useState(false);
     useEffect(() => { const id = setTimeout(() => setLater(true), AUTO_MS - 1500); return () => clearTimeout(id); }, []);
@@ -89,7 +129,7 @@ const HeroBanner = () => {
     // Auto-rotate; stops while hovered/touched or while the tab is hidden.
     // `index` restarts the timer after a manual change.
     useEffect(() => {
-        if (paused) return undefined;
+        if (paused || count < 2) return undefined;
         const id = setInterval(() => { if (!document.hidden) setIndex((i) => (i + 1) % count); }, AUTO_MS);
         return () => clearInterval(id);
     }, [paused, count, index]);
@@ -124,6 +164,8 @@ const HeroBanner = () => {
         if (wasDrag) root.current?.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
     };
 
+    if (!count) return null;
+
     return (
         <section
             ref={root}
@@ -143,7 +185,7 @@ const HeroBanner = () => {
             >
                 {slides.map((s, i) => (
                     <div
-                        key={s.title}
+                        key={s.id}
                         role="group"
                         aria-roledescription="slide"
                         aria-label={`${i + 1} / ${count}`}
@@ -162,7 +204,7 @@ const HeroBanner = () => {
                                     loading={i === 0 ? 'eager' : 'lazy'}
                                     draggable="false"
                                 />}
-                                <div className="absolute inset-0 bg-gradient-to-r from-ocean-deep/95 via-ocean-deep/65 to-ocean-deep/5 md:from-ocean-deep md:from-[34%] md:via-ocean-deep/35 md:via-[56%] md:to-transparent" />
+                                <div className={`absolute inset-0 bg-gradient-to-r ${s.darkLeft ? 'from-ocean-deep/80 via-ocean-deep/30 to-transparent' : 'from-ocean-deep/95 via-ocean-deep/65 to-ocean-deep/5'} md:from-ocean-deep md:from-[34%] md:via-ocean-deep/35 md:via-[56%] md:to-transparent`} />
                             </>
                         ) : (
                             <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,#13606E_0%,#0B3C49_45%,#072A33_100%)]">
@@ -175,9 +217,10 @@ const HeroBanner = () => {
                             </div>
                         )}
 
-                        <div className={`relative h-full flex flex-col justify-center px-5 md:px-10 ${s.art ? 'max-w-full sm:max-w-[50%]' : 'max-w-[80%] sm:max-w-[52%]'} md:max-w-[46%]`}>
+                        <div className={`relative h-full flex flex-col justify-center px-5 md:px-10 ${s.art ? 'max-w-full sm:max-w-[50%]' : `${s.text ? 'max-w-[62%]' : 'max-w-[80%]'} sm:max-w-[52%]`} md:max-w-[46%]`}>
                             <p className="hidden md:block text-xs font-semibold uppercase tracking-[0.14em] text-[#F3C969]">{s.eyebrow}</p>
-                            <h2 className="md:mt-1.5 text-[22px] leading-[1.2] md:text-[34px] md:leading-[1.15] font-bold">{s.title}</h2>
+                            <h2 className="md:mt-1.5 text-[22px] leading-[1.2] md:text-[34px] md:leading-[1.15] font-bold">{s.id === 'newyear' ? <GoldYear text={s.title} /> : s.title}</h2>
+                            {s.text && <p className="mt-1 md:mt-2 text-sm md:text-lg leading-snug text-white/85">{s.text}</p>}
                             {s.art && <div className="sm:hidden mt-3 mx-auto w-full max-w-[290px]">{i === index && <FarmerToFarmer t={t} />}</div>}
                             <Link
                                 to={s.to}
@@ -195,15 +238,15 @@ const HeroBanner = () => {
             {/* Arrows (desktop, on hover) */}
             {[[-1, ChevronLeft, 'left-3', t.previous || 'Previous'], [1, ChevronRight, 'right-3', t.next || 'Next']].map(([dir, Icon, pos, label]) => (
                 <button key={dir} type="button" aria-label={label} onClick={() => go(index + dir)}
-                    className={`hidden md:flex absolute z-20 top-1/2 -translate-y-1/2 ${pos} w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm text-white items-center justify-center opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 hover:bg-white/30 transition-opacity`}>
+                    className={`hidden ${count > 1 ? 'md:flex' : ''} absolute z-20 top-1/2 -translate-y-1/2 ${pos} w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm text-white items-center justify-center opacity-0 group-hover/banner:opacity-100 focus-visible:opacity-100 hover:bg-white/30 transition-opacity`}>
                     <Icon size={22} />
                 </button>
             ))}
 
             {/* Dots */}
             <div className="absolute z-20 bottom-3 right-5 md:right-auto md:left-10 flex gap-1.5">
-                {slides.map((s, i) => (
-                    <button key={s.title} type="button" aria-label={`${t.bnSlide || 'Slide'} ${i + 1}`} aria-current={i === index}
+                {count > 1 && slides.map((s, i) => (
+                    <button key={s.id} type="button" aria-label={`${t.bnSlide || 'Slide'} ${i + 1}`} aria-current={i === index}
                         onClick={() => go(i)} className="p-1 -m-1">
                         <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45'}`} />
                     </button>

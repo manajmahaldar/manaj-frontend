@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, PackageOpen, WifiOff, Flag, Eye, PhoneCall, ChevronRight } from 'lucide-react';
+import { Search, PackageOpen, WifiOff, Flag, Eye, Heart, PhoneCall, ChevronRight } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
 import { CATEGORIES, categoryLabel, cdnImage, placeholderFor, unitLabel, unitFor } from '../../utils/postOptions';
@@ -117,6 +117,7 @@ const AdminPosts = () => {
                                     </div>
                                     <div className="shrink-0 flex flex-col sm:flex-row sm:gap-5 gap-1 text-sm text-text-secondary tabular-nums">
                                         <span className="flex items-center gap-1.5" title="Views" aria-label={`${p.views} views`}><Eye size={16} strokeWidth={1.75} className="text-text-tertiary" /> {nf.format(p.views)}</span>
+                                        <span className="flex items-center gap-1.5" title="Favourites" aria-label={`${p.favorites || 0} favourites`}><Heart size={16} strokeWidth={1.75} className="text-text-tertiary" /> {nf.format(p.favorites || 0)}</span>
                                         <span className="flex items-center gap-1.5" title="Call and WhatsApp taps" aria-label={`${p.contacts} contacts`}><PhoneCall size={16} strokeWidth={1.75} className="text-text-tertiary" /> {nf.format(p.contacts)}</span>
                                     </div>
                                     <ChevronRight size={18} strokeWidth={1.75} className="hidden sm:block text-text-tertiary shrink-0" />
