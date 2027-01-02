@@ -8,7 +8,6 @@ import { Button } from '../../components/ui';
 import PostFeed from '../../features/product/components/PostFeed';
 import HeroBanner from '../../components/home/HeroBanner';
 import NearbyPrompt from '../../components/common/NearbyPrompt';
-import useNearby from '../../hooks/useNearby';
 import BuyerRequests from '../../components/home/BuyerRequests';
 import { CATEGORIES } from '../../utils/postOptions';
 
@@ -27,13 +26,12 @@ const CAT_TONES = {
 /**
  * Home, OLX style: one feed of things to buy. Name and place for signed-in
  * users, a short search, a rotating banner, round categories, what buyers want,
- * then posts, nearest first. Selling starts from "Post for free".
+ * then posts, newest first. Selling starts from "Post for free".
  */
 const Home = () => {
     const { t } = useLanguage();
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
-    const { known: nearKnown } = useNearby();
     const [query, setQuery] = useState('');
     const [isFarmingAIOpen, setIsFarmingAIOpen] = useState(false);
 
@@ -118,7 +116,7 @@ const Home = () => {
                 {/* Fresh posts */}
                 <section className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-xl font-bold text-text-primary">{nearKnown ? (t.homeNear || 'Posts near you') : (t.homeFresh || 'Fresh recommendations')}</h2>
+                        <h2 className="text-xl font-bold text-text-primary">{t.homeFresh || 'New posts'}</h2>
                         <Link to="/listings" className="flex items-center text-sm font-semibold text-primary">
                             {t.seeAll || 'See all'} <ChevronRight size={16} />
                         </Link>
@@ -126,7 +124,6 @@ const Home = () => {
                     <NearbyPrompt />
                     <PostFeed
                         filters={{ view: 'sell' }}
-                        ownFirst
                         emptyAction={<Button to="/post/new">{t.postForFree || 'Post for free'}</Button>}
                     />
                 </section>

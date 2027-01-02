@@ -113,8 +113,8 @@ const Listings = () => {
                             onChange={(e) => update({ maxPrice: e.target.value.replace(/\D/g, '') })}
                             placeholder={t.filterMax || 'Max ₹'} aria-label={t.filterMax || 'Max price'} className={field} />
                         <Select value={filters.sort} onChange={(e) => update({ sort: e.target.value })} aria-label={t.sortBy || 'Sort'}>
-                            {nearKnown && <option value="">{t.sortNearest || 'Nearest'}</option>}
-                            <option value={nearKnown ? 'newest' : ''}>{t.sortNewest || 'Newest'}</option>
+                            <option value="">{t.sortNewest || 'Newest'}</option>
+                            {nearKnown && <option value="nearest">{t.sortNearest || 'Nearest'}</option>}
                             <option value="price_asc">{t.sortPriceLow || 'Price: low to high'}</option>
                             <option value="price_desc">{t.sortPriceHigh || 'Price: high to low'}</option>
                         </Select>

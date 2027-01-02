@@ -6,7 +6,7 @@ import { getViewerLocation, refreshViewerLocation, subscribeViewerLocation } fro
  * Where to measure distance from: this device's position, else the position saved in
  * the profile, else the district of the profile, else unknown.
  * at:     { lat, lng } | null   exact position
- * params: what GET /api/feed needs to put the nearest posts first ({} when unknown)
+ * params: what GET /api/feed needs to add the km, or to sort by nearest ({} when unknown)
  */
 export default function useNearby() {
     const { user } = useContext(AuthContext);

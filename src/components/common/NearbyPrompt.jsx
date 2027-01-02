@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import useNearby from '../../hooks/useNearby';
 import { askViewerLocation } from '../../utils/viewerLocation';
 
-/** One line that turns on "nearest posts first". Hidden once an exact position is known. */
+/** One line that turns on the km on each post. Hidden once an exact position is known. */
 const NearbyPrompt = () => {
     const { t } = useLanguage();
     const { at } = useNearby();
@@ -23,7 +23,7 @@ const NearbyPrompt = () => {
         <button type="button" onClick={ask} disabled={busy}
             className="w-full min-h-12 px-4 py-2 rounded-xl border border-primary/30 bg-primary-muted text-primary text-sm font-semibold flex items-center gap-2.5 text-left">
             {busy ? <Loader2 size={18} className="animate-spin shrink-0" /> : <LocateFixed size={18} className="shrink-0" />}
-            {t.nearbyTurnOn || 'Turn on location to see the nearest posts first'}
+            {t.nearbyTurnOn || 'Turn on location to see how far each post is'}
         </button>
     );
 };

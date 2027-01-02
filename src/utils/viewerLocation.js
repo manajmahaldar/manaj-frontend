@@ -1,5 +1,5 @@
 /**
- * Where the visitor is, for "nearest posts first" and the km on each post.
+ * Where the visitor is, for the km on each post and "Nearest" sorting.
  * Kept on this device only and rounded to about 1 km, which is all the feed needs.
  */
 const KEY = 'viewerLocation';

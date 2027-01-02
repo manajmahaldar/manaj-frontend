@@ -1,31 +1,28 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Navigation } from 'lucide-react';
 import api from '../../utils/api';
 import { useLanguage } from '../../context/LanguageContext';
-import { AuthContext } from '../../context/AuthContext';
 import NewBadge from '../common/NewBadge';
 import useNearby from '../../hooks/useNearby';
 import { postTitle, formatPrice, formatQuantity, placeholderFor, cdnImage, postPath, distanceText } from '../../utils/postOptions';
 
 /**
- * "Buyers are looking for": a small row of want-to-buy posts, nearest first, so
+ * "Buyers are looking for": a small row of want-to-buy posts, newest first, so
  * sellers see demand right on the home page. Hidden when there are none.
  */
 const BuyerRequests = () => {
     const { t, language } = useLanguage();
     const { params: near } = useNearby();
-    const { user } = useContext(AuthContext);
-    const me = user?._id || user?.id;
     const [items, setItems] = useState(null);
 
     useEffect(() => {
         let alive = true;
-        api.get('/feed', { params: { view: 'buy', limit: 10, page: 1, ...near, ...(me && { me }) } })
+        api.get('/feed', { params: { view: 'buy', limit: 10, page: 1, ...near } })
             .then(({ data }) => { if (alive) setItems(data.items || []); })
             .catch(() => { if (alive) setItems([]); });
         return () => { alive = false; };
-    }, [near, me]);
+    }, [near]);
 
     if (!items?.length) return null;
 
